@@ -465,11 +465,12 @@ def _waiting(paperless: Paperless, read: int, excel: int, state: dict[str, Any],
 def judge_again(paperless: Paperless) -> int:
     """Clear the state of documents the worker put on the list. What a person has decided stays."""
     read = paperless.by_name("tags/")[model.TAG_READ]["id"]
+    still_open = {model.STATUS: paperless.options(model.STATUS)[model.PRUEFEN]}
     cleared = 0
     for row in records.open_rows(paperless):
         if not any(note["note"].startswith(NOTE) for note in row["notes"]):
             continue
-        if not paperless.set_values(row["id"], {model.STATUS: None}, expected={model.STATUS: model.PRUEFEN}):
+        if not paperless.set_values(row["id"], {model.STATUS: None}, expected=still_open):
             continue  # decided since the list was read
         cleared += 1
         if _untouched(row, paperless.values(row)):

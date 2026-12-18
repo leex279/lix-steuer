@@ -1,6 +1,6 @@
 # Steuer-Assistent
 
-A local tax assistant for a German landlord: Paperless-ngx (archive), Paperless-AI (reads documents), a Python worker (checks, Excel) and Open WebUI (chat), all in Docker on one Windows PC with a local Ollama. `docs/architecture.md` is the contract. `README.md` is the German manual for the user.
+A local tax assistant for a German landlord: Paperless-ngx (archive), Paperless-AI (reads documents), a Python worker (checks, Excel) and Open WebUI (chat), all in Docker on one Windows PC with a local Ollama. A start page, run by Python on the PC itself, brings them together. `docs/architecture.md` is the contract. `README.md` is the German manual for the user.
 
 ## Privacy comes first
 
@@ -15,7 +15,7 @@ This holds for every tool: Read, Grep, Glob, Bash, PowerShell, Python, `docker e
 
 - `docker compose config`, `docker inspect`, `docker compose exec ... env`
 - `docker compose logs leser`, `logs paperless` or `logs chat` (document titles)
-- requests to the Paperless API, or opening the archive or the chat in a browser
+- requests to the Paperless API or the start page, `steuer startseite --open`, or opening the start page, the archive or the chat in a browser
 - `steuer objekt list`, `mail list`, `excel connect`, `excel list`, `import`: the user runs them in their own window
 
 The other `steuer` commands print only counts, states and the folders you already know. If a check needs a look at a document, ask the user to look. If you see private data by accident, do not repeat it.
@@ -37,10 +37,12 @@ Talk to the user in plain German, with "Sie" and without technical terms. Use `u
 3. **Store them** one by one: `uv run steuer config set ARCHIVE_DIR "D:\Steuer\Archiv"`. The command checks the folder and says in German what is wrong.
 4. **Block them for yourself.** Ask the user whether you may add the chosen folders to `.claude/settings.local.json` (not in Git), and do it only after a yes. Format: `"permissions": {"deny": ["Read(//d/Steuer/Archiv/**)"]}`, with `D:\` written as `//d/`.
 5. **Start:** `uv run steuer up --non-interactive`. Run it in the background. The first time it downloads about 35 GB and can take an hour or more. Exit code 0: all fine. 1: failed or `doctor` found something. 2: a setting is missing, the output names it. It can be repeated at any time and continues where something is missing.
-6. **Private part.** You cannot do this one, and must not ask for the answers. Ask the user to open PowerShell in this folder and run `uv run steuer privat`. It asks for the licence of SteuerLLM, the own address, the rented properties and the mailbox with its app password. The mail provider decides which steps the user needs: the command explains them for Gmail, GMX, WEB.DE and other IMAP servers.
+6. **Private part.** You cannot do this one, and must not ask for the answers. Ask the user to open PowerShell in this folder and run `uv run steuer privat`. It asks for the licence of SteuerLLM, the own address, the rented properties, whether the start page lies on the desktop and starts with Windows, and the mailbox with its app password. The mail provider decides which steps the user needs: the command explains them for Gmail, GMX, WEB.DE and other IMAP servers.
 7. **Start again** with the command of step 5, so the new values are used.
 8. **Check:** `uv run steuer doctor`. Fix and repeat until it returns 0.
-9. **Hand over.** Tell the user: chat http://localhost:8040, archive http://localhost:8010, login data in `data\zugangsdaten.txt` (they open it themselves), and that the backup passphrase in that file must also be written down outside this PC. Existing documents are copied with `uv run steuer import`. Once a week they look at "Zu prüfen". The rest is in `README.md`.
+9. **Hand over.** Tell the user to open the start page: with the symbol on the desktop, or by double-clicking `start.cmd`. It leads to everything else: chat http://localhost:8040, archive http://localhost:8010. Login data are in `data\zugangsdaten.txt` (they open it themselves), and the backup passphrase in that file must also be written down outside this PC. Existing documents are copied under "Verwaltung" on the start page. Once a week they look at the open documents there. The rest is in `README.md`.
+
+The setup file (`desktop/`) does steps 1, 2, 3 and 5 in a window. If the user installed it, the project is the folder `app` inside the program folder and `uv.exe` lies beside it.
 
 Never change these on your own: the licence question, deleting Docker volumes, deleting or moving files in the folders above, `docker system prune`, other containers or models on this PC. A missing `.env` next to existing data means lost passwords: stop and ask for the old file.
 
@@ -56,6 +58,8 @@ Every line starts with `OK` or `!!`. Exit code 0 means no `!!`. The line says wh
 | weniger als 10 GB frei | The user makes space. Never delete anything for them. |
 | Die letzte Sicherung ist vom … | Connect the backup drive, then `uv run steuer backup`. |
 | … ist noch nicht geladen | `up` downloads the model. Check the internet connection and free space. |
+| Die Startseite läuft nicht | Run `up`. It starts again without touching the archive. |
+| Die Startseite läuft, hatte aber … Fehler | Run `up`, which starts it fresh. If it happens again, tell the user type and number. |
 | Docker Desktop läuft nicht | Start Docker Desktop, wait until `docker ps` works. |
 | Diese Dienste laufen nicht | Run `up`. If one stays down: `docker compose ps`, then `docker compose logs --tail 50 NAME` for `db`, `broker`, `tika`, `gotenberg`, `worker` or `sicherung` only. |
 | noch nicht bereit | Wait some minutes and check again. |
@@ -68,6 +72,8 @@ Every line starts with `OK` or `!!`. Exit code 0 means no `!!`. The line says wh
 | Message or symptom | Cause and fix |
 |---|---|
 | "enthält schon Dateien" for a folder | Only new or empty folders are allowed. Choose another one, never empty the old one. |
+| "Windows gibt Port … nicht frei" | Run the command from the message, then `up` again. |
+| "Diese Seite braucht ihren Schlüssel" | The user opens the page with the symbol on the desktop or `start.cmd`. Never ask for the key or the long address. |
 | "Port … wird schon … benutzt" | Run the command from the message, then `up` again. The addresses above change with it. |
 | "Datei .env mit den Passwörtern fehlt" | Put the old `.env` back. A second, separate archive needs its own `COMPOSE_PROJECT_NAME`. |
 | "dieses Fenster nimmt keine Eingaben an" | The command asks questions. The user runs it in their own window. |
@@ -76,7 +82,7 @@ Every line starts with `OK` or `!!`. Exit code 0 means no `!!`. The line says wh
 | Tax questions are slow or fail | SteuerLLM needs 1 to 2 minutes to load. Close other programs that use the graphics card. |
 | Tax questions get "keine geprüften Angaben" | Without SteuerLLM the chat answers only from `config/steuerwerte.yaml`. That is intended. |
 | Restore says the archive is not empty | It only works before any document arrives. On a new PC skip the mailbox in step 6 until the backup is back. |
-| Many documents without a property | The user adds addresses and reference numbers with `uv run steuer objekt add`, then `up`, then `uv run steuer pruefen --nochmal`. |
+| Many documents without a property | The user adds addresses and reference numbers on the start page under "Verwaltung". Everything after that happens by itself. |
 
 ## Development
 
@@ -94,6 +100,21 @@ Every line starts with `OK` or `!!`. Exit code 0 means no `!!`. The line says wh
 | Everything with a model | `uv run steuer smoke --chat`, with `STEUER_ENV` set. It refuses to run on a real installation. |
 
 Without `STEUER_ENV` every `steuer` command works on the user's real archive.
+
+Start page (`src/steuer/startpage.py`, `desk.py`, `jobs.py`, `web/`):
+
+- Rules of access are in `docs/architecture.md`. A new route stands in `ROUTES` and needs the key unless it returns nothing at all. A new task is a fixed entry in `jobs.STEPS`.
+- The page allows no script or style inside the HTML and no request to another server. Text of documents goes into the page with `textContent` only.
+- The server reads page and program once, at its start. After a change: `uv run steuer startseite --stop`, then `uv run steuer startseite`.
+- Tests never start a real task or a real page of this PC: `STEUER_ENV` points to a temporary file and `Jobs` gets made-up programs.
+- `start` gives the server a console that nobody sees, and all programs it calls share it. Started another way, every check would flash up a window.
+
+Desktop program (`desktop/`, `src/steuer/program.py`, `scripts/paket.py`):
+
+- The window is Rust with Tauri and decides nothing. It runs `steuer programm WHAT`, sends choices as JSON to stdin and reads one JSON object per line from stdout. Rules belong into Python, where `start.cmd` uses them too.
+- The start page opens in the same window but may not call any command of the program. `desktop/tests/window.mjs` checks that.
+- `node desktop/tests/window.mjs PROGRAM` steers a debug build (`cargo build` in `desktop/`) through all screens with made-up answers. `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test` run there too. Set `CARGO_TARGET_DIR` to a folder outside this repository.
+- `uv run python scripts/paket.py --out FOLDER` builds the setup file from a commit, never from the working folder. The program has a neutral name here, a release gets its brand with `--brand`.
 
 Chat (`chat/`, `src/steuer/chat_setup.py`):
 

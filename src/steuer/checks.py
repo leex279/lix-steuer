@@ -23,9 +23,10 @@ HIGHEST_VAT = Decimal("0.27")  # in the EU
 # For a rented property these often hold deductible costs, but with several amounts and for the year before. So they
 # neither count nor disappear without a person.
 STATEMENTS = ("Bescheinigung", "Abrechnung")
+# How to decide in the archive. The start page has buttons for it and leaves this part out.
+STATEMENT_HOW = f" Stimmt alles, auf „{model.HAND}“ stellen. Soll der Beleg nicht zählen, auf „{model.ABGELEGT}“."
 STATEMENT_REASON = (
-    "Abrechnung oder Bescheinigung zu einer vermieteten Immobilie: Bitte Betrag und Steuerjahr ansehen. "
-    f"Stimmt alles, auf „{model.HAND}“ stellen. Soll der Beleg nicht zählen, auf „{model.ABGELEGT}“."
+    "Abrechnung oder Bescheinigung zu einer vermieteten Immobilie: Bitte Betrag und Steuerjahr ansehen." + STATEMENT_HOW
 )
 
 

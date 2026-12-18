@@ -1,15 +1,16 @@
 # Architecture and contract
 
-Paperless-ngx owns every document and every value. Folder tree, Excel and chat are derived and can be rebuilt.
+Paperless-ngx owns every document and every value. Folder tree, Excel, start page and chat are derived and can be rebuilt.
 
 ## Rules that always hold
 
 1. Document content is processed only by the Ollama on this PC. No cloud model, no telemetry.
 2. Existing folders (`IMPORT_DIRS`) are opened read-only. The drop folder (`INBOX_DIR`) is the one place where files are taken away after they are archived.
 3. No command, log line or error message prints passwords, tokens, file names or document text. Counts, Paperless ids and local report files are fine.
-4. Values a person set are never overwritten. A document whose `Prüfstatus` is set is finished for the worker.
+4. Values a person set are never overwritten. A document whose `Prüfstatus` is set is finished for the worker. Worker and start page read the document again right before they write. If a field they rely on has changed since then, nothing is written.
 5. Only `automatisch geprüft` and `von Hand geprüft` count in sums (`model.COUNTED`).
 6. The chat can only read.
+7. The start page has no data of its own, gives the browser no Paperless token and cannot delete.
 
 ## Data
 
@@ -34,9 +35,30 @@ Mail rule, drop folder (`INBOX_DIR`), `steuer import` and the Paperless web page
 
 ## Services (`compose.yaml`)
 
-`paperless`, `db`, `broker`, `tika`, `gotenberg` start first. `steuer up` then creates fields, users and tokens and starts the profile `apps`: `leser` (Paperless-AI), `worker`, `chat` (Open WebUI), `sicherung`.
+`paperless`, `db`, `broker`, `tika`, `gotenberg` start first. `steuer up` then creates fields, users and tokens and starts the profile `apps`: `leser` (Paperless-AI), `worker`, `chat` (Open WebUI), `sicherung`. Only one start works at a time on a PC, another one waits for it (`up.alone`).
 
 Accounts in Paperless: `ADMIN_USER` (the person), `ki` (view, change), `worker` (view, add, change), `chat` (view only). Nobody but the person can delete.
+
+## Start page
+
+A process on the PC, not a service: it also has to say that Docker is stopped, and it starts commands of this program. `steuer startseite` starts it without a window on `127.0.0.1:PORT_START`. `steuer up` renews it first of all, so that it runs the program on disk. It ends by itself when port or key in `.env` change, after the running task, because nobody can find it any more.
+
+- **Who may ask:** A container reaches 127.0.0.1 of the PC and can fake every header. So every route that returns data or does something needs `START_KEY` in the header `X-Schluessel`. The key comes to the browser once, in the part of the address after `#`, which is never sent. There are no cookies, so another web page cannot use the browser's access. Without the key there are only the empty page, its script, style and logo.
+- **Who gets the key:** This program sends or opens an address with the key only after the server has proven that it knows it (`/ping`). The address is always `http://127.0.0.1`: at `localhost` another program could answer on `[::1]`.
+- **What it may start:** `jobs.STEPS` is the fixed list of tasks, `post_open` the one of folders and files. Nothing from a request becomes a command, only an import folder as one argument.
+- **Errors:** The page gets a German sentence, the memory of the server type and time. Titles, file names and values stand in neither.
+- **Shortcuts:** `AUTOSTART` decides. They start `starter.py` with the `pythonw.exe` behind `.venv`, because the one in `.venv` opens a console window. With `STEUER_ENV` set they are never written.
+
+## Desktop program
+
+A window in `desktop/` (Rust, Tauri) for people who do not want to see a console. It decides nothing: it runs `steuer programm WHAT` with the bundled `uv.exe`, writes the choices as one JSON object to stdin and passes on every line of stdout, which is one JSON object each. `start.cmd` and the program share `bootstrap.ps1` and `up`, so both do the same.
+
+- **Two kinds of pages:** Only the page inside the program may call its two commands, run the assistant and choose a folder. The start page opens in the same window from `127.0.0.1` and may call nothing. All other addresses open in the normal browser.
+- **Name and logo:** The program hands over its own path as `STEUER_PROGRAMM`. The name in it becomes `APP_NAME` if none is set. With this variable the buttons and messages of the start page lead to the program, called with `--neu`, and not to `start.cmd`. This repository has a neutral name, `scripts/paket.py --brand` gives a release its own.
+- **Progress:** `data/programm.txt` holds the version that was set up last. Another version in the program means one more `up`, the same version opens the start page at once.
+- **What gets in:** `scripts/paket.py` packs the files of a commit, never the working folder, and stops at files of an installation.
+- **Own files:** An update and a removal keep `config/mailregeln.yaml`, because the manual invites to change it.
+- **Removal:** `steuer programm beenden` stops page and containers. `.env`, `data`, `config/objekte.yaml`, all documents and the database stay.
 
 ## Modules
 
@@ -44,17 +66,23 @@ Every module in `src/steuer` listed in `cli.MODULES` has `register(commands)`, w
 
 | Module | Commands | Functions others call |
 |---|---|---|
-| `up` | `up [--non-interactive]` | – |
+| `up` | `up [--non-interactive]`, `up --apply` (only after a changed list, for the start page) | – |
+| `startpage` | `startseite [--open] [--stop]` | `start(settings)`, `stop(settings)`, `renew(settings)`, `open_page(settings)`, `running(settings) -> bool`, `shortcuts(settings)` |
+| `desk` | – | `open_documents(…)`, `decide(…)`: the open documents on the start page, what a person decides and takes back |
+| `jobs` | – | `Jobs`: the longer tasks of the start page, one at a time, each as a process of its own |
+| `program` | `programm WHAT` | what the desktop program asks for, see above |
+| `starter` | – | what the shortcuts start, standard library only |
 | `wizard` | `config set NAME VALUE`, `privat` | `ask(settings) -> dict`, `check_dirs(settings) -> list[str]` (problems in plain German), `yes(question, default)`, `need_window()` |
 | `hardware` | `models [--check] [--simulate-vram N]` | `choose(settings) -> Profile`, `pull(settings)` |
 | `doctor` | `doctor` | `run(settings) -> int`, `compose(*args, capture)`: every Docker Compose call of this installation |
 | `provision` | `provision` | `run(settings) -> None`: idempotent; writes tokens to `.env` and `DATA_DIR/leser.env`, so load the settings again afterwards |
-| `properties` | `objekt add`, `objekt list` | `ask_all(settings)` |
-| `mail` | `mail add`, `mail list` | `add(settings)` interactive |
+| `properties` | `objekt add`, `objekt list` | `ask_all(settings)`, `problems(entry, data, existing)` and `save(entry)` for dialog and start page |
+| `mail` | `mail add`, `mail list` | `add(settings)` interactive, `attach(…)` and `accounts(paperless)` for dialog and start page |
 | `checks` | – | `judge(document, values, properties, today) -> Verdict` pure, no I/O |
+| `records` | – | `read(paperless, settings) -> list[Record]`: the documents as Excel and start page add them up |
 | `worker` | `worker [--once]`, `pruefen --nochmal` | `cycle(paperless, settings)` |
 | `importer` | `import [FOLDER] [--year N] [--go]` | `sync_workbooks(paperless, settings)` |
-| `report` | `excel bericht` | `write_reports(paperless, settings) -> list[int]` (years written) |
+| `report` | `excel bericht` | `write_reports(paperless, settings) -> list[int]` (years written), `rental_sums(…)`, `category_sums(…)`: the sums of Excel and start page |
 | `workbook` | `excel connect`, `excel list` | `sync_rows(paperless, settings)` |
 | `backup` | `backup`, `restore FOLDER` | `last_success(settings) -> datetime | None`, `prepare_dir(settings)` |
 | `chat_setup` | – | `run(settings) -> None`: idempotent setup of tools and preset |

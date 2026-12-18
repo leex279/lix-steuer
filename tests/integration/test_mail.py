@@ -143,7 +143,8 @@ def test_lost_label_does_not_create_a_second_document(admin, mailbox):
     mailbox.connect()
     mailbox.drop_labels()
     mailbox.fetch()
-    assert arrived(admin, name) == 2  # the second rule took the mail again ...
+    # The second rule took the mail again. The check that runs every minute may have done so too ...
+    assert arrived(admin, name) >= 2
     assert [d["original_file_name"] for d in admin.all("documents/")].count(name) == 1  # ... and was refused
 
 

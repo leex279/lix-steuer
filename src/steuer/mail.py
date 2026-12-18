@@ -92,36 +92,15 @@ def _add_one(paperless: Paperless) -> None:
             host = _required("IMAP-Server (zum Beispiel imap.ihre-domain.de): ")
             port = _port()
             user = input(f"Benutzername [{address}]: ").strip() or address
-        password = getpass.getpass("App-Passwort (bleibt beim Tippen unsichtbar): ").strip()
-        if provider.name == "Gmail":
-            password = password.replace(" ", "")  # Google shows it in groups of four
-        # Port 143 starts in plain text and then switches to encryption. Nothing is ever sent unencrypted.
-        login = Login(address, host, port, STARTTLS if port == 143 else SSL, user, password)
+        password = getpass.getpass("App-Passwort (bleibt beim Tippen unsichtbar): ")
         print("Die Verbindung wird geprüft ...")
-        if works(paperless, login):
-            break
-        print(
-            "Das hat nicht geklappt. Entweder stimmt das Passwort nicht, oder der Server ist so nicht erreichbar.\n"
-            "Bitte prüfen: Ist IMAP eingeschaltet? Ist es ein App-Passwort? Stimmt die Adresse?"
-        )
+        try:
+            print(attach(paperless, provider, address, password, host, port, user))
+            return
+        except LoginFailed as e:
+            print(e)
         if not wizard.yes("Noch einmal versuchen?"):
             return
-
-    labels = keeps_labels(login)
-    connect(paperless, login, FLAG if labels is False else TAG)
-    print(
-        "Das Postfach ist angeschlossen. Ab jetzt schaut das Archiv alle zehn Minuten nach neuen Belegen,\n"
-        "beim ersten Mal auch in den letzten Wochen. Welche Mails zählen, steht in config/mailregeln.yaml."
-    )
-    if labels is False:
-        print(
-            "Dieses Postfach kann sich keine eigenen Labels merken. Archivierte Mails bekommen deshalb die Markierung\n"
-            "mit dem Stern oder Fähnchen. Mails, die Sie selbst so markieren, werden nicht mehr geholt."
-        )
-    else:
-        print(f"Archivierte Mails bekommen das Label „{LABEL}“.")
-    if labels is None:
-        print("Ob das Postfach Labels behält, ließ sich nicht prüfen. Doppelt abgelegt wird auch ohne sie nichts.")
 
 
 def _required(question: str) -> str:
@@ -139,6 +118,57 @@ def _port() -> int:
 
 
 # Paperless -------------------------------------------------------------------
+
+
+class LoginFailed(Exception):
+    def __str__(self) -> str:
+        return (
+            "Das hat nicht geklappt. Entweder stimmt das Passwort nicht, oder der Server ist so nicht erreichbar.\n"
+            "Bitte prüfen: Ist IMAP eingeschaltet? Ist es ein App-Passwort? Stimmt die Adresse?"
+        )
+
+
+def attach(
+    paperless: Paperless, provider: Provider, address: str, password: str, host: str, port: int, user: str
+) -> str:
+    """Test the login, store it and say what happens now. The same rules for the dialog and the start page."""
+    password = password.strip()
+    if provider.name == "Gmail":
+        password = password.replace(" ", "")  # Google shows it in groups of four
+    # Port 143 starts in plain text and then switches to encryption. Nothing is ever sent unencrypted.
+    login = Login(address, host, port, STARTTLS if port == 143 else SSL, user, password)
+    if not works(paperless, login):
+        raise LoginFailed
+    labels = keeps_labels(login)
+    connect(paperless, login, FLAG if labels is False else TAG)
+    text = (
+        "Das Postfach ist angeschlossen. Ab jetzt schaut das Archiv alle zehn Minuten nach neuen Belegen,\n"
+        "beim ersten Mal auch in den letzten Wochen. Welche Mails zählen, steht in config/mailregeln.yaml.\n"
+    )
+    if labels is False:
+        return text + (
+            "Dieses Postfach kann sich keine eigenen Labels merken. Archivierte Mails bekommen deshalb die Markierung\n"
+            "mit dem Stern oder Fähnchen. Mails, die Sie selbst so markieren, werden nicht mehr geholt."
+        )
+    text += f"Archivierte Mails bekommen das Label „{LABEL}“."
+    if labels is None:
+        text += "\nOb das Postfach Labels behält, ließ sich nicht prüfen. Doppelt abgelegt wird auch ohne sie nichts."
+    return text
+
+
+def accounts(paperless: Paperless) -> list[dict]:
+    """Every mailbox with what is needed to renew its password."""
+    by_host = {p.host: p.name for p in PROVIDERS if p.host}
+    return [
+        {
+            "address": account["name"],
+            "provider": by_host.get(account["imap_server"], PROVIDERS[-1].name),
+            "host": account["imap_server"],
+            "port": account["imap_port"],
+            "user": account["username"],
+        }
+        for account in paperless.all("mail_accounts/")
+    ]
 
 
 @dataclass(frozen=True)

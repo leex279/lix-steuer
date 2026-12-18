@@ -32,3 +32,13 @@ def test_a_document_without_a_date_counts_in_the_year_it_arrived():
     archive.add("1601-01-01", "Muster GmbH", "Altes Schreiben", Prüfstatus=model.ABGELEGT)
     archive.add("1601-01-01", "Muster GmbH", "Altes Schreiben", Prüfstatus=model.HAND, Steuerjahr=2023)
     assert [r.year for r in records.read(archive, SETTINGS)] == [2025, 2023]
+
+
+def test_a_large_archive_is_read_completely_in_a_few_large_pages():
+    archive = FakePaperless()
+    for _ in range(2100):
+        archive.add("2025-03-01", "Muster GmbH", "Rechnung", Brutto="1.00", Prüfstatus=model.AUTO)
+    pages, get = [], archive.get
+    archive.get = lambda path, **params: pages.append(path) or get(path, **params)
+    assert [r.id for r in records.read(archive, SETTINGS)] == [d["id"] for d in archive.documents]
+    assert pages.count("documents/") == 3

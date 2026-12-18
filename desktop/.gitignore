@@ -1,0 +1,4 @@
+/target/
+/gen/
+# copied from src/steuer/web by build.rs
+/ui/style.css

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Einrichtung</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="program.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2.5h10V19H3z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 9h14M5 15h14M11 9v12"/></symbol>
+  <symbol id="i-safe" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6zM9 12l2.2 2.2 4-4.2"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+</svg>
+
+<main id="wait" class="middle" aria-live="polite">
+  <span class="turn"></span>
+  <h1>Einen Moment bitte</h1>
+  <p></p>
+</main>
+
+<main id="overview" hidden>
+  <h1 tabindex="-1">Alles ist vorbereitet. Passt das so?</h1>
+  <p>Hier stehen Vorschläge, die zu Ihrem PC passen. Sie können alles ändern.</p>
+  <ul id="problems" class="note bad" role="alert" hidden></ul>
+  <ul class="rows">
+    <li>
+      <svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>
+      <div><b>Ihre Belege</b><p id="base" class="path"></p></div>
+      <button class="sec" type="button" data-show="change" aria-label="Ordner für Ihre Belege ändern">Ändern</button>
+    </li>
+    <li>
+      <svg class="i" aria-hidden="true"><use href="#i-safe"/></svg>
+      <div><b>Tägliche Sicherung</b><p id="backup" class="path"></p></div>
+      <button class="sec" type="button" id="pick-backup" aria-label="Ordner für die Sicherung ändern">Ändern</button>
+    </li>
+    <li>
+      <svg class="i" aria-hidden="true"><use href="#i-chip"/></svg>
+      <div>
+        <b>Sprachmodell</b><p id="model" class="path"></p>
+        <label id="memory" hidden>Grafikspeicher Ihrer Karte
+          <select>
+            <option value="0">keine Grafikkarte</option><option value="6">6 GB</option><option value="8">8 GB</option>
+            <option value="12">12 GB</option><option value="16">16 GB</option><option value="24">24 GB</option><option value="32">32 GB oder mehr</option>
+          </select>
+        </label>
+      </div>
+      <button class="sec" type="button" id="pick-memory" aria-label="Grafikspeicher ändern">Ändern</button>
+    </li>
+    <li>
+      <svg class="i" aria-hidden="true"><use href="#i-box"/></svg>
+      <div><b>Programme</b><p id="programs" class="path"></p><p id="terms" hidden></p></div>
+    </li>
+    <li id="licence">
+      <label class="tick">
+        <input type="checkbox" id="steuerllm">
+        <span><b>SteuerLLM für Steuerfragen dazuschalten</b>
+          <small>Dieses Sprachmodell kennt das deutsche Steuerrecht. Es ist nur für Forschung und Lehre erlaubt, nicht für
+          gewerbliche Zwecke. Mit dem Häkchen halten Sie sich daran. Ohne Häkchen antwortet der Chat aus geprüften Werten.
+          <a class="link" target="_blank" rel="noopener" href="https://huggingface.co/windprak/open_steuerllm">Lizenz nachlesen</a></small></span>
+      </label>
+    </li>
+  </ul>
+  <ul id="hints" class="note" hidden></ul>
+  <div class="foot">
+    <p>Danach werden bis zu 35 GB geladen. Das kann eine Stunde oder länger dauern.</p>
+    <button class="pri big" type="button" id="go">Jetzt einrichten</button>
+  </div>
+</main>
+
+<main id="change" hidden>
+  <h1 tabindex="-1">Wo sollen Ihre Belege liegen?</h1>
+  <p>Wählen Sie einen Ordner. Alles Weitere wird darin von selbst angelegt.</p>
+  <ul class="rows">
+    <li>
+      <svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>
+      <div><b>Hauptordner</b><p id="main-folder" class="path"></p></div>
+      <button class="sec" type="button" id="pick-base">Ordner wählen</button>
+    </li>
+  </ul>
+  <ul class="rows" id="folders"></ul>
+  <p class="note">Aus dem Eingang verschwinden Dateien, sobald sie im Archiv sind. Nehmen Sie deshalb nicht Ihre vorhandene Ablage.</p>
+  <ul id="change-problems" class="note bad" role="alert" hidden></ul>
+  <div class="foot"><button class="pri" type="button" data-show="overview">Fertig</button></div>
+</main>
+
+<main id="run" hidden>
+  <h1 tabindex="-1"></h1>
+  <p>Sie müssen nichts mehr tun und können weiterarbeiten.</p>
+  <section class="load">
+    <div><b id="doing"></b><em id="percent"></em></div>
+    <progress max="100"></progress>
+    <p id="amount" aria-live="off"></p>
+  </section>
+  <p id="run-note" class="note" hidden></p>
+  <ul id="steps" class="steps"></ul>
+  <div class="foot"><p>Wenn Sie das Fenster schließen, geht es beim nächsten Öffnen hier weiter.</p></div>
+</main>
+
+<main id="reboot" hidden>
+  <h1 tabindex="-1">Bitte den PC einmal neu starten</h1>
+  <p>Die Programme sind installiert, aber Windows braucht noch einen Neustart. Danach öffnet sich dieses Fenster von selbst und macht genau hier weiter.</p>
+  <p class="note">Bitte vorher offene Dokumente speichern. Docker Desktop zeigt nach dem Neustart seine Nutzungsbedingungen. Bitte dort einmal zustimmen.</p>
+  <div class="foot">
+    <button class="sec" type="button" id="later">Später</button>
+    <button class="pri" type="button" id="restart">Jetzt neu starten</button>
+  </div>
+</main>
+
+<main id="failed" hidden>
+  <h1 tabindex="-1">Das hat noch nicht geklappt</h1>
+  <p id="reason" class="note bad" role="alert"></p>
+  <p>Was schon fertig ist, bleibt. Es geht dort weiter, wo es aufgehört hat.</p>
+  <div class="foot">
+    <button class="sec" type="button" id="log">Protokoll öffnen</button>
+    <button class="sec" type="button" id="back">Zur Übersicht</button>
+    <button class="pri" type="button" id="again">Noch einmal versuchen</button>
+  </div>
+</main>
+
+<main id="done" hidden>
+  <h1 tabindex="-1"></h1>
+  <p>Legen Sie eine Rechnung in den Eingang, um es auszuprobieren.</p>
+  <div class="note row">
+    <div><b>Bitte das Kennwort der Sicherung aufschreiben.</b><br>Ohne dieses Kennwort lässt sich eine Sicherung nicht zurückholen.</div>
+    <button class="sec" type="button" id="passwords">Kennwörter öffnen</button>
+  </div>
+  <section id="open" hidden><h2>Bitte noch ansehen</h2><ul class="plain"></ul></section>
+  <ul class="next">
+    <li><b>Immobilien eintragen</b><p>Dann landet jede Rechnung beim richtigen Haus.</p></li>
+    <li><b>Postfach anschließen</b><p>Dann kommen Rechnungen aus Ihren Mails von selbst.</p></li>
+  </ul>
+  <div class="foot"><p>Beides finden Sie auf der Startseite unter Verwaltung.</p><button class="pri big" type="button" id="start">Startseite öffnen</button></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

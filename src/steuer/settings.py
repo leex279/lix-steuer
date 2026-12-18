@@ -23,6 +23,7 @@ SECRET_KEYS = frozenset(
         "CHAT_TOKEN",
         "AI_JWT_SECRET",
         "BACKUP_PASSPHRASE",
+        "START_KEY",
     ]
 )
 DEFAULTS = {
@@ -35,13 +36,20 @@ DEFAULTS = {
     "TAX_MODEL": "",
     "TAX_CONTEXT": "8192",
     "PORT_ARCHIV": "8010",
+    "PORT_START": "8020",
     "PORT_LESER": "8030",
     "PORT_CHAT": "8040",
     "ADMIN_USER": "steuer",
     "EXCEL_DIR": "",
     "IMPORT_DIRS": "",
+    "AUTOSTART": "",
 }
 REQUIRED_DIRS = ("ARCHIVE_DIR", "INBOX_DIR", "REPORT_DIR", "BACKUP_DIR")
+
+
+def desktop_program() -> Path | None:
+    """The program with the window, if that has started this process. It hands itself over like this."""
+    return Path(path) if (path := os.environ.get("STEUER_PROGRAMM")) else None
 
 
 def env_path() -> Path:

@@ -8,8 +8,8 @@ import shutil
 import subprocess
 import tempfile
 import time
-from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,6 +29,7 @@ MIN_FREE = 10e9  # bytes
 class Line:
     ok: bool
     text: str
+    check: str = ""  # set in `lines`: the start page chooses its short text and button by this name
 
 
 # Docker ------------------------------------------------------------------------
@@ -82,33 +83,39 @@ def run(settings: Settings) -> int:
 
 def lines(settings: Settings) -> Iterator[Line]:
     if wizard.missing(settings) or not (settings.data_dir / "leser.env").exists():
-        yield Line(False, "Die Einrichtung ist noch nicht fertig. Bitte start.cmd ausführen.")
+        yield Line(False, "Die Einrichtung ist noch nicht fertig. Bitte start.cmd ausführen.", "einrichtung")
         return
-    yield from _safely("Die Ordner", lambda: check_folders(settings))
-    yield from _safely("Der Eingang", lambda: check_inbox(settings, time.time()))
-    yield from _safely("Der freie Speicherplatz", lambda: check_space(settings))
-    yield from _safely("Die Sicherung", lambda: check_backup(settings, datetime.now().astimezone()))
+    yield from _safely("ordner", "Die Ordner", lambda: check_folders(settings))
+    yield from _safely("eingang", "Der Eingang", lambda: check_inbox(settings, time.time()))
+    yield from _safely("platz", "Der freie Speicherplatz", lambda: check_space(settings))
+    yield from _safely("sicherung", "Die Sicherung", lambda: check_backup(settings, datetime.now().astimezone()))
+    yield from _safely("startseite", "Die Startseite", lambda: check_startpage(settings))
     try:
-        yield from check_models(settings, hardware.installed(settings))
+        yield from _named("modelle", check_models(settings, hardware.installed(settings)))
     except RuntimeError as e:
-        yield Line(False, str(e))
+        yield Line(False, str(e), "modelle")
     if not docker_running():
-        yield Line(False, "Docker Desktop läuft nicht. Bitte starten oder start.cmd ausführen.")
+        yield Line(False, "Docker Desktop läuft nicht. Bitte starten oder start.cmd ausführen.", "docker")
         return
-    yield Line(True, "Docker läuft.")
-    yield from _safely("Die Dienste", lambda: check_services(expected_services(), containers()))
-    yield from _safely("Die Netzwerkadressen", lambda: check_ports(containers()))
-    yield from _safely("Die KI-Adressen", lambda: check_addresses(settings, compose_config()))
-    yield from _safely("Der Weg zu Ollama", lambda: check_ollama_from_container(settings, containers()))
-    yield from _safely("Der Stand der Belege", lambda: check_documents(settings))
+    yield Line(True, "Docker läuft.", "docker")
+    yield from _safely("dienste", "Die Dienste", lambda: check_services(expected_services(), containers()))
+    yield from _safely("netz", "Die Netzwerkadressen", lambda: check_ports(containers()))
+    yield from _safely("adressen", "Die KI-Adressen", lambda: check_addresses(settings, compose_config()))
+    yield from _safely("ollama", "Der Weg zu Ollama", lambda: check_ollama_from_container(settings, containers()))
+    yield from _safely("pruefen", "Der Stand der Belege", lambda: check_documents(settings))
 
 
-def _safely(what: str, check: Callable[[], Iterator[Line]]) -> list[Line]:
+def _named(name: str, found: Iterable[Line]) -> list[Line]:
+    return [replace(line, check=name) for line in found]
+
+
+def _safely(name: str, what: str, check: Callable[[], Iterator[Line]]) -> list[Line]:
     """A check that cannot run is a finding. The details stay out, they could contain paths or addresses."""
     try:
-        return list(check())
+        return _named(name, check())
     except (httpx.HTTPError, OSError, RuntimeError, KeyError) as e:
-        return [Line(False, f"{what}: konnte nicht geprüft werden ({type(e).__name__}). Läuft alles? Sonst start.cmd.")]
+        text = f"{what}: konnte nicht geprüft werden ({type(e).__name__}). Läuft alles? Sonst start.cmd."
+        return [Line(False, text, name)]
 
 
 def check_folders(settings: Settings) -> Iterator[Line]:
@@ -171,6 +178,25 @@ def check_backup(settings: Settings, now: datetime) -> Iterator[Line]:
     else:
         when = f"Die letzte Sicherung ist vom {last.astimezone():%d.%m.%Y}" if last else "Es gibt noch keine Sicherung"
         yield Line(False, f"{when}. Bitte jetzt sichern mit: uv run steuer backup")
+
+
+def check_startpage(settings: Settings) -> Iterator[Line]:
+    from . import startpage
+
+    if not startpage.running(settings):
+        yield Line(False, "Die Startseite läuft nicht. Bitte start.cmd ausführen.")
+        return
+    errors = startpage.errors(settings)
+    if errors["count"]:
+        types = ", ".join(sorted({e["type"] for e in errors["last"]}))
+        since = datetime.fromisoformat(errors["since"])
+        yield Line(
+            False,
+            f"Die Startseite läuft, hatte aber seit {since:%d.%m. %H:%M} Uhr {errors['count']} Fehler ({types}). "
+            "Bitte start.cmd ausführen.",
+        )
+    else:
+        yield Line(True, "Die Startseite läuft.")
 
 
 def check_models(settings: Settings, present: dict[str, dict]) -> Iterator[Line]:

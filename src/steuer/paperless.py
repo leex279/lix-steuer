@@ -66,6 +66,13 @@ class Paperless:
     def get(self, path: str, **params) -> Any:
         return self.request("GET", path, params=params)
 
+    def file(self, path: str) -> tuple[str, bytes]:
+        """Type and content of a preview or a thumbnail."""
+        r = self.http.get(path)
+        if r.status_code >= 400:
+            raise PaperlessError(r.status_code, "GET", path)
+        return r.headers.get("content-type", "").split(";")[0].strip().lower(), r.content
+
     def post(self, path: str, data: dict) -> Any:
         return self.request("POST", path, json=data)
 
@@ -75,10 +82,10 @@ class Paperless:
     def delete(self, path: str) -> None:
         self.request("DELETE", path)
 
-    def all(self, path: str, **params) -> Iterator[dict]:
+    def all(self, path: str, page_size: int = 100, **params) -> Iterator[dict]:
         page = 1
         while True:
-            data = self.get(path, page=page, page_size=100, **params)
+            data = self.get(path, page=page, page_size=page_size, **params)
             yield from data["results"]
             if not data["next"]:
                 return
@@ -98,12 +105,17 @@ class Paperless:
         """Wait until an upload is finished; returns the task with its status and related document."""
         end = time.monotonic() + timeout
         while time.monotonic() < end:
-            data = self.get("tasks/", task_id=task_id)
-            tasks = data["results"] if isinstance(data, dict) else data
-            if tasks and str(tasks[0]["status"]).upper() in ("SUCCESS", "FAILURE", "REVOKED"):
-                return tasks[0]
+            if task := self.finished_task(task_id):
+                return task
             time.sleep(1)
         raise TimeoutError("Paperless hat ein Dokument nicht rechtzeitig verarbeitet.")
+
+    def finished_task(self, task_id: str) -> dict | None:
+        """One look at an upload: None while it is still being processed."""
+        data = self.get("tasks/", task_id=task_id)
+        tasks = data["results"] if isinstance(data, dict) else data
+        done = tasks and str(tasks[0]["status"]).upper() in ("SUCCESS", "FAILURE", "REVOKED")
+        return tasks[0] if done else None
 
     # custom fields -----------------------------------------------------------
 
@@ -126,17 +138,18 @@ class Paperless:
 
     def values(self, document: dict) -> dict[str, Any]:
         """Custom fields by name: select values as labels, money as Decimal, everything missing as None."""
-        raw = {c["field"]: c["value"] for c in document["custom_fields"]}
-        result: dict[str, Any] = {}
+        result = self.stored(document)
         for name, kind in model.FIELDS.items():
-            definition = self.fields.get(name)
-            value = raw.get(definition["id"]) if definition else None
-            if kind == "select":
-                value = self._labels[definition["id"]].get(value) if value is not None else None
+            if kind == "select" and result[name] is not None:
+                result[name] = self._labels[self.fields[name]["id"]].get(result[name])
             elif kind == "monetary":
-                value = money(value)
-            result[name] = value
+                result[name] = money(result[name])
         return result
+
+    def stored(self, document: dict) -> dict[str, Any]:
+        """Custom fields by name as Paperless keeps them. Also shows values that `values` cannot read."""
+        raw = {c["field"]: c["value"] for c in document["custom_fields"]}
+        return {name: raw.get(self.fields[name]["id"]) if name in self.fields else None for name in model.FIELDS}
 
     def options(self, field: str) -> dict[str, str]:
         """The ids of a select field by label."""
@@ -151,17 +164,16 @@ class Paperless:
     ) -> dict | None:
         """Set some custom fields by name, and the type if one is given, in one request.
 
-        Reads the document first, because Paperless replaces the whole list of fields. `expected` holds the values the
-        caller has seen, None for a missing or emptied field. If one of them is different by now, nothing is written
-        and the answer is None.
+        Reads the document first, because Paperless replaces the whole list of fields. `expected` holds what the caller
+        has seen, in the form of `stored`. If one of these fields is different by now, nothing is written and the
+        answer is None.
         """
         document = self.get(f"documents/{document_id}/")
         raw = {c["field"]: c["value"] for c in document["custom_fields"]}
-        now = self.values(document)
+        now = self.stored(document)
         for name, seen in (expected or {}).items():
-            # An option this client does not know yet is a value too, although it has no label.
-            empty = raw.get(self.fields[name]["id"]) in (None, "")
-            if empty != (seen in (None, "")) or not (empty or now[name] == seen):
+            # A field that somebody has emptied is as good as one that was never set.
+            if now[name] != seen and not (now[name] in (None, "") and seen in (None, "")):
                 return None
         for name, value in changes.items():
             definition = self.fields[name]

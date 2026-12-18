@@ -38,18 +38,17 @@ def ask_all(settings: config.Settings, path: Path | None = None) -> None:
 def add(path: Path | None = None) -> None:
     path = path or file()
     data = read(path)
-    known = {o["name"].casefold() for o in data["objekte"]}
-    while (
-        not (name := input("\nName der Immobilie, zum Beispiel Lindenstraße 12: ").strip()) or name.casefold() in known
-    ):
-        print("Diesen Namen gibt es schon." if name else "Bitte einen Namen eingeben.")
+    while True:
+        name = input("\nName der Immobilie, zum Beispiel Lindenstraße 12: ").strip()
+        if not (problem := problems({"name": name}, data).get("name")):
+            break
+        print(problem)
     entry = {"name": name, "adressen": _addresses(name)}
     if place := input("Postleitzahl und Ort: ").strip():
         entry["ort"] = place
-    if references := _references():
+    if references := _references(data):
         entry["kennungen"] = references
-    data["objekte"].append(entry)
-    write(path, data)
+    save(entry, path)
     print(f"„{name}“ ist gespeichert.")
 
 
@@ -57,13 +56,13 @@ def _addresses(name: str) -> list[str]:
     print("Straße und Hausnummer, so wie sie auf Rechnungen stehen. Mehrere Eingänge bitte mit ; trennen.")
     while True:
         found = _several(f"Adresse [{name}]: ") or [name]
-        if all(any(c.isdigit() for c in address) for address in found):
+        if not without_number(found):
             return found
-        if wizard.yes("Ohne Hausnummer kann es Verwechslungen geben. Trotzdem so übernehmen?", default=False):
+        if wizard.yes(f"{WITHOUT_NUMBER} Trotzdem so übernehmen?", default=False):
             return found
 
 
-def _references() -> list[str]:
+def _references(data: dict) -> list[str]:
     print(
         "Auf manchen Schreiben steht keine Adresse, nur eine Nummer. Mit diesen Nummern findet das Programm\n"
         "trotzdem die richtige Immobilie: Darlehensnummer der Bank, Kassenzeichen der Grundsteuer, Kundennummer\n"
@@ -72,14 +71,59 @@ def _references() -> list[str]:
     )
     while True:
         found = _several("Nummern (mehrere mit ; trennen): ")
-        if all(len(number) >= model.MIN_REFERENCE for number in found):
+        if not (problem := problems({"kennungen": found}, data).get("kennungen")):
             return found
-        least = model.MIN_REFERENCE
-        print(f"Eine Nummer braucht mindestens {least} Zeichen, sonst steht sie zufällig auf anderen Belegen.")
+        print(problem)
 
 
 def _several(question: str) -> list[str]:
     return [part.strip() for part in input(question).split(";") if part.strip()]
+
+
+# rules, the same for the dialog and the start page ----------------------------
+
+WITHOUT_NUMBER = "Ohne Hausnummer kann es Verwechslungen geben."
+
+
+def problems(entry: dict, data: dict, existing: bool = False) -> dict[str, str]:
+    """What is wrong with the given parts of an entry, by their name in the file. `data` is the file as it is."""
+    found = {}
+    names = {o["name"] for o in data["objekte"]}
+    if name := entry.get("name"):
+        if existing and name not in names:
+            found["name"] = "Diese Immobilie gibt es nicht mehr."
+        elif not existing and name.casefold() in {known.casefold() for known in names}:
+            found["name"] = "Diesen Namen gibt es schon."
+    elif "name" in entry:
+        found["name"] = "Bitte einen Namen eingeben."
+    if any(len(number) < model.MIN_REFERENCE for number in entry.get("kennungen", ())):
+        least = model.MIN_REFERENCE
+        found["kennungen"] = (
+            f"Eine Nummer braucht mindestens {least} Zeichen, sonst steht sie zufällig auf anderen Belegen."
+        )
+    return found
+
+
+def without_number(addresses: list[str]) -> bool:
+    """Such an address is found on documents of other houses too. The person may still want it."""
+    return not all(any(c.isdigit() for c in address) for address in addresses)
+
+
+def save(entry: dict, path: Path | None = None) -> None:
+    """Add a property, or add addresses, place and numbers to the one with the same name."""
+    path = path or file()
+    data = read(path)
+    known = next((o for o in data["objekte"] if o["name"] == entry["name"]), None)
+    if known is None:
+        data["objekte"].append(entry)
+    else:
+        for key in ("adressen", "kennungen"):
+            old = known.get(key) or []
+            if new := [part for part in entry.get(key, ()) if part not in map(str, old)]:
+                known[key] = [*old, *new]
+        if entry.get("ort"):
+            known["ort"] = entry["ort"]
+    write(path, data)
 
 
 # file ------------------------------------------------------------------------

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from steuer import backup, doctor, hardware, model, settings, wizard
+from steuer import backup, doctor, hardware, model, settings, startpage, wizard
 from steuer.settings import SECRET_KEYS, Settings
 
 NOW = datetime(2026, 3, 10, 12, tzinfo=UTC)
@@ -26,6 +26,8 @@ def install(tmp_path, monkeypatch):
     settings.save(values)
     wizard.prepare_dirs(Settings(values))
     (tmp_path / "data" / "leser.env").touch()
+    monkeypatch.setattr(startpage, "running", lambda s: True)
+    monkeypatch.setattr(startpage, "errors", lambda s: {"since": NOW.isoformat(), "count": 0, "last": []})
     return Settings(values)
 
 
@@ -125,6 +127,17 @@ def test_space(install, monkeypatch):
     assert bad(doctor.check_space(install))
 
 
+def test_start_page(install, monkeypatch):
+    assert bad(doctor.check_startpage(install)) == []
+    last = [{"time": "", "route": "/api/zahlen", "type": name} for name in ("KeyError", "KeyError", "ValueError")]
+    monkeypatch.setattr(startpage, "errors", lambda s: {"since": NOW.isoformat(), "count": 3, "last": last})
+    (text,) = bad(doctor.check_startpage(install))
+    assert "3 Fehler (KeyError, ValueError)" in text
+    monkeypatch.setattr(startpage, "running", lambda s: False)
+    (text,) = bad(doctor.check_startpage(install))
+    assert "läuft nicht" in text
+
+
 def test_missing_folder(install):
     assert bad(doctor.check_folders(install)) == []
     install.dir("REPORT_DIR").rmdir()
@@ -189,7 +202,7 @@ def test_failing_checks_end_with_1_and_show_nothing_secret(install, monkeypatch,
     assert out.count("konnte nicht geprüft werden") == 5
 
 
-def test_everything_fine_ends_with_0(install, monkeypatch):
+def test_everything_fine_ends_with_0_and_every_line_has_its_name(install, monkeypatch):
     names = ["chat", "db"]
     monkeypatch.setattr(doctor, "docker_running", lambda: True)
     monkeypatch.setattr(doctor, "expected_services", lambda: names)
@@ -200,3 +213,6 @@ def test_everything_fine_ends_with_0(install, monkeypatch):
     monkeypatch.setattr(doctor, "check_space", lambda s: [])
     monkeypatch.setattr(doctor.hardware, "installed", lambda s: {"qwen3.5:9b": {}, hardware.STEUERLLM: {}})
     assert doctor.run(install) == 0
+    found = {line.check for line in doctor.lines(install)}
+    assert found >= {"ordner", "eingang", "sicherung", "startseite", "modelle", "docker", "dienste", "netz"}
+    assert "" not in found

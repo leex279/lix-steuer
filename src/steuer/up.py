@@ -5,38 +5,90 @@ from __future__ import annotations
 import secrets
 import subprocess
 import time
-import webbrowser
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 
 import httpx
 
-from . import doctor, hardware, wizard
+from . import doctor, hardware, startpage, wizard
 from .settings import SECRET_KEYS, Settings, config_dir, load, save
 
 # Typed by a person, so short groups without characters that look alike.
 READABLE = ("ADMIN_PASSWORD", "BACKUP_PASSPHRASE")
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"
+FAILURES = (httpx.HTTPError, RuntimeError, OSError)  # with PaperlessError and TimeoutError, all with a German message
+BUSY = 0x102  # WAIT_TIMEOUT
+STEPS = ("Einstellungen und Ordner", "Sprachmodelle", "Archiv", "Belegleser und Chat", "Prüfung")
 
 
 def register(commands) -> None:
     parser = commands.add_parser("up", help="einrichten und starten, beliebig oft wiederholbar")
     parser.add_argument("--non-interactive", action="store_true", help="nichts fragen, alle Werte aus .env nehmen")
+    parser.add_argument(
+        "--apply", action="store_true", help="nur Archiv, Belegleser und Chat neu einrichten, etwa nach einer Immobilie"
+    )
     parser.set_defaults(run=_run)
 
 
 def _run(args) -> int:
     try:
+        if args.apply:
+            settings = load()
+            if not (settings.data_dir / "leser.env").exists():
+                raise RuntimeError("Die Einrichtung ist noch nicht fertig. Bitte start.cmd ausführen.")
+            apply(settings)
+            return 0
         return up(interactive=not args.non_interactive)
     except (KeyboardInterrupt, EOFError):
         print("\nAbgebrochen. Beim nächsten Start geht es mit dem weiter, was noch fehlt.")
-    except httpx.HTTPError as e:
-        print(f"\nEin Dienst antwortet nicht ({type(e).__name__}). Bitte start.cmd noch einmal ausführen.")
-    except (RuntimeError, OSError) as e:  # includes PaperlessError and TimeoutError, all with a German message
-        print(f"\nDas hat nicht geklappt: {e}")
+    except FAILURES as e:
+        print(f"\n{explain(e)}")
     return 1
 
 
-def up(interactive: bool) -> int:
+def explain(error: Exception) -> str:
+    if isinstance(error, httpx.HTTPError):
+        return f"Ein Dienst antwortet nicht ({type(error).__name__}). Bitte start.cmd noch einmal ausführen."
+    return f"Das hat nicht geklappt: {error}"
+
+
+@contextmanager
+def alone(settings: Settings) -> Iterator[None]:
+    """Window, start page and start.cmd can each begin a start. Two at once fight over the same containers, so the
+    second one waits. Windows frees the lock when a program ends, and whoever holds it may take it again."""
+    import ctypes
+
+    windows = ctypes.WinDLL("kernel32")
+    windows.CreateMutexW.restype = ctypes.c_void_p
+    lock = ctypes.c_void_p(windows.CreateMutexW(None, False, f"steuer-start-{settings['COMPOSE_PROJECT_NAME']}"))
+    if windows.WaitForSingleObject(lock, 0) == BUSY:
+        print("Gerade läuft noch ein anderer Start. Danach geht es hier weiter.", flush=True)
+        while windows.WaitForSingleObject(lock, 500) == BUSY:  # in short steps, so that Ctrl+C still works
+            pass
+    try:
+        yield
+    finally:
+        windows.ReleaseMutex(lock)
+        windows.CloseHandle(lock)
+
+
+def _step(text: str) -> None:
+    print(f"\n== {text}", flush=True)
+
+
+def up(
+    interactive: bool,
+    step: Callable[[str], None] = _step,
+    count: hardware.Count | None = None,
+    agree: Callable[[str], bool] | None = None,
+) -> int:
+    """The desktop program follows with `step` and `count`, and `agree` answers what is left to ask."""
     settings = load()
+    if settings.values.get("START_KEY"):
+        # First of all, so that the page runs the program on disk, also when this start stops halfway. If its port is
+        # taken, `free_ports` says so below.
+        with suppress(RuntimeError, httpx.HTTPError):
+            startpage.renew(settings)
     if not interactive and (missing := wizard.missing(settings)):
         print("In den Einstellungen fehlt noch:")
         for key in missing:
@@ -62,32 +114,23 @@ def up(interactive: bool) -> int:
     if problems := wizard.check_dirs(settings):
         raise RuntimeError("Die Ordner passen noch nicht.\n" + "\n".join(problems))
 
-    _step("Einstellungen und Ordner")
-    settings = complete(settings)
-    wizard.prepare_dirs(settings)
-    write_access_data(settings)
-    settings = free_ports(settings, interactive)
+    step(STEPS[0])
+    with alone(settings):
+        settings = complete(load())  # a start that was faster may have written the passwords
+        wizard.prepare_dirs(settings)
+        write_access_data(settings)
+        settings = free_ports(settings, agree or (wizard.yes if interactive else lambda question: False))
+        startpage.start(settings)
+        startpage.shortcuts(settings)
+        if not interactive and not settings.values.get("AUTOSTART"):
+            print(f"{wizard.AUTOSTART}\nBitte den Benutzer fragen und eintragen: uv run steuer config set AUTOSTART ja")
 
-    _step("Sprachmodelle")
-    hardware.pull(settings)
+        step(STEPS[1])
+        hardware.pull(settings, count)
 
-    _step("Archiv")
-    _compose("up", "-d")
-    _wait(f"{settings.paperless_url}/accounts/login/", "Das Archiv")
-    from . import provision
+        settings = apply(settings, step)
 
-    provision.run(settings)
-    settings = load()  # now with the tokens
-
-    _step("Belegleser und Chat")
-    _compose("--profile", "apps", "up", "-d", "--build")
-    _wait(f"http://127.0.0.1:{settings['PORT_CHAT']}/health", "Der Chat")
-    from . import chat_setup
-
-    chat_setup.run(settings)
-    _wait_until_healthy()
-
-    _step("Prüfung")
+    step(STEPS[4])
     result = doctor.run(settings)
     if interactive and first:
         wizard.ask_mail(settings)  # needs the running archive, and the browser must not cover the question yet
@@ -95,8 +138,26 @@ def up(interactive: bool) -> int:
     return result
 
 
-def _step(text: str) -> None:
-    print(f"\n== {text}", flush=True)
+def apply(settings: Settings, step: Callable[[str], None] = _step) -> Settings:
+    """Make archive, reader and chat fit the settings and lists. The start page calls this after a new property."""
+    with alone(settings):
+        settings = load()  # a start that was faster may have changed a port
+        step(STEPS[2])
+        _compose("up", "-d")
+        _wait(f"{settings.paperless_url}/accounts/login/", "Das Archiv")
+        from . import provision
+
+        provision.run(settings)
+        settings = load()  # now with the tokens
+
+        step(STEPS[3])
+        _compose("--profile", "apps", "up", "-d", "--build")
+        _wait(f"http://127.0.0.1:{settings['PORT_CHAT']}/health", "Der Chat")
+        from . import chat_setup
+
+        chat_setup.run(settings)
+        _wait_until_healthy()
+        return settings
 
 
 def complete(settings: Settings) -> Settings:
@@ -135,6 +196,9 @@ def write_access_data(settings: Settings) -> None:
     text = f"""Zugangsdaten: {settings["APP_NAME"]}
 Diese Datei liegt nur auf diesem PC. Bitte niemandem schicken.
 
+Startseite (hier beginnen): {startpage.address_with_key(settings)}
+  Die Adresse enthält den Schlüssel der Seite. Sie gilt nur auf diesem PC.
+
 Chat (Fragen stellen): http://localhost:{settings["PORT_CHAT"]}
   E-Mail:   steuer@localhost.local
   Passwort: {password}
@@ -156,12 +220,14 @@ Kennwort der Sicherung: {settings["BACKUP_PASSPHRASE"]}
         path.write_text(text, "utf-8")
 
 
-def free_ports(settings: Settings, interactive: bool) -> Settings:
+def free_ports(settings: Settings, agree: Callable[[str], bool]) -> Settings:
     ours = {port for _, port in doctor.published(doctor.containers())}
+    if startpage.running(settings):
+        ours.add(int(settings["PORT_START"]))
     changes = wizard.port_changes(settings, ours)
     for key, port in changes.items():
         print(f"Port {settings[key]} für {wizard.PORTS[key]} wird schon von einem anderen Programm benutzt.")
-        if not interactive or not wizard.yes(f"Stattdessen {port} nehmen?"):
+        if not agree(f"Stattdessen {port} nehmen?"):
             raise RuntimeError(f"Bitte einen freien Port eintragen: uv run steuer config set {key} {port}")
     if not changes:
         return settings
@@ -209,6 +275,7 @@ def _finish(settings: Settings, result: int, interactive: bool) -> None:
     chat, archive = (f"http://localhost:{settings[key]}" for key in ("PORT_CHAT", "PORT_ARCHIV"))
     name = settings["APP_NAME"]
     print(f"\nFertig, {name} läuft." if result == 0 else "\nGestartet. Bitte die Punkte mit !! ansehen.")
+    print(f"  Startseite:            {startpage.address(settings)} (zum ersten Öffnen: Adresse in zugangsdaten.txt)")
     print(f"  Fragen stellen:        {chat}")
     print(f"  Belege ansehen:        {archive}")
     print(f"  Neue Belege ablegen:   {settings['INBOX_DIR']} (sie verschwinden dort, sobald sie archiviert sind)")
@@ -217,5 +284,4 @@ def _finish(settings: Settings, result: int, interactive: bool) -> None:
     if settings.import_dirs:
         print("  Alte Belege kopieren:  uv run steuer import")
     if interactive:
-        webbrowser.open(archive)
-        webbrowser.open(chat)
+        startpage.open_page(settings)

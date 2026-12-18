@@ -1,0 +1,20 @@
+[package]
+name = "steuer-fenster"
+version = "0.1.0"
+description = "The window of the tax assistant"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+serde_json = "1"
+tauri = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true

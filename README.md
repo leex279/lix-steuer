@@ -2,17 +2,19 @@
 
 [![Rechnung rein, Steuerübersicht raus: ein aufgeschnittener PC mit Leser, Prüfer, Chat und Archiv](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
 
-**[Film und Überblick](https://leex279.github.io/lix-steuer/)** · **[LIX.zip herunterladen](https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip)**
+**[Film und Überblick](https://leex279.github.io/lix-steuer/)** · **[LIX-Setup.exe herunterladen](https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe)** · [LIX.zip](https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip)
 
 > **Proof of Concept, kein Produkt.** Dieses Projekt zeigt, dass die Idee funktioniert. Es kommt ohne Gewähr. Geprüft ist es mit erfundenen Belegen in Testinstallationen, noch nicht im Alltag mit echten Postfächern und auf anderen PCs.
 
 Dieses Programm sammelt Ihre Rechnungen und Belege, ordnet sie nach Jahr, Kategorie und Immobilie, schreibt eine Excel-Übersicht und beantwortet Fragen dazu.
 
+![Die Startseite mit ausgedachten Belegen: links das Menü, in der Mitte ein offener Beleg mit seinen Angaben, darunter die Summen je Immobilie](docs/startseite.png)
+
 Es läuft auf Ihrem eigenen PC. Auch die künstliche Intelligenz, die Ihre Belege liest, läuft dort. Ihre Belege werden an keinen Dienst im Internet geschickt.
 
 Das Programm ersetzt keine Steuerberatung. Es kann sich irren. Bitte prüfen Sie wichtige Beträge am Beleg.
 
-Nach der Einrichtung heißt das Programm „Steuer-Assistent“, bis Sie unter [Eigener Name und eigenes Logo](#eigener-name-und-eigenes-logo) etwas anderes eintragen.
+Wer mit `start.cmd` einrichtet, sieht als Namen „Steuer-Assistent“, bis er unter [Eigener Name und eigenes Logo](#eigener-name-und-eigenes-logo) etwas anderes einträgt. Die Setup-Datei bringt Namen und Logo von LIX mit.
 
 ## Starten
 
@@ -23,9 +25,23 @@ Sie brauchen:
 - etwa 50 GB freien Speicherplatz
 - Internet für die Einrichtung
 
-Es gibt zwei Wege. Beide führen zum gleichen Ergebnis.
+Es gibt drei Wege. Alle führen zum gleichen Ergebnis.
 
-### Weg 1: selbst starten
+### Weg 1: mit der Setup-Datei
+
+1. Die Setup-Datei öffnen.
+2. Warnt Windows mit „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“ klicken. Die Warnung kommt, weil die Datei nicht signiert ist.
+3. Nach wenigen Sekunden öffnet sich ein Fenster mit Vorschlägen für Ordner, Sicherung und Sprachmodell. Passt alles, auf „Jetzt einrichten“ klicken.
+
+Fehlen Docker Desktop oder Ollama, installiert das Programm sie. Muss der PC dafür neu starten, macht es danach von selbst weiter.
+
+Später öffnet das Symbol auf dem Desktop dasselbe Fenster mit der Startseite. Für eine neue Version öffnen Sie einfach deren Setup-Datei. Belege, Passwörter und Einstellungen bleiben dabei erhalten.
+
+Steht in dieser Anleitung `start.cmd`, klicken Sie stattdessen auf der Startseite unter „Verwaltung“ auf „Neu starten“.
+
+Auf manchen PCs lässt Windows nicht signierte Programme gar nicht zu („Smart App Control“). Dann nehmen Sie Weg 2.
+
+### Weg 2: mit dem Ordner und `start.cmd`
 
 1. Den ganzen Ordner entpacken, zum Beispiel nach `C:\Steuer-Programm`.
 2. `start.cmd` doppelklicken.
@@ -35,7 +51,7 @@ Fehlen Docker Desktop, Ollama oder uv, fragt das Programm, ob es sie installiere
 
 Der erste Start lädt viele Gigabyte und kann eine Stunde oder länger dauern. Sie können `start.cmd` jederzeit noch einmal ausführen. Es macht dort weiter, wo etwas fehlt.
 
-### Weg 2: Claude Code einrichten lassen
+### Weg 3: Claude Code einrichten lassen
 
 Öffnen Sie Claude Code in diesem Ordner und geben Sie diesen Text ein:
 
@@ -47,14 +63,25 @@ Claude arbeitet über das Internet. Es soll deshalb Ihre Belege und Passwörter 
 
 ### Wenn alles läuft
 
+Am Ende öffnet sich die **Startseite**, beim Programm im eigenen Fenster, sonst im Browser. Hier beginnen Sie: Sie sehen, ob alles läuft, welche Belege Sie brauchen und wie viel bei jeder Immobilie zusammenkommt. Links geht es zum Chat, zum Archiv und zur Excel-Übersicht.
+
+`start.cmd` fragt einmal, ob die Startseite auf dem Desktop liegen und nach dem Anmelden von selbst bereitstehen soll. Ihre Antwort können Sie ändern: `uv run steuer config set AUTOSTART nein` oder `ja`, danach `start.cmd`.
+
 | Was | Adresse |
 |---|---|
+| Startseite: Überblick, offene Belege, Verwaltung | http://127.0.0.1:8020 |
 | Chat: Fragen stellen | http://localhost:8040 |
-| Archiv: Belege ansehen und berichtigen | http://localhost:8010 |
+| Archiv: alle Belege ansehen und berichtigen | http://localhost:8010 |
 
-Benutzername und Passwort stehen in der Datei `data\zugangsdaten.txt` in diesem Ordner. Öffnet sich eine Adresse nicht, finden Sie dort auch die richtige für Ihren PC. Dort steht auch das Kennwort der Sicherung. **Schreiben Sie das Kennwort der Sicherung zusätzlich auf Papier.** Ohne das Kennwort lässt sich eine Sicherung mit angeschlossenem Postfach nicht zurückholen.
+Die Startseite öffnet sich nur mit ihrem Schlüssel, damit kein anderes Programm mitliest. Der Browser merkt ihn sich beim ersten Öffnen über das Symbol auf dem Desktop oder `start.cmd`. In einem anderen Browser nehmen Sie einmal die lange Adresse aus `data\zugangsdaten.txt`. Geben Sie diese Adresse niemandem.
+
+Benutzername und Passwort für Chat und Archiv stehen in der Datei `data\zugangsdaten.txt` in diesem Ordner. Das Programm öffnet sie am Ende der Einrichtung mit „Kennwörter öffnen“. Öffnet sich eine Adresse nicht, finden Sie dort auch die richtige für Ihren PC. Dort steht auch das Kennwort der Sicherung. **Schreiben Sie das Kennwort der Sicherung zusätzlich auf Papier.** Ohne das Kennwort lässt sich eine Sicherung mit angeschlossenem Postfach nicht zurückholen.
 
 ## Wo kommen Belege hinein?
+
+### Die Startseite
+
+Ziehen Sie Dateien mit der Maus auf die Startseite, oder klicken Sie auf „Belege hinzufügen“. Sie werden kopiert, Ihre Datei bleibt, wo sie ist.
 
 ### Der Ordner „Eingang“
 
@@ -68,29 +95,23 @@ Es gehen PDF-Dateien, Fotos, Scans, Word-Dateien und Excel-Listen. Zip-Dateien b
 
 ### Ihr Postfach
 
-```text
-uv run steuer mail add
-```
+Auf der Startseite unter „Verwaltung“ auf „Postfach verbinden“ klicken.
 
-Das Programm fragt nach Ihrem Anbieter und erklärt jeden Schritt. Sie brauchen dafür ein App-Passwort, nicht Ihr normales Passwort.
+Das Programm erklärt für Ihren Anbieter jeden Schritt. Sie brauchen dafür ein App-Passwort, nicht Ihr normales Passwort.
 
 Danach holt es alle zehn Minuten die Anhänge von Mails, in deren Betreff zum Beispiel „Rechnung“, „Beleg“ oder „Quittung“ steht. Beim ersten Mal schaut es 30 Tage zurück. Im Postfach wird nichts gelöscht. Geholte Mails bekommen das Label `steuer-ai` oder eine Markierung.
 
-Die Wörter und feste Absender stehen in `config\mailregeln.yaml`. Dort können Sie sie ändern. Danach `start.cmd` ausführen.
+Die Wörter und feste Absender stehen in `config\mailregeln.yaml`. Dort können Sie sie ändern. Danach `start.cmd` ausführen. Ihre Fassung bleibt auch bei einer neuen Version erhalten, wenn Sie die Setup-Datei benutzen.
 
 ### Vorhandene Ordner
 
-```text
-uv run steuer import "D:\Belege 2024"
-```
+Auf der Startseite unter „Verwaltung“ bei „Alte Ordner einlesen“ den Ordner eintragen, zum Beispiel `D:\Belege 2024`, und auf „Vorschau“ klicken. Sie sehen, wie viele Dateien gefunden wurden. Erst mit „Einlesen“ wird kopiert. Sie können jederzeit anhalten und später weitermachen.
 
-Das zeigt zuerst nur eine Vorschau. Mit `--go` am Ende wird wirklich kopiert:
+**Ihre vorhandenen Ordner werden nie verändert.** Das Programm liest sie nur und kopiert die Dateien ins Archiv. Was schon im Archiv ist, kommt nicht doppelt hinein. Nur Dateien aus einem Jahr nehmen Sie mit einem Befehl:
 
 ```text
-uv run steuer import "D:\Belege 2024" --go
+uv run steuer import "D:\Belege 2024" --year 2025 --go
 ```
-
-**Ihre vorhandenen Ordner werden nie verändert.** Das Programm liest sie nur und kopiert die Dateien ins Archiv. Was schon im Archiv ist, kommt nicht doppelt hinein. Mit `--year 2025` nehmen Sie nur Dateien aus einem Jahr.
 
 ## Was passiert mit einem Beleg?
 
@@ -108,30 +129,30 @@ Andere Bescheinigungen und Schreiben ohne Rechnung werden nur abgelegt und zähl
 
 Bis ein neuer Beleg in der Excel-Übersicht steht, vergeht ungefähr eine halbe Stunde. Viele Belege auf einmal brauchen länger.
 
-Eine Immobilie erkennt das Programm an der Adresse auf dem Beleg. Auf Schreiben der Bank oder der Stadt steht oft nur eine Nummer. Tragen Sie deshalb auch Darlehensnummer, Kassenzeichen der Grundsteuer und Kundennummern ein. Eine weitere Immobilie kommt so dazu:
+Eine Immobilie erkennt das Programm an der Adresse auf dem Beleg. Auf Schreiben der Bank oder der Stadt steht oft nur eine Nummer. Tragen Sie deshalb auch Darlehensnummer, Kassenzeichen der Grundsteuer und Kundennummern ein: auf der Startseite unter „Verwaltung“ mit „Nummer ergänzen“. Dort kommt mit „Immobilie hinzufügen“ auch eine weitere Immobilie dazu.
 
-```text
-uv run steuer objekt add
-```
-
-Danach `start.cmd` ausführen. Damit auch ältere offene Belege noch einmal geprüft werden: `uv run steuer pruefen --nochmal`
+Das Programm übernimmt neue Angaben von selbst und prüft die offenen Belege noch einmal. Das dauert etwa zwei Minuten.
 
 ### Das Archiv
 
 Alle Belege liegen als normale Dateien in Ihrem Archivordner unter `documents\originals`, geordnet nach Jahr und Kategorie. Sie können sie dort öffnen und kopieren.
 
-**Bitte im Archivordner nichts umbenennen, verschieben oder löschen.** Das Archiv findet die Datei sonst nicht mehr. Ändern und löschen Sie Belege nur im Browser unter http://localhost:8010.
+**Bitte im Archivordner nichts umbenennen, verschieben oder löschen.** Das Archiv findet die Datei sonst nicht mehr. Ändern Sie Angaben auf der Startseite oder im Browser unter http://localhost:8010. Löschen geht nur dort.
 
-## Einmal pro Woche: zwei Minuten „Zu prüfen“
+## Einmal pro Woche: zwei Minuten für offene Belege
 
-1. Öffnen Sie http://localhost:8010 und klicken Sie links auf „Zu prüfen“.
-2. Öffnen Sie einen Beleg. Vergleichen Sie Betrag, Kategorie, Objekt und Steuerjahr mit dem Bild.
+1. Öffnen Sie die Startseite. Oben steht, wie viele Belege Sie brauchen.
+2. Über den Angaben steht, warum der Beleg offen ist. Vergleichen Sie Betrag, Kategorie, Immobilie und Steuerjahr mit dem Bild.
 3. Berichtigen Sie, was nicht stimmt.
-4. Stellen Sie „Prüfstatus“ auf „von Hand geprüft“ und speichern Sie.
+4. Klicken Sie auf „Stimmt, zählt mit“. Gehört der Beleg nicht in die Steuer, klicken Sie auf „Nur ablegen“.
+
+Der nächste Beleg kommt von selbst. Verklickt? „Rückgängig“ nimmt den letzten Schritt zurück. Die Summen auf der Startseite stimmen sofort, die Excel-Übersicht folgt bis zu 15 Minuten später.
 
 Was Sie von Hand eintragen, überschreibt das Programm nicht mehr.
 
-Soll die KI einen Beleg noch einmal lesen? Leeren Sie das Feld „Prüfstatus“, geben Sie dem Beleg das Schlagwort `ki-lesen` und speichern Sie.
+Löschen können Sie einen Beleg nur im Archiv. Dort geht auch dieselbe Prüfung: links auf „Zu prüfen“ klicken, den Beleg berichtigen, „Prüfstatus“ auf „von Hand geprüft“ stellen und speichern.
+
+Soll die KI einen Beleg noch einmal lesen? Leeren Sie im Archiv das Feld „Prüfstatus“, geben Sie dem Beleg das Schlagwort `ki-lesen` und speichern Sie.
 
 ## Die Excel-Übersicht
 
@@ -154,7 +175,7 @@ Führen Sie schon eine eigene Excel-Liste? Dann kann das Programm geprüfte Bele
 uv run steuer excel connect
 ```
 
-- Eine Zeile wird einmal geschrieben. Ändern Sie den Beleg später im Archiv, bleibt die Zeile, wie sie war.
+- Eine Zeile wird einmal geschrieben. Ändern Sie den Beleg später, bleibt die Zeile, wie sie war. Das gilt auch, wenn Sie auf der Startseite „Rückgängig“ klicken.
 - Löschen Sie eine solche Zeile, kommt sie beim nächsten Mal wieder.
 
 ## Fragen an den Chat
@@ -183,11 +204,7 @@ Gut zu wissen:
 
 Einmal am Tag sichert das Programm alles von selbst in Ihren Sicherungsordner, sobald der PC läuft. Am besten liegt dieser Ordner auf einer anderen oder externen Festplatte. Dort muss etwa doppelt so viel Platz frei sein, wie Ihr Archiv groß ist, weil sich zwei Sicherungen abwechseln.
 
-Sofort sichern:
-
-```text
-uv run steuer backup
-```
+Sofort sichern: auf der Startseite unter „Verwaltung“ auf „Jetzt sichern“ klicken.
 
 Gesichert werden die Belege, alle Angaben dazu, Ihre Immobilien und Kategorien sowie die Zugänge zu den Postfächern. **Nicht** gesichert werden die Datei `.env` mit den Passwörtern des Programms und die Gespräche im Chat.
 
@@ -210,28 +227,31 @@ Das geht nur in ein leeres Archiv, zum Beispiel auf einem neuen PC. So werden ke
 
 ## Befehle eingeben
 
-Öffnen Sie diesen Programmordner im Explorer. Klicken Sie oben in die Adresszeile, tippen Sie `powershell` und drücken Sie die Eingabetaste. In dem Fenster können Sie die Befehle eingeben.
+Das meiste geht auf der Startseite. Alles gibt es auch als Befehl, und manches nur so.
+
+Öffnen Sie diesen Programmordner im Explorer. Nach einer Installation mit der Setup-Datei ist das der Ordner `app` unter `%LOCALAPPDATA%` und dem Namen des Programms. Haben Sie `uv` nicht selbst installiert, schreiben Sie dort `..\uv.exe` statt `uv`. Klicken Sie oben in die Adresszeile, tippen Sie `powershell` und drücken Sie die Eingabetaste. In dem Fenster können Sie die Befehle eingeben.
 
 | Befehl | Was er tut |
 |---|---|
+| `uv run steuer startseite --open` | die Startseite öffnen |
 | `uv run steuer doctor` | prüft, ob alles läuft |
 | `uv run steuer objekt add` | eine Immobilie ergänzen |
 | `uv run steuer objekt list` | alle Immobilien zeigen |
 | `uv run steuer mail add` | ein Postfach anschließen oder das Passwort erneuern |
 | `uv run steuer mail list` | angeschlossene Postfächer zeigen |
-| `uv run steuer import "Ordner"` | vorhandene Belege ins Archiv kopieren, zuerst nur Vorschau |
+| `uv run steuer import "Ordner"` | vorhandene Belege ins Archiv kopieren, zuerst nur Vorschau, mit `--go` wirklich |
 | `uv run steuer pruefen --nochmal` | offene Belege sofort noch einmal prüfen |
 | `uv run steuer excel bericht` | Excel-Übersichten jetzt schreiben |
 | `uv run steuer excel connect` | eigene Excel-Liste verbinden |
 | `uv run steuer excel list` | verbundene Excel-Listen zeigen |
 | `uv run steuer backup` | jetzt sichern |
 | `uv run steuer restore "Ordner"` | Sicherung in ein leeres Archiv zurückholen |
-| `uv run steuer privat` | Lizenz, Immobilien und Postfach selbst eintragen |
+| `uv run steuer privat` | Lizenz, Immobilien, Startseite auf dem Desktop und Postfach selbst eintragen |
 | `uv run steuer config set NAME "Wert"` | eine Einstellung ändern, alle Namen stehen in `.env.example` |
 
 ## Eigener Name und eigenes Logo
 
-Name und Logo erscheinen im Archiv und im Chat, der Name auch in der Excel-Übersicht:
+Name und Logo erscheinen auf der Startseite, im Archiv und im Chat, der Name auch in der Excel-Übersicht:
 
 ```text
 uv run steuer config set APP_NAME "Hausverwaltung Muster"
@@ -242,22 +262,29 @@ Danach `start.cmd` ausführen. Am besten passt ein quadratisches Bild als PNG od
 
 ## Wenn etwas nicht geht
 
-Führen Sie zuerst `start.cmd` noch einmal aus. Das behebt das meiste. Es löscht keine Belege.
+Öffnen Sie zuerst das Programm noch einmal oder führen Sie `start.cmd` aus. Das behebt das meiste. Es löscht keine Belege.
 
-Danach zeigt `uv run steuer doctor`, was fehlt. Zeilen mit `OK` sind in Ordnung. Bei Zeilen mit `!!` steht dabei, was zu tun ist.
+Links unten auf der Startseite steht, was gerade nicht läuft. Mehr steht dort unter „Verwaltung“ bei „Läuft alles?“. Dasselbe zeigt `uv run steuer doctor`. Zeilen mit `OK` sind in Ordnung. Bei Zeilen mit `!!` steht dabei, was zu tun ist.
 
 | Problem | Lösung |
 |---|---|
+| Die Startseite öffnet sich nicht | `start.cmd` ausführen. Ist nur Docker Desktop das Problem: Das Symbol auf dem Desktop öffnet die Startseite auch ohne Docker. |
+| Die Startseite fragt nach ihrem Schlüssel | Über das Symbol auf dem Desktop oder mit `start.cmd` öffnen. |
+| „Port 8020 wird schon benutzt“ | Den Befehl aus der Meldung ausführen, danach `start.cmd`. |
 | Der Chat oder das Archiv öffnet sich nicht | Läuft Docker Desktop? Es muss nach jedem Neustart des PCs laufen. Danach `start.cmd`. |
 | Eine Datei bleibt im Eingang liegen | Zip-Dateien auspacken. Unbekannte Dateiarten und kaputte Dateien herausnehmen. |
-| Ein Beleg steht nicht in der Excel-Übersicht | Eine halbe Stunde warten. Dann unter „Zu prüfen“ nachsehen. |
+| Ein Beleg steht nicht in der Excel-Übersicht | Eine halbe Stunde warten. Dann auf der Startseite bei den offenen Belegen nachsehen. |
 | Die Excel-Übersicht ist alt | Die Datei in Excel schließen. |
 | Viele Belege haben kein Objekt | Adressen und Nummern ergänzen, siehe „Was passiert mit einem Beleg?“. |
-| Aus dem Postfach kommt nichts | Steht eines der Wörter im Betreff? Sonst `uv run steuer mail add` und das App-Passwort neu eingeben. |
+| Aus dem Postfach kommt nichts | Steht eines der Wörter im Betreff? Sonst auf der Startseite unter „Verwaltung“ das Passwort erneuern. |
 | Der Chat antwortet auf Steuerfragen nicht | Ein paar Minuten warten und noch einmal fragen. Andere Programme schließen, die die Grafikkarte brauchen. |
 | Die Summe im Chat ist kleiner als erwartet | Offene Belege zählen nicht mit. Der Chat nennt, wie viele es sind. |
 | Der Start meldet, dass ein Laufwerk nicht da ist | Die Festplatte mit der Sicherung anschließen und `start.cmd` noch einmal öffnen. |
 | Passwort vergessen | Es steht in `data\zugangsdaten.txt`. Bitte das Passwort nicht im Chat ändern, sonst klappt der nächste Start nicht. |
+
+### Das Programm entfernen
+
+Wer die Setup-Datei benutzt hat, entfernt das Programm in den Windows-Einstellungen unter „Apps“. Docker Desktop muss dabei laufen, sonst starten die Dienste später wieder. Ihre Belege, die Sicherung, die Datenbank und die Passwörter bleiben, auch mit dem Häkchen bei „Lösche die Anwendungsdaten“. Das betrifft nur das Fenster selbst. Löschen Sie den Programmordner mit den Passwörtern erst, wenn Sie das Archiv wirklich nicht mehr brauchen.
 
 ## Was das Programm nicht kann
 

@@ -8,7 +8,7 @@ from types import ModuleType
 
 import pytest
 
-from steuer import doctor, hardware, settings, up, wizard
+from steuer import doctor, hardware, settings, startpage, up, wizard
 from steuer.settings import DEFAULTS, ROOT, SECRET_KEYS, Settings
 
 FOLDERS = {"ARCHIVE_DIR": "archiv", "INBOX_DIR": "eingang", "REPORT_DIR": "berichte", "BACKUP_DIR": "sicherung"}
@@ -28,7 +28,7 @@ def make(tmp_path):
     """Settings with good folders; arguments replace single ones."""
 
     def _make(**changes):
-        values = {key: str(tmp_path / name) for key, name in FOLDERS.items()}
+        values = {key: str(tmp_path / name) for key, name in FOLDERS.items()} | {"AUTOSTART": "nein"}
         return Settings(values | {"DATA_DIR": str(tmp_path / "data")} | {k: str(v) for k, v in changes.items()})
 
     return _make
@@ -199,6 +199,7 @@ def test_config_set_refuses_secrets_without_showing_them(capsys):
         ("PORT_CHAT", "80"),
         ("INBOX_DIR", "Belege"),
         ("VRAM_GB", "viel"),
+        ("AUTOSTART", "vielleicht"),
         ("COMPOSE_PROJECT_NAME", "Mein Archiv"),
     ],
 )
@@ -217,7 +218,7 @@ def test_config_set_never_accepts_a_drop_folder_with_files(make, tmp_path):
     assert settings.load()["INBOX_DIR"] == str(tmp_path / "neu")
 
 
-def test_archive_cannot_move_once_it_has_documents(make, tmp_path):
+def test_archive_cannot_move_once_ithas_documents(make, tmp_path):
     settings.save(make().values)
     wizard.prepare_dirs(make())
     assert run("config", "set", "ARCHIVE_DIR", str(tmp_path / "neu1")) == 0
@@ -241,13 +242,13 @@ def test_other_graphics_memory_changes_the_models_and_keeps_the_licence():
 
 def test_enter_takes_every_suggestion(monkeypatch, tmp_path):
     monkeypatch.setattr(wizard, "_other_drives", lambda base: "")
-    left = answers(monkeypatch, "", "", "", "", "j", "", "", "", "")
+    left = answers(monkeypatch, "", "", "", "", "j", "", "", "", "", "")
     changes = wizard.ask(Settings({"DATA_DIR": str(tmp_path / "data")}))
     base = tmp_path / "Dokumente" / "Steuer-Assistent"
     assert changes["ARCHIVE_DIR"] == str(base / "Archiv") and changes["INBOX_DIR"] == str(base / "Eingang")
     assert changes["EXCEL_DIR"] == changes["IMPORT_DIRS"] == ""
     assert changes["TAX_MODEL"] == changes["READ_MODEL"] == "qwen3.5:9b", "no answer is not a yes to the licence"
-    assert left == []
+    assert changes["AUTOSTART"] == "ja" and left == []
     assert not wizard.open_questions(Settings(changes))
 
 
@@ -256,6 +257,24 @@ def test_only_open_questions_are_asked_again(monkeypatch, make):
     answers(monkeypatch, "", "j")  # graphics card, licence
     changes = wizard.ask(Settings(values))
     assert changes == {"TAX_MODEL": hardware.STEUERLLM, "TAX_CONTEXT": "8192"}
+
+
+def test_shortcuts_are_asked_once_also_on_an_existing_installation(monkeypatch, make, capsys):
+    values = make(EXCEL_DIR="", IMPORT_DIRS="", READ_MODEL="a", TAX_MODEL="a", AUTOSTART="").values
+    assert wizard.open_questions(Settings(values))
+    answers(monkeypatch, "n")
+    assert wizard.ask(Settings(values)) == {"AUTOSTART": "nein"}
+    assert not wizard.open_questions(Settings(values | {"AUTOSTART": "nein"}))
+    assert wizard.ask_autostart(Settings(values | {"AUTOSTART": "nein"})) == {}
+
+
+def test_private_part_asks_for_the_shortcuts(monkeypatch, make):
+    settings.save(make(READ_MODEL="a", TAX_MODEL="a", AUTOSTART="", VRAM_GB="8", PORT_ARCHIV="1").values)
+    monkeypatch.setattr(wizard, "need_window", lambda: None)
+    monkeypatch.setattr(wizard, "ask_properties", lambda s: None)
+    left = answers(monkeypatch, "j")
+    assert run("privat") == 0 and left == []
+    assert settings.load()["AUTOSTART"] == "ja"
 
 
 def test_bad_folder_is_asked_again(monkeypatch, make, tmp_path, capsys):
@@ -300,9 +319,13 @@ def stack(monkeypatch):
     monkeypatch.setattr(up, "_compose", lambda *args: log.append(" ".join(args)))
     monkeypatch.setattr(up, "_wait", lambda url, what: log.append(f"wait {what}"))
     monkeypatch.setattr(up, "_database_exists", lambda s: False)
-    monkeypatch.setattr(hardware, "pull", lambda s: log.append("pull"))
+    monkeypatch.setattr(hardware, "pull", lambda s, count: log.append("pull"))
     monkeypatch.setattr(wizard, "port_changes", lambda s, ours: {})
-    monkeypatch.setattr(up.webbrowser, "open", lambda url: log.append("browser"))
+    monkeypatch.setattr(startpage, "running", lambda s: False)
+    monkeypatch.setattr(startpage, "start", lambda s: log.append("page"))
+    monkeypatch.setattr(startpage, "renew", lambda s: log.append("renew page"))
+    monkeypatch.setattr(startpage, "shortcuts", lambda s: log.append("shortcuts"))
+    monkeypatch.setattr(startpage, "open_page", lambda s: log.append("browser"))
     return log
 
 
@@ -317,13 +340,16 @@ def test_up_names_every_missing_value(stack, capsys):
 def test_up_runs_in_order_and_a_second_run_changes_nothing(stack, make, tmp_path, capsys):
     settings.save(make().values)
     assert run("up", "--non-interactive") == 0
-    assert stack == [
-        *("pull", "up -d", "wait Das Archiv", "provision"),
+    steps = [
+        *("page", "shortcuts", "pull", "up -d", "wait Das Archiv", "provision"),
         *("--profile apps up -d --build", "wait Der Chat", "chat_setup", "doctor"),
     ]
+    assert stack == steps
     env = settings.env_path().read_text("utf-8")
     access = (tmp_path / "data" / "zugangsdaten.txt").read_text("utf-8")
+    stack.clear()
     assert run("up", "--non-interactive") == 0
+    assert stack == ["renew page", *steps]
     assert settings.env_path().read_text("utf-8") == env
     assert (tmp_path / "data" / "zugangsdaten.txt").read_text("utf-8") == access
 
@@ -331,6 +357,7 @@ def test_up_runs_in_order_and_a_second_run_changes_nothing(stack, make, tmp_path
     generated = {k: values.get(k) for k in SECRET_KEYS if not k.endswith("_TOKEN")}
     assert all(generated.values()) and len(set(generated.values())) == len(generated)
     assert generated["ADMIN_PASSWORD"] in access and generated["BACKUP_PASSPHRASE"] in access
+    assert f"http://127.0.0.1:8020/#schluessel={generated['START_KEY']}" in access
     out = capsys.readouterr()
     assert not any(secret in out.out + out.err for secret in generated.values())
 
@@ -365,11 +392,20 @@ def test_first_start_asks_about_properties_and_mail_and_later_ones_do_not(stack,
         monkeypatch.setattr(wizard, name, lambda s, name=name: stack.append(name))
     assert run("up") == 0
     assert stack[0] == "ask_properties"
-    assert stack[-4:] == ["doctor", "ask_mail", "browser", "browser"]
+    assert stack[-3:] == ["doctor", "ask_mail", "browser"]
     (tmp_path / "data" / "leser.env").touch()  # provision wrote it
     stack.clear()
     assert run("up") == 0
     assert "ask_mail" not in stack and "ask_properties" not in stack and stack[-1] == "browser"
+
+
+def test_up_names_the_open_question_without_asking(stack, make, capsys):
+    settings.save(make(AUTOSTART="").values)
+    assert run("up", "--non-interactive") == 0
+    assert "config set AUTOSTART ja" in capsys.readouterr().out
+    settings.save({"AUTOSTART": "nein"})
+    assert run("up", "--non-interactive") == 0
+    assert "AUTOSTART" not in capsys.readouterr().out
 
 
 def test_up_names_a_free_port(stack, make, monkeypatch, capsys):
@@ -378,3 +414,28 @@ def test_up_names_a_free_port(stack, make, monkeypatch, capsys):
     assert run("up", "--non-interactive") == 1
     assert "uv run steuer config set PORT_CHAT 8041" in capsys.readouterr().out
     assert "up -d" not in stack
+
+
+def test_page_runs_again_although_the_start_stops_at_docker(stack, make, monkeypatch, capsys):
+    settings.save(make(START_KEY="schon-da").values)
+    monkeypatch.setattr(doctor, "docker_running", lambda: False)
+    assert run("up", "--non-interactive") == 1
+    assert stack == ["renew page"] and "Docker Desktop läuft nicht" in capsys.readouterr().out
+
+
+def test_a_page_that_cannot_be_renewed_does_not_stop_the_start(stack, make, monkeypatch):
+    def broken(s):
+        raise RuntimeError("Port 8020 ist belegt")
+
+    settings.save(make(START_KEY="schon-da").values)
+    monkeypatch.setattr(startpage, "renew", broken)
+    assert run("up", "--non-interactive") == 0
+
+
+@pytest.mark.parametrize("ours", [True, False])
+def test_port_of_the_page_is_ours_only_with_the_proof(stack, make, monkeypatch, ours):
+    asked = []
+    monkeypatch.setattr(startpage, "running", lambda s: ours)
+    monkeypatch.setattr(wizard, "port_changes", lambda s, own: asked.append(own) or {})
+    up.free_ports(make(), agree=lambda question: False)
+    assert asked == [{8020} if ours else set()]

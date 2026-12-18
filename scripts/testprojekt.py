@@ -34,7 +34,7 @@ FOLDERS = {
 CONFIG_FILES = ("kategorien.yaml", "steuerwerte.yaml", "mailregeln.yaml")
 SECRETS = (
     "ADMIN_PASSWORD", "DB_PASSWORD", "PAPERLESS_SECRET", "CHAT_SECRET", "KI_PASSWORD", "WORKER_PASSWORD",
-    "CHAT_PASSWORD", "AI_JWT_SECRET", "BACKUP_PASSPHRASE",
+    "CHAT_PASSWORD", "AI_JWT_SECRET", "BACKUP_PASSPHRASE", "START_KEY",
 )  # fmt: skip
 
 
@@ -60,6 +60,7 @@ def write_env(folder: Path, name: str, port: int) -> Path:
         "PORT_CHAT": str(port + 2),
         "TESTMAIL_SMTP_PORT": str(port + 3),
         "TESTMAIL_IMAP_PORT": str(port + 4),
+        "PORT_START": str(port + 5),
         "READ_MODEL": "qwen3.5:9b",
         "TAX_MODEL": "qwen3.5:9b",
         "LESER_INTERVAL": "* * * * *",
@@ -114,7 +115,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Isolated test installation")
     parser.add_argument("action", choices=("up", "down"))
     parser.add_argument("--name", default=PREFIX, help=f"Compose project, must start with {PREFIX}")
-    parser.add_argument("--port", type=int, default=18410, help="first of five ports in a row")
+    parser.add_argument("--port", type=int, default=18410, help="first of six ports in a row")
     parser.add_argument("--dir", type=Path, help="folder for everything, default: system temp directory/NAME")
     parser.add_argument("--apps", action="store_true", help="also start the services of the profile apps")
     args = parser.parse_args()

@@ -6,7 +6,7 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -17,6 +17,7 @@ from .settings import Settings, load
 STEUERLLM = "hf.co/User954738/open_steuerllm-Q4_K_M-GGUF:Q4_K_M"
 STEUERLLM_SHA256 = "aceb20fc76b7e3f1b5bfa06e886a14082d128f592addfd23c276a4a23c416f34"
 GIB = 1024**3
+Count = Callable[[str, int, int], None]  # model, bytes that are here, bytes in total
 
 
 @dataclass(frozen=True)
@@ -157,8 +158,8 @@ def needed(settings: Settings) -> list[str]:
     return list(dict.fromkeys(m for m in (settings.get("READ_MODEL"), settings.get("TAX_MODEL")) if m))
 
 
-def pull(settings: Settings) -> None:
-    """Download what is missing. Models that are already there need no internet."""
+def pull(settings: Settings, count: Count | None = None) -> None:
+    """Download what is missing. Models that are already there need no internet. `count` follows the progress."""
     for model in needed(settings):
         present = installed(settings)
         if is_cloud(model, present.get(full_name(model))):
@@ -166,12 +167,12 @@ def pull(settings: Settings) -> None:
                 f"{model} läuft nicht auf diesem PC, sondern in der Cloud. Bitte ein anderes Modell eintragen."
             )
         if full_name(model) not in present:
-            _download(settings, model)
+            _download(settings, model, count)
         if model == STEUERLLM:
             _verify_steuerllm(settings)
 
 
-def _download(settings: Settings, model: str) -> None:
+def _download(settings: Settings, model: str, count: Count | None) -> None:
     print(f"  {short_name(model)} wird geladen. Das kann lange dauern, das Fenster bitte offen lassen.")
     sizes: dict[str, tuple[int, int]] = {}
     status, error, shown = "", "", -1
@@ -184,6 +185,8 @@ def _download(settings: Settings, model: str) -> None:
                 if event.get("total"):
                     sizes[event["digest"]] = event.get("completed", 0), event["total"]
                     shown = _progress(model, sizes, shown)
+                    if count:
+                        count(short_name(model), *_sum(sizes))
     except httpx.TransportError:
         status = "interrupted"
     if sys.stdout.isatty() and sizes:
@@ -198,7 +201,7 @@ def _download(settings: Settings, model: str) -> None:
 
 def _progress(model: str, sizes: dict[str, tuple[int, int]], shown: int) -> int:
     """One line that counts up on screen; in a log file one line for every 10 percent."""
-    done, total = (sum(column) for column in zip(*sizes.values(), strict=True))
+    done, total = _sum(sizes)
     percent = done * 100 // total
     live = sys.stdout.isatty()
     step = percent if live else percent // 10
@@ -206,6 +209,11 @@ def _progress(model: str, sizes: dict[str, tuple[int, int]], shown: int) -> int:
         line = f"  {short_name(model)}: {_number(done / 1e9)} von {_number(total / 1e9)} GB geladen ({percent} %)"
         print(f"\r{line}   " if live else line, end="" if live else "\n", flush=True)
     return step
+
+
+def _sum(sizes: dict[str, tuple[int, int]]) -> tuple[int, int]:
+    """Bytes that are here and bytes in total. A model comes in several files."""
+    return sum(done for done, _ in sizes.values()), sum(total for _, total in sizes.values())
 
 
 def _number(value: float) -> str:

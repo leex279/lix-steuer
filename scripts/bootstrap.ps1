@@ -1,5 +1,10 @@
 ﻿# Only what must happen before Python can run: find, install and start Docker Desktop, Ollama and uv.
 # Runs in Windows PowerShell 5.1, which reads umlauts only from a file saved as UTF-8 with BOM.
+# start.cmd calls it without a switch. The desktop program cannot answer questions and uses the switches.
+param(
+    [switch]$Missing,  # only list the programs as JSON
+    [switch]$Install   # install and start without a question, then end
+)
 
 $Programs = @(
     @{ Name = 'Docker Desktop'; Id = 'Docker.DockerDesktop'; Command = 'docker'; Web = 'https://www.docker.com/products/docker-desktop'
@@ -23,7 +28,8 @@ function Update-SearchPath {
     $places = $env:Path, [Environment]::GetEnvironmentVariable('Path', 'Machine'),
         [Environment]::GetEnvironmentVariable('Path', 'User'),
         "$env:ProgramFiles\Docker\Docker\resources\bin", "$env:USERPROFILE\.local\bin"
-    $env:Path = ($places | Where-Object { $_ }) -join ';'
+    # Each folder once: cmd finds nothing any more when the path gets longer than 8191 characters.
+    $env:Path = (($places -join ';').Split(';') | Where-Object { $_ } | Select-Object -Unique) -join ';'
 }
 
 function Test-Docker {
@@ -48,30 +54,57 @@ function Wait-Until([scriptblock]$Test, [string]$Text, [int]$Minutes) {
     return $false
 }
 
+function Install-Program($program) {
+    if (-not $Install) {
+        winget install --id $program.Id --exact --source winget
+        return
+    }
+    # Nobody sees this window. The person has agreed to the terms in the desktop program. The messages of winget go to
+    # the error output, so that only the sentences of this script are left for the person.
+    cmd /c "winget install --id $($program.Id) --exact --source winget --silent --accept-source-agreements --accept-package-agreements --disable-interactivity 1>&2"
+    if ($RebootCodes -contains $LASTEXITCODE) { $script:Reboot = $true }
+}
+
+function Stop-With([int]$Code, [string[]]$Text) {
+    # The desktop program shows everything after the last empty line.
+    Write-Host ''
+    $Text | ForEach-Object { Write-Host $_ }
+    exit $Code
+}
+
+$Failed, $NeedsReboot = 1, 3  # exit codes, src/steuer/program.py knows them too
+$RebootCodes = -1978334967, -1978334966, -1978334965  # winget: to finish, before installing, already started
+$Reboot = $false
+
 # Loaded with a dot, for example by a test, the file only provides the functions above.
 if ($MyInvocation.InvocationName -eq '.') { return }
 
+if ($Missing -or $Install) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }
 Update-SearchPath
-$missing = @(Get-MissingPrograms)
-if ($missing) {
+$absent = @(Get-MissingPrograms)
+if ($Missing) {
+    ConvertTo-Json -Compress @($Programs | ForEach-Object { @{ name = $_.Name; web = $_.Web; there = $absent.Name -notcontains $_.Name } })
+    exit 0
+}
+if ($absent) {
     Write-Host 'Diese kostenlosen Programme fehlen noch:'
-    $missing | ForEach-Object { Write-Host "  - $($_.Name)  ($($_.Web))" }
+    $absent | ForEach-Object { Write-Host "  - $($_.Name)  ($($_.Web))" }
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        Write-Host 'Bitte von diesen Seiten installieren und start.cmd danach noch einmal öffnen.'
-        exit 1
+        Stop-With $Failed "Es fehlt noch: $($absent.Name -join ', ').",
+            "Bitte von Hand installieren ($($absent.Web -join ', ')) und start.cmd danach noch einmal öffnen."
     }
-    if ((Read-Host 'Jetzt installieren? (j/n)') -notmatch '^\s*(j|ja|y|yes)\s*$') {
-        Write-Host 'Es wurde nichts installiert. Ohne diese Programme kann der Steuer-Assistent nicht starten.'
-        exit 1
+    if (-not $Install -and (Read-Host 'Jetzt installieren? (j/n)') -notmatch '^\s*(j|ja|y|yes)\s*$') {
+        Stop-With $Failed 'Es wurde nichts installiert. Ohne diese Programme kann der Steuer-Assistent nicht starten.'
     }
-    foreach ($program in $missing) { winget install --id $program.Id --exact --source winget }
+    foreach ($program in $absent) { Install-Program $program }
+    if ($Reboot) { Stop-With $NeedsReboot 'Die Programme sind installiert. Windows muss dafür einmal neu starten.' }
     Update-SearchPath
-    $missing = @(Get-MissingPrograms)
-    if ($missing) {
-        Write-Host "Das hat nicht geklappt: $($missing.Name -join ', ')."
-        Write-Host 'Bitte von Hand installieren und start.cmd danach noch einmal öffnen.'
-        exit 1
+    $absent = @(Get-MissingPrograms)
+    if ($absent) {
+        Stop-With $Failed "Das hat nicht geklappt: $($absent.Name -join ', ').",
+            "Bitte von Hand installieren ($($absent.Web -join ', ')) und start.cmd danach noch einmal öffnen."
     }
+    $fresh = $true
 }
 
 if (-not (Test-Docker)) {
@@ -79,9 +112,9 @@ if (-not (Test-Docker)) {
     if ($app) { Start-Process -FilePath $app }
     Write-Host 'Docker Desktop fragt beim ersten Mal nach den Nutzungsbedingungen. Bitte dort bestätigen.'
     if (-not (Wait-Until { Test-Docker } 'Docker Desktop startet, das kann einige Minuten dauern ' 10)) {
-        Write-Host 'Docker Desktop ist nicht bereit. Wurde es gerade erst installiert, bitte den PC neu starten,'
-        Write-Host 'Docker Desktop einmal öffnen und danach start.cmd noch einmal doppelklicken.'
-        exit 1
+        Stop-With $(if ($fresh) { $NeedsReboot } else { $Failed }) (
+            'Docker Desktop ist nicht bereit. Wurde es gerade erst installiert, bitte den PC neu starten,'),
+            'Docker Desktop einmal öffnen und danach start.cmd noch einmal doppelklicken.'
     }
 }
 
@@ -89,11 +122,16 @@ if (-not (Test-Ollama)) {
     $app = Find-App $Programs[1]
     if ($app) { Start-Process -FilePath $app }
     if (-not (Wait-Until { Test-Ollama } 'Ollama startet ' 2)) {
-        Write-Host 'Ollama antwortet nicht. Bitte Ollama über das Startmenü öffnen und start.cmd noch einmal doppelklicken.'
-        exit 1
+        Stop-With $Failed 'Ollama antwortet nicht. Bitte Ollama über das Startmenü öffnen und start.cmd noch einmal doppelklicken.'
     }
 }
 
+if ($Install) { exit 0 }
+
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
+if (Test-Path -LiteralPath '.venv') {
+    # The running start page uses the files in .venv. An update that needs another Python could not replace them.
+    cmd /c 'uv run --no-sync steuer startseite --stop >nul 2>&1'
+}
 uv run steuer up
 exit $LASTEXITCODE

@@ -13,6 +13,8 @@ import io
 import json
 import time
 from collections.abc import Iterable
+from contextlib import suppress
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -95,6 +97,93 @@ def waiting_files(folder: Path) -> int:
     return count
 
 
+# sums ------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class CategorySums:
+    name: str  # empty for documents without a category
+    direction: str  # einnahme | ausgabe | neutral
+    amount: Decimal
+    states: list[int]  # see `_states`
+
+
+@dataclass(frozen=True)
+class PropertySums:
+    """What the form Anlage V asks for one property. The purchase is written off over years, so it stands apart."""
+
+    property: str | None  # None: documents that have no property yet
+    amounts: dict[str, Decimal]  # by rental category
+    income: Decimal
+    costs: Decimal
+    states: list[int]
+
+    @property
+    def surplus(self) -> Decimal:
+        return self.income - self.costs
+
+    @property
+    def purchase(self) -> Decimal:
+        return self.amounts.get(ANSCHAFFUNG, Decimal(0))
+
+
+def category_sums(rows: list[Record]) -> list[CategorySums]:
+    """Every category of income, then of costs, in the order of the configuration. Then what is there of the others."""
+    known = model.categories().values()
+    names = [(c.name, d) for d in ("einnahme", "ausgabe") for c in known if c.direction == d]
+    names += [(name, "neutral") for name in sorted({r.category or "" for r in rows if r.direction == "neutral"})]
+    parts = [(name, direction, [r for r in rows if (r.category or "") == name]) for name, direction in names]
+    return [CategorySums(name, direction, add_up(own), _states(own)) for name, direction, own in parts]
+
+
+def rental_columns() -> tuple[list[str], list[str]]:
+    """The categories that make up the surplus: income and costs."""
+    rental = [c for c in model.categories().values() if c.rental]
+    costs = [c.name for c in rental if c.direction == "ausgabe" and c.name != ANSCHAFFUNG]
+    return [c.name for c in rental if c.direction == "einnahme"], costs
+
+
+def rental_sums(rows: list[Record], properties: list[str]) -> list[PropertySums]:
+    """One entry per property, in the order of the list. Then those only documents name, then documents without one."""
+    names = [c.name for c in model.categories().values() if c.rental]
+    rows = [r for r in rows if r.category in names]
+    places: list[str | None] = list(dict.fromkeys([*properties, *sorted({r.property for r in rows if r.property})]))
+    if any(not r.property for r in rows):
+        places.append(None)
+    return [_property_sums(place, names, [r for r in rows if (r.property or None) == place]) for place in places]
+
+
+def _property_sums(place: str | None, names: list[str], rows: list[Record]) -> PropertySums:
+    amounts = {name: add_up(r for r in rows if r.category == name) for name in names}
+    income, costs = (sum((amounts[n] for n in column), Decimal(0)) for column in rental_columns())
+    return PropertySums(place, amounts, income, costs, _states(rows))
+
+
+def total(parts: list[PropertySums]) -> PropertySums:
+    """All properties together."""
+
+    def add(values: Iterable[Decimal]) -> Decimal:
+        return sum(values, Decimal(0))
+
+    return PropertySums(
+        property=None,
+        amounts={name: add(p.amounts[name] for p in parts) for name in (parts[0].amounts if parts else ())},
+        income=add(p.income for p in parts),
+        costs=add(p.costs for p in parts),
+        states=[sum(p.states[i] for p in parts) for i in range(3)],
+    )
+
+
+def _states(rows: list[Record]) -> list[int]:
+    """How many documents are in the sums, still to check, only filed."""
+    return [sum(r.counted for r in rows), *(sum(r.status == s for r in rows) for s in (model.PRUEFEN, model.ABGELEGT))]
+
+
+def short(category: str) -> str:
+    """The name in a table that is about rental only."""
+    return category.removeprefix("Vermietung ")
+
+
 # sheets ----------------------------------------------------------------------
 
 
@@ -136,15 +225,10 @@ def _row(ws: Worksheet, row: int, values: list[Any], formats: list[str | None], 
     ws.row_dimensions[row].height = height
 
 
-def _states(rows: list[Record]) -> list[int]:
-    """How many documents are in the sums, still to check, only filed."""
-    return [sum(r.counted for r in rows), *(sum(r.status == s for r in rows) for s in (model.PRUEFEN, model.ABGELEGT))]
-
-
 def _overview(book: Workbook, name: str, year: int, rows: list[Record], now: datetime) -> None:
     ws = _sheet(book, "Übersicht", f"{name}: Steuerübersicht {year}", [36, 18, 42, 16, 18, 18], now)
     formats = [None, MONEY, None, COUNT, COUNT, COUNT]
-    known = model.categories()
+    sums = category_sums(rows)
     line = 4
     for title, direction in (("Einnahmen", "einnahme"), ("Ausgaben", "ausgabe")):
         ws.cell(line, 1, title).font = SECTION
@@ -156,31 +240,27 @@ def _overview(book: Workbook, name: str, year: int, rows: list[Record], now: dat
             46,
         )  # fmt: skip
         line += 2
-        for name in (c.name for c in known.values() if c.direction == direction):
-            own = [r for r in rows if r.category == name]
-            states = _states(own)
-            _row(ws, line, [name, add_up(own), NOTES.get(name), *states], formats)
+        own = [c for c in sums if c.direction == direction]
+        for c in own:
+            _row(ws, line, [c.name, c.amount, NOTES.get(c.name), *c.states], formats)
             ws.cell(line, 3).font = GREY
-            if states[1]:
+            if c.states[1]:
                 ws.cell(line, 5).fill = AMBER
             line += 1
-        own = [r for r in rows if r.direction == direction]
-        states = _states(own)
-        _row(ws, line, [f"{title} gesamt", add_up(own), None, *states], formats, 22)
+        amount, states = sum((c.amount for c in own), Decimal(0)), [sum(c.states[i] for c in own) for i in range(3)]
+        _row(ws, line, [f"{title} gesamt", amount, None, *states], formats, 22)
         for cell in ws[line]:
             cell.font, cell.border, cell.fill = BOLD, TOTAL, SOFT
         line += 2
 
-    rest = [r for r in rows if r.direction == "neutral"]
+    rest = [c for c in sums if c.direction == "neutral"]
     if rest:
         ws.cell(line, 1, "Ohne Einfluss auf die Summen").font = SECTION
         _header(ws, line + 1, ["Kategorie", "", "", "Geprüft", "Zu prüfen", "Nur abgelegt"], 24)
         line += 2
-        for name in sorted({r.category or "" for r in rest}):
-            own = [r for r in rest if (r.category or "") == name]
-            hint = "" if name in known else "Diese Kategorie steht nicht mehr in kategorien.yaml"
-            states = _states(own)
-            _row(ws, line, [name or "ohne Kategorie", None, hint if name else "", *states], formats)
+        for c in rest:
+            hint = "" if c.name in model.categories() else "Diese Kategorie steht nicht mehr in kategorien.yaml"
+            _row(ws, line, [c.name or "ohne Kategorie", None, hint if c.name else "", *c.states], formats)
             line += 1
     ws.page_setup.fitToHeight = 1
     ws.freeze_panes = "A4"
@@ -188,20 +268,10 @@ def _overview(book: Workbook, name: str, year: int, rows: list[Record], now: dat
 
 def _rental(book: Workbook, year: int, rows: list[Record], properties: list[str], now: datetime) -> None:
     """One row per property, as the form Anlage V asks for it."""
-    rental = [c for c in model.categories().values() if c.rental]
-    income = [c.name for c in rental if c.direction == "einnahme"]
-    costs = [c.name for c in rental if c.direction == "ausgabe" and c.name != ANSCHAFFUNG]
-    names = {c.name for c in rental}
-    rows = [r for r in rows if r.category in names]
-    places: list[str | None] = list(dict.fromkeys([*properties, *sorted({r.property for r in rows if r.property})]))
-    if not places and not rows:
+    parts = rental_sums(rows, properties)
+    if not parts:
         return
-    if any(not r.property for r in rows):
-        places.append(None)
-
-    def short(name: str) -> str:
-        return name.removeprefix("Vermietung ")
-
+    income, costs = rental_columns()
     income_total = ["Einnahmen gesamt"] if len(income) > 1 else []
     heads = ["Objekt", *map(short, income), *income_total, *map(short, costs), "Ausgaben gesamt", "Überschuss", None,
              short(ANSCHAFFUNG), "Belege zu prüfen", "Belege nur abgelegt"]  # fmt: skip
@@ -220,25 +290,22 @@ def _rental(book: Workbook, year: int, rows: list[Record], properties: list[str]
     ws.row_dimensions[4].height = 20
     _header(ws, 5, heads, 34)
 
-    def values(own: list[Record]) -> list[Any]:
-        by_category = {name: add_up(r for r in own if r.category == name) for name in names}
-        earned, spent = sum(by_category[n] for n in income), sum(by_category[n] for n in costs)
-        return [*(by_category[n] for n in income), *([earned] if income_total else []),
-                *(by_category[n] for n in costs), spent, earned - spent, None, by_category.get(ANSCHAFFUNG, Decimal(0)),
-                *_states(own)[1:]]  # fmt: skip
+    def values(own: PropertySums) -> list[Any]:
+        return [*(own.amounts[n] for n in income), *([own.income] if income_total else []),
+                *(own.amounts[n] for n in costs), own.costs, own.surplus, None, own.purchase,
+                *own.states[1:]]  # fmt: skip
 
     formats = [None, *[MONEY] * gap, COUNT, COUNT]
     line = 6
-    for place in places:
-        own = [r for r in rows if (r.property or None) == place]
-        _row(ws, line, [place or "Noch ohne Objekt", *values(own)], formats, 24)
-        ws.cell(line, 1).font = BOLD if place else WARN
+    for own in parts:
+        _row(ws, line, [own.property or "Noch ohne Objekt", *values(own)], formats, 24)
+        ws.cell(line, 1).font = BOLD if own.property else WARN
         ws.cell(line, result).font, ws.cell(line, result).fill = BOLD, GREEN
         if ws.cell(line, open_count).value:
             ws.cell(line, open_count).fill = AMBER
         ws.cell(line, gap).border = Border()
         line += 1
-    _row(ws, line, ["Alle Objekte", *values(rows)], formats, 28)
+    _row(ws, line, ["Alle Objekte", *values(total(parts))], formats, 28)
     for cell in ws[line]:
         if cell.column != gap:
             cell.font, cell.border, cell.fill = BOLD, TOTAL, SOFT
@@ -336,6 +403,20 @@ def build(name: str, year: int, rows: list[Record], properties: list[str], waiti
     return data.getvalue()
 
 
+def report_path(settings: Settings, year: int) -> Path:
+    return settings.dir("REPORT_DIR") / f"Steuer-{year}.xlsx"
+
+
+def written(settings: Settings) -> dict[int, float]:
+    """When the workbook of each year was last written. Nothing if the folder cannot be reached."""
+    found = {}
+    with suppress(OSError):
+        for path in settings.dir("REPORT_DIR").glob("Steuer-*.xlsx"):
+            if path.stem[7:].isdecimal():
+                found[int(path.stem[7:])] = path.stat().st_mtime
+    return found
+
+
 def write_reports(paperless: Paperless, settings: Settings, force: bool = False) -> list[int]:
     """Write one file per year whose content changed. Returns the years written; an open file waits for next time."""
     rows = records.read(paperless, settings)
@@ -347,7 +428,7 @@ def write_reports(paperless: Paperless, settings: Settings, force: bool = False)
     # A year that lost its last document stays in the list, otherwise its file would show old sums forever.
     for year in sorted({r.year for r in rows} | {int(y) for y in state}):
         own = [r for r in rows if r.year == year]
-        target = settings.dir("REPORT_DIR") / f"Steuer-{year}.xlsx"
+        target = report_path(settings, year)
         content = repr((LAYOUT, name, own, model.categories(), properties, waiting))
         fingerprint = hashlib.sha256(content.encode()).hexdigest()
         if not force and target.exists() and state.get(str(year)) == fingerprint:

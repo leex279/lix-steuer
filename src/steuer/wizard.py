@@ -25,12 +25,24 @@ LABELS = {
     "IMPORT_DIRS": "Ordner mit vorhandenen Belegen",
     "DATA_DIR": "Ordner mit den Programmdaten",
 }
+SUGGESTED = {
+    "ARCHIVE_DIR": "Archiv",
+    "INBOX_DIR": "Eingang",
+    "REPORT_DIR": "Excel-Übersichten",
+    "BACKUP_DIR": "Sicherung",
+}  # below one folder of their own
 OWNED = ("ARCHIVE_DIR", "INBOX_DIR", "REPORT_DIR")  # this program writes or removes files there
 EXISTING = ("EXCEL_DIR", "IMPORT_DIRS")  # belong to the user and are never created here
-PORTS = {"PORT_ARCHIV": "das Archiv", "PORT_LESER": "den Belegleser", "PORT_CHAT": "den Chat"}
+PORTS = {
+    "PORT_START": "die Startseite",
+    "PORT_ARCHIV": "das Archiv",
+    "PORT_LESER": "den Belegleser",
+    "PORT_CHAT": "den Chat",
+}
 # Everything `config set` may change. .env.example documents the same names.
 NAMES = frozenset(DEFAULTS) | frozenset(REQUIRED_DIRS) | {"VRAM_GB", "LESER_INTERVAL", "WORKER_SECONDS"}
 WINDOWS_FILES = ("desktop.ini", "thumbs.db")  # hidden files in folders that look empty
+AUTOSTART = "Soll die Startseite auf dem Desktop liegen und nach dem Anmelden von selbst bereitstehen?"
 CLOUD_FOLDERS = ("onedrive", "dropbox", "google drive", "nextcloud", "icloud")
 
 
@@ -178,7 +190,7 @@ def prepare_dirs(settings: Settings) -> None:
     _marker(settings).write_text(json.dumps(owned, ensure_ascii=False, indent=1), "utf-8")
 
 
-def _has_documents(settings: Settings) -> bool:
+def has_documents(settings: Settings) -> bool:
     archive = _owned(settings).get("ARCHIVE_DIR")
     return bool(archive) and any(p.is_file() for p in Path(archive, "documents", "originals").rglob("*"))
 
@@ -251,7 +263,7 @@ def open_questions(settings: Settings) -> bool:
     return bool(
         missing(settings)
         or any(key not in settings.values for key in EXISTING)
-        or not all(settings.values.get(key) for key in ("READ_MODEL", "TAX_MODEL"))
+        or not all(settings.values.get(key) for key in ("READ_MODEL", "TAX_MODEL", "AUTOSTART"))
     )
 
 
@@ -265,21 +277,20 @@ def ask(settings: Settings) -> dict[str, str]:
         "Einen Ordner können Sie auch mit der Maus in dieses Fenster ziehen.\n"
     )
     changes: dict[str, str] = {}
-    base = _default_base()
+    base = default_base()
     folders = (
-        ("ARCHIVE_DIR", base / "Archiv", "Hier liegen später alle Belege, geordnet nach Jahr und Kategorie."),
+        ("ARCHIVE_DIR", "Hier liegen später alle Belege, geordnet nach Jahr und Kategorie."),
         (
             "INBOX_DIR",
-            base / "Eingang",
             "Legen Sie neue Belege einfach hier hinein. Sie werden archiviert und verschwinden dann aus dem Ordner.\n"
             "Bitte einen neuen, leeren Ordner nehmen, nicht Ihre vorhandene Ablage.",
         ),
-        ("REPORT_DIR", base / "Excel-Übersichten", "Hier entsteht für jedes Steuerjahr eine Excel-Übersicht."),
-        ("BACKUP_DIR", base / "Sicherung", "Jeden Tag wird alles gesichert. " + _other_drives(base)),
+        ("REPORT_DIR", "Hier entsteht für jedes Steuerjahr eine Excel-Übersicht."),
+        ("BACKUP_DIR", "Jeden Tag wird alles gesichert. " + _other_drives(base)),
     )
-    for key, default, text in folders:
+    for key, text in folders:
         if not settings.values.get(key):
-            changes[key] = _ask_folder(settings, changes, key, text, str(default))
+            changes[key] = _ask_folder(settings, changes, key, text, str(base / SUGGESTED[key]))
     if "EXCEL_DIR" not in settings.values:
         text = "Führen Sie eigene Excel-Listen, die durchsuchbar sein oder ergänzt werden sollen? Sonst leer lassen."
         changes["EXCEL_DIR"] = _ask_folder(settings, changes, "EXCEL_DIR", text, "")
@@ -287,10 +298,10 @@ def ask(settings: Settings) -> dict[str, str]:
         changes["IMPORT_DIRS"] = _ask_import_dirs(settings, changes)
     if not all(settings.values.get(key) for key in ("READ_MODEL", "TAX_MODEL")):
         changes |= _ask_models(settings)
-    return changes
+    return changes | ask_autostart(settings)
 
 
-def _default_base() -> Path:
+def default_base() -> Path:
     """Documents, unless Windows keeps that folder in OneDrive."""
     documents = _personal_folders()[0]
     return (Path.home() if _in_cloud(documents) else documents) / "Steuer-Assistent"
@@ -376,6 +387,14 @@ def _ask_licence() -> bool:
     return yes("Ich halte mich an diese Lizenz und möchte SteuerLLM benutzen.", default=False)
 
 
+def ask_autostart(settings: Settings) -> dict[str, str]:
+    """Once. The answer can be changed with `config set AUTOSTART`."""
+    if settings.values.get("AUTOSTART"):
+        return {}
+    print("\nStartseite\nDort sehen Sie Ihre Zahlen und was noch zu tun ist. Sie läuft im Hintergrund auf diesem PC.")
+    return {"AUTOSTART": "ja" if yes(AUTOSTART) else "nein"}
+
+
 def ask_properties(settings: Settings) -> None:
     if yes("\nHaben Sie vermietete Immobilien?"):
         from . import properties
@@ -428,9 +447,11 @@ def clean(name: str, value: str, settings: Settings) -> str:
         raise ValueError('Bitte in dieser Form angeben: "*/5 * * * *" (alle fünf Minuten).')
     elif name == "COMPOSE_PROJECT_NAME" and not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", value):
         raise ValueError("Bitte nur Kleinbuchstaben, Ziffern und Bindestriche nehmen.")
+    elif name == "AUTOSTART" and value.lower() not in ("ja", "nein", ""):
+        raise ValueError("Bitte ja oder nein angeben.")
     elif name == "ADMIN_USER" and not re.fullmatch(r"[A-Za-z0-9_.-]+", value):
         raise ValueError("Bitte nur Buchstaben, Ziffern, Punkt und Bindestrich nehmen.")
-    return value
+    return value.lower() if name == "AUTOSTART" else value
 
 
 def _config_set(args) -> int:
@@ -441,7 +462,7 @@ def _config_set(args) -> int:
     if name not in NAMES:
         print(f"{args.name} gibt es nicht. Möglich sind: {', '.join(sorted(NAMES))}")
         return 1
-    if name in ("ARCHIVE_DIR", "DATA_DIR", "COMPOSE_PROJECT_NAME", "ADMIN_USER") and _has_documents(settings):
+    if name in ("ARCHIVE_DIR", "DATA_DIR", "COMPOSE_PROJECT_NAME", "ADMIN_USER") and has_documents(settings):
         print(f"{name} lässt sich nicht mehr ändern, weil schon Belege im Archiv liegen.")
         return 1
     try:
@@ -479,6 +500,7 @@ def _private(args) -> int:
     else:
         print(profile.notice)
     ask_properties(settings)
+    save(ask_autostart(settings))
     try:
         httpx.get(settings.paperless_url, timeout=5, trust_env=False)
     except httpx.TransportError:

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Startseite</title>
+  <link rel="icon" href="/logo">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M10 20v-6h4v6"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5.5 9v11h13V9M10 13h4"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 9h14M5 15h14M11 9v12"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v5M12 17.6v.2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+</svg>
+
+<main class="key" id="key" hidden>
+  <img src="/logo" alt="">
+  <h1>Diese Seite braucht ihren Schlüssel</h1>
+  <p>Bitte öffnen Sie die Startseite mit dem Symbol auf dem Desktop. Oder mit der Adresse, die in der Datei
+    <b>zugangsdaten.txt</b> steht.</p>
+</main>
+
+<div class="app" id="app" hidden>
+  <aside class="rail">
+    <div class="brand"><img src="/logo" alt=""><span id="name"></span></div>
+    <nav aria-label="Seiten">
+      <a href="#start" data-view="start"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Start<b id="count" hidden></b></a>
+      <a href="#verwaltung" data-view="verwaltung"><svg class="i" aria-hidden="true"><use href="#i-tools"/></svg>Verwaltung</a>
+    </nav>
+    <nav aria-label="Öffnen">
+      <h2>Öffnen</h2>
+      <a id="chat" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Chat</a>
+      <a id="archive" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-archive"/></svg>Archiv</a>
+      <button id="excel" type="button"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg><span></span><small></small></button>
+    </nav>
+    <div class="state"><ul id="state" aria-label="Zustand"></ul></div>
+  </aside>
+
+  <main id="start">
+    <header>
+      <h1 id="headline" tabindex="-1">Einen Moment, die Belege werden geladen</h1>
+      <button class="sec" id="add" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Belege hinzufügen</button>
+      <select class="year" id="year" aria-label="Steuerjahr" hidden></select>
+      <input id="chosen" type="file" multiple hidden>
+    </header>
+
+    <div class="done" id="done" role="status" hidden>
+      <svg class="i" aria-hidden="true"><use/></svg><span></span><button type="button" id="undo">Rückgängig</button>
+    </div>
+
+    <section class="files" id="files" role="status" hidden>
+      <ul></ul><button class="sec" type="button">Schließen</button>
+    </section>
+
+    <section class="off" id="off" hidden>
+      <p></p>
+      <div class="row2">
+        <button class="pri" type="button" data-open="start">Alles starten</button>
+        <button class="sec" type="button" id="again">Noch einmal nachsehen</button>
+      </div>
+    </section>
+
+    <section class="drop" id="drop" hidden>
+      <svg class="i" aria-hidden="true"><use href="#i-up"/></svg>
+      <div><b>Neue Belege hier ablegen</b>
+        <p>PDF, Foto oder Scan. Rechnungen aus Ihren Postfächern kommen von selbst.</p></div>
+      <button class="sec" type="button" id="choose">Dateien auswählen</button>
+    </section>
+
+    <section class="desk" id="desk" aria-label="Belege ansehen" hidden>
+      <ul class="lst" id="list" aria-label="Offene Belege"></ul>
+      <div class="doc">
+        <div class="paper" id="paper"></div>
+        <button class="sec zoom" id="zoom" type="button" aria-pressed="false">Groß ansehen</button>
+      </div>
+      <form id="form" novalidate autocomplete="off">
+        <p class="why" id="reason"></p>
+        <label>Betrag brutto<input class="big" name="gross" inputmode="decimal"><span class="err" hidden></span></label>
+        <label>Kategorie<select name="category"></select><span class="err" hidden></span></label>
+        <label>Immobilie<select name="property"></select><span class="err" hidden></span></label>
+        <div class="pair">
+          <label>Steuerjahr<input name="year" inputmode="numeric"><span class="err" hidden></span></label>
+          <label>Art<select name="type"></select><span class="err" hidden></span></label>
+        </div>
+        <details id="more">
+          <summary>Netto, MwSt. und Nummer</summary>
+          <div class="pair">
+            <label>Netto<input name="net" inputmode="decimal"><span class="err" hidden></span></label>
+            <label>MwSt.<input name="vat" inputmode="decimal"><span class="err" hidden></span></label>
+          </div>
+          <label>Rechnungsnummer<input name="number"><span class="err" hidden></span></label>
+          <a id="link" target="_blank" rel="noopener">Im Archiv öffnen</a>
+        </details>
+        <p class="hint" id="parts" hidden>Netto und MwSt. ergeben zusammen nicht den Betrag.</p>
+        <div class="act">
+          <button class="pri" type="submit">Stimmt, zählt mit</button>
+          <button class="sec" type="button" id="file">Nur ablegen</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="t" id="table" aria-label="Zahlen je Immobilie" hidden><table><thead></thead><tbody></tbody><tfoot></tfoot></table></section>
+    <div class="strips" id="strips" hidden></div>
+  </main>
+
+  <main class="adm" id="verwaltung" hidden>
+    <header><h1 tabindex="-1">Verwaltung</h1></header>
+    <div class="done warn" id="note" role="status" hidden>
+      <svg class="i" aria-hidden="true"><use/></svg><span></span>
+    </div>
+
+    <section class="set" id="immobilien">
+      <div><h2>Immobilien</h2><p>Anschrift und Nummern, an denen ein Beleg seine Immobilie findet.</p></div>
+      <div class="box">
+        <ul id="places"></ul>
+        <button class="sec" type="button" id="new-place">Immobilie hinzufügen</button>
+        <form class="add" id="place" novalidate autocomplete="off" hidden>
+          <h3></h3>
+          <div class="pair">
+            <label data-new>Name<input name="name" placeholder="Lindenstraße 12"><span class="err" hidden></span></label>
+            <label><span></span><input name="addresses"><span class="err" hidden></span></label>
+            <label data-new>Ort<input name="place" placeholder="12345 Musterstadt"><span class="err" hidden></span></label>
+            <label>Nummern auf Rechnungen<input name="numbers" placeholder="Darlehen, Zähler, Kundennummer"><span class="err" hidden></span></label>
+          </div>
+          <div class="row2">
+            <button class="pri" type="submit">Speichern</button><button class="sec" type="button">Abbrechen</button>
+          </div>
+        </form>
+        <div class="job" data-job="uebernehmen" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="set" id="postfaecher">
+      <div><h2>Postfächer</h2><p>Rechnungen aus diesen Postfächern kommen von selbst ins Archiv.</p></div>
+      <div class="box">
+        <p id="no-boxes">Wird geladen.</p>
+        <ul id="boxes"></ul>
+        <button class="sec" type="button" id="new-box" hidden>Postfach verbinden</button>
+        <form class="add" id="box" novalidate autocomplete="off" hidden>
+          <h3></h3>
+          <label>Anbieter<select name="provider"></select></label>
+          <p class="why"></p>
+          <div class="pair">
+            <label>E-Mail-Adresse<input name="address" type="email" autocomplete="off"><span class="err" hidden></span></label>
+            <label>App-Passwort<input name="password" type="password" autocomplete="off"><span class="err" hidden></span></label>
+            <label data-own>Server<input name="host" placeholder="imap.ihre-domain.de"><span class="err" hidden></span></label>
+            <label data-own>Port<input name="port" inputmode="numeric" value="993"><span class="err" hidden></span></label>
+            <label data-own>Benutzername<input name="user" placeholder="sonst die E-Mail-Adresse"><span class="err" hidden></span></label>
+          </div>
+          <div class="row2">
+            <button class="pri" type="submit">Verbinden</button><button class="sec" type="button">Abbrechen</button>
+          </div>
+        </form>
+        <div class="job" id="box-result" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="set" id="einlesen">
+      <div><h2>Alte Ordner einlesen</h2><p>Die Dateien werden kopiert, Ihre Ordner bleiben unverändert.</p></div>
+      <div class="box">
+        <form class="row" id="folder" novalidate autocomplete="off">
+          <input name="folder" aria-label="Ordner" placeholder="D:\Unterlagen\2024">
+          <button class="sec" type="submit">Vorschau</button>
+        </form>
+        <div class="job" data-job="vorschau" role="status" hidden></div>
+        <div class="job" data-job="import" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="set" id="sicherung">
+      <div><h2>Sicherung</h2><p>Archiv und Zahlen auf einem zweiten Laufwerk.</p></div>
+      <div class="box">
+        <ul><li><span><b id="last-backup"></b><small data-wait="sichern"></small></span>
+          <button class="sec" type="button" data-start="sichern">Jetzt sichern</button></li></ul>
+        <div class="job" data-job="sichern" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="set" id="ordner">
+      <div><h2>Ordner öffnen</h2><p>Im Windows-Explorer.</p></div>
+      <div class="box">
+        <div class="row2">
+          <button class="sec" type="button" data-open="eingang">Eingang</button>
+          <button class="sec" type="button" data-open="berichte">Berichte</button>
+          <button class="sec" type="button" data-open="zugangsdaten">Zugangsdaten</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="set" id="neu">
+      <div><h2>Prüfen und neu starten</h2><p>Nach neuen Nummern lohnt sich ein zweiter Durchgang.</p></div>
+      <div class="box">
+        <ul>
+          <li><span><b>Offene Belege noch einmal prüfen</b><small>Ihre eigenen Entscheidungen bleiben stehen.</small></span>
+            <button class="sec" type="button" data-start="nochmal">Noch einmal prüfen</button></li>
+          <li><span><b>Alles neu starten</b><small>Dauert etwa zwei Minuten.</small></span>
+            <button class="sec" type="button" data-open="start">Neu starten</button></li>
+        </ul>
+        <div class="job" data-job="nochmal" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="set" id="laeuft">
+      <div><h2>Läuft alles?</h2><p id="checked"></p></div>
+      <div class="box"><ul class="chk" id="checks"></ul></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

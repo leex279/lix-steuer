@@ -221,7 +221,7 @@ def upload_all(paperless: Paperless, files: list[Path]) -> tuple[Counter, list[P
     def finish() -> None:
         path, task = running.popleft()
         try:
-            result, document = _outcome(paperless, task, PATIENCE)
+            result, document = outcome(paperless, paperless.wait_task(task, PATIENCE))
         except TimeoutError:
             result, document = "offen", None
         done[result] += 1
@@ -237,8 +237,7 @@ def upload_all(paperless: Paperless, files: list[Path]) -> tuple[Counter, list[P
                 done["vorhanden"] += 1
                 _note(paperless, known[0]["id"], f"{ORIGINAL}{path}")
             else:
-                tags = {"tags": excel} if path.suffix.lower() in model.SPREADSHEETS else {}
-                running.append((path, paperless.upload(path, **tags)))
+                running.append((path, send(paperless, path, excel)))
         except (OSError, PaperlessError) as e:
             if isinstance(e, PaperlessError) and e.status != 400:
                 raise  # the archive has a problem, not this file
@@ -258,9 +257,14 @@ def checksum(path: Path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def _outcome(paperless: Paperless, task_id: str, timeout: float) -> tuple[str, int | None]:
-    """Wait for an upload: neu, vorhanden, papierkorb or fehler, and the id of the document."""
-    task = paperless.wait_task(task_id, timeout)
+def send(paperless: Paperless, path: Path, excel: int) -> str:
+    """Upload one file and return its task. `excel` is the tag that keeps the reader away from spreadsheets."""
+    tags = {"tags": excel} if path.suffix.lower() in model.SPREADSHEETS else {}
+    return paperless.upload(path, **tags)
+
+
+def outcome(paperless: Paperless, task: dict) -> tuple[str, int | None]:
+    """What became of a finished upload: neu, vorhanden, papierkorb or fehler, and the id of the document."""
     result = task["result_data"] or {}
     if "duplicate_of" in result:  # the archive reports this as a failure
         if result.get("duplicate_in_trash"):
@@ -357,7 +361,7 @@ def _settle(paperless: Paperless, state: dict[str, Any], counts: Counter) -> Non
     """Take note of finished uploads. During a large import the archive may need hours, so do not upload twice."""
     for name, item in list(state["offen"].items()):
         try:
-            result, document = _outcome(paperless, item["aufgabe"], TABLE_PATIENCE)
+            result, document = outcome(paperless, paperless.wait_task(item["aufgabe"], TABLE_PATIENCE))
         except TimeoutError:
             if paperless.get("tasks/", task_id=item["aufgabe"])["count"]:
                 return  # the others were uploaded later
