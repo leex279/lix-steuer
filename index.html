@@ -56,7 +56,7 @@
       <p class="big">LIX liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
       <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Gedacht ist es für Vermieter mit vielen Handwerkerrechnungen. Die KI, die liest, läuft auf Ihrem eigenen PC.</p>
       <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX für Windows laden</a></p>
-      <p class="small">Version 0.2.0, 13,2 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
+      <p class="small">Version 0.2.1, 13,2 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
     </div>
   </div>
 </header>
@@ -191,14 +191,14 @@
       <div class="box">
         <h2>LIX laden und einrichten</h2>
         <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX-Setup.exe herunterladen</a></p>
-        <p class="small">Proof of Concept, Version 0.2.0 vom 18. Dezember 2026, 13,2 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
+        <p class="small">Proof of Concept, Version 0.2.1 vom 18. Dezember 2026, 13,2 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
         <dl class="need">
           <div><dt>System</dt><dd>Windows&nbsp;11 auf dem PC, auf dem die Belege liegen sollen</dd></div>
           <div><dt>Grafikkarte</dt><dd>am besten NVIDIA mit 16&nbsp;GB. Unter 14&nbsp;GB läuft ein kleineres Sprachmodell. Es hat im Test einen Beleg falsch einsortiert, ohne nachzufragen.</dd></div>
           <div><dt>Platz</dt><dd>etwa 50&nbsp;GB</dd></div>
           <div><dt>Internet</dt><dd>für die Einrichtung und Ihr Postfach</dd></div>
         </dl>
-        <details class="sum"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>0480e121dc7462deeabd69f2ac00051d36f7a060c101ca67b6eeaf0faf8fdb02</code></p><p><code>LIX.zip</code>, SHA-256 <code>0988c4f67650ef9d925f10a0b3df288173fcaeef3814ebadb2e37ebf9d402d27</code></p></details>
+        <details class="sum"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>6f341607754f93a00485aa170df1fd5f07d663a06dc2b060a046fefae22ebec8</code></p><p><code>LIX.zip</code>, SHA-256 <code>2963776bca0d30f4f1786b3a1d7b50bb36ab999e93cdabe1c46ff108b675b048</code></p></details>
       </div>
       <div class="how">
         <ol>
@@ -244,7 +244,7 @@
       </div>
       <div class="state">
         <h3>LIX ist ein Proof of Concept</h3>
-        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.2.0 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
+        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.2.1 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
         <p>Etwas geht nicht? <a href="https://github.com/leex279/lix-steuer/issues">Melden Sie es auf GitHub</a>, bitte ohne echte Belege oder Namen.</p>
         <h3>SteuerLLM ist freiwillig</h3>
         <p>Für schwierigere Steuerfragen können Sie ein zweites Sprachmodell dazuschalten. Seine <a href="https://huggingface.co/windprak/open_steuerllm">eigene Lizenz</a> (CC&nbsp;BY-NC&nbsp;4.0, „Research and academic use only“) erlaubt nur Forschung und Lehre. LIX fragt Sie deshalb vorher und läuft auch ohne.</p>
