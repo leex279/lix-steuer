@@ -55,8 +55,8 @@
     <div class="lead">
       <p class="big">LIX liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
       <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Gedacht ist es für Vermieter mit vielen Handwerkerrechnungen. Die KI, die liest, läuft auf Ihrem eigenen PC.</p>
-      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX für Windows laden</a></p>
-      <p class="small">Version 0.1.0, 5,8 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
+      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX für Windows laden</a></p>
+      <p class="small">Version 0.2.0, 13,2 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
     </div>
   </div>
 </header>
@@ -190,27 +190,39 @@
     <div class="wrap">
       <div class="box">
         <h2>LIX laden und einrichten</h2>
-        <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX.zip herunterladen</a></p>
-        <p class="small">Proof of Concept, Version 0.1.0 vom 18. Dezember 2026, 5,8 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
+        <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX-Setup.exe herunterladen</a></p>
+        <p class="small">Proof of Concept, Version 0.2.0 vom 18. Dezember 2026, 13,2 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
         <dl class="need">
           <div><dt>System</dt><dd>Windows&nbsp;11 auf dem PC, auf dem die Belege liegen sollen</dd></div>
           <div><dt>Grafikkarte</dt><dd>am besten NVIDIA mit 16&nbsp;GB. Unter 14&nbsp;GB läuft ein kleineres Sprachmodell. Es hat im Test einen Beleg falsch einsortiert, ohne nachzufragen.</dd></div>
           <div><dt>Platz</dt><dd>etwa 50&nbsp;GB</dd></div>
           <div><dt>Internet</dt><dd>für die Einrichtung und Ihr Postfach</dd></div>
         </dl>
-        <details class="sum"><summary>Prüfsumme der Datei</summary><p>SHA-256 <code>25ad9a52f6bd0b1a9eca4bda51d685074040c2fb736e5f573b2ca0198f721e7e</code></p></details>
+        <details class="sum"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>0480e121dc7462deeabd69f2ac00051d36f7a060c101ca67b6eeaf0faf8fdb02</code></p><p><code>LIX.zip</code>, SHA-256 <code>0988c4f67650ef9d925f10a0b3df288173fcaeef3814ebadb2e37ebf9d402d27</code></p></details>
       </div>
       <div class="how">
         <ol>
-          <li><h3>Entpacken</h3><p>Klicken Sie mit der rechten Maustaste auf <code>LIX.zip</code>, wählen Sie „Alle extrahieren“ und als Ziel zum Beispiel <code>C:\</code>. Danach gibt es den Ordner <code>C:\LIX</code>.</p></li>
-          <li><h3><code>start.cmd</code> doppelklicken</h3><p>Fehlen Docker Desktop, Ollama oder uv, bietet LIX an, sie zu installieren. Danach ist manchmal ein Neustart nötig. Windows fragt vielleicht nach, weil die Datei aus dem Internet kommt.</p></li>
-          <li><h3>Fragen beantworten</h3><p>Wo soll das Archiv hin? Welche Immobilien haben Sie? Mit der Eingabetaste nehmen Sie den Vorschlag.</p></li>
+          <li><h3>Setup-Datei öffnen</h3><div>
+            <p>LIX hat keine Signatur eines Herstellers, deshalb warnt Windows. Haben Sie die Datei von dieser Seite, klicken Sie auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.</p>
+            <figure class="warn">
+              <div class="blue" aria-hidden="true"><b>Der Computer wurde durch Windows geschützt</b><u>Weitere Informationen</u><s>Nicht ausführen</s></div>
+              <div class="blue" aria-hidden="true"><b>Der Computer wurde durch Windows geschützt</b><span>App: LIX-Setup.exe</span><s class="yes">Trotzdem ausführen</s><s>Nicht ausführen</s></div>
+              <figcaption>Nachgezeichnet. Der Browser fragt manchmal auch, ob Sie die Datei behalten möchten.</figcaption>
+            </figure></div></li>
+          <li><h3>Vorschläge ansehen und einrichten</h3><div>
+            <p>LIX schlägt Ordner, Sicherung und Sprachmodell passend zu Ihrem PC vor. Fehlen Docker Desktop und Ollama, installiert es sie mit. Stimmt alles, klicken Sie auf „Jetzt einrichten“.</p>
+            <img class="window" src="assets/programm.webp" width="1600" height="1432" loading="lazy" alt="Fenster von LIX mit der Überschrift „Alles ist vorbereitet. Passt das so?“, darunter Ordner, Sicherung, Sprachmodell und Programme, unten der Knopf „Jetzt einrichten“"></div></li>
+          <li><h3>Warten, dann Belege ablegen</h3><p>LIX lädt bis zu 35&nbsp;GB, das kann eine Stunde oder länger dauern. Sie können das Fenster schließen, beim nächsten Öffnen geht es weiter. Danach zeigt dasselbe Fenster Ihre Belege und Summen.</p></li>
         </ol>
-        <p>Der erste Start lädt viele Gigabyte und kann eine Stunde oder länger dauern. Sie können <code>start.cmd</code> jederzeit noch einmal öffnen, es macht dort weiter, wo etwas fehlt.</p>
-        <p>Das Programm meldet sich zuerst als „Steuer-Assistent“. Name und Logo können Sie später ändern.</p>
+        <details class="other">
+          <summary>Windows lässt die Setup-Datei nicht zu?</summary>
+          <p>Auf manchen PCs sperrt „Smart App Control“ alle Programme ohne Signatur. Dann geht es mit dem Ordner, so wie es auch der Film zeigt.</p>
+          <p>Laden Sie <a href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX.zip</a> (6,0 MB), klicken Sie mit der rechten Maustaste darauf und wählen Sie „Alle extrahieren“. Im Ordner <code>LIX</code> doppelklicken Sie auf <code>start.cmd</code> und beantworten die Fragen. Mit der Eingabetaste nehmen Sie den Vorschlag.</p>
+          <p>Auf diesem Weg heißt das Programm zuerst „Steuer-Assistent“. Name und Logo können Sie ändern.</p>
+        </details>
         <div class="claude">
           <h3>Oder Claude Code richtet es ein</h3>
-          <p>Öffnen Sie Claude Code im Ordner und fügen Sie diesen Text ein. Claude arbeitet über das Internet und hat die Anweisung, Ihre Belege und Passwörter nicht zu öffnen.</p>
+          <p>Entpacken Sie <a href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX.zip</a>, öffnen Sie Claude Code in dem Ordner und fügen Sie diesen Text ein. Claude arbeitet über das Internet und hat die Anweisung, Ihre Belege und Passwörter nicht zu öffnen.</p>
           <pre id="prompt" tabindex="0">Set up this project for me. Follow CLAUDE.md, ask me for folders and mail provider, run the start script and fix problems until `steuer doctor` is green. Do not open my documents.</pre>
           <button class="copy" id="copy" type="button" hidden>Text kopieren</button>
         </div>
@@ -232,7 +244,7 @@
       </div>
       <div class="state">
         <h3>LIX ist ein Proof of Concept</h3>
-        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.1.0 mit erfundenen Belegen in Testinstallationen. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
+        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.2.0 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
         <p>Etwas geht nicht? <a href="https://github.com/leex279/lix-steuer/issues">Melden Sie es auf GitHub</a>, bitte ohne echte Belege oder Namen.</p>
         <h3>SteuerLLM ist freiwillig</h3>
         <p>Für schwierigere Steuerfragen können Sie ein zweites Sprachmodell dazuschalten. Seine <a href="https://huggingface.co/windprak/open_steuerllm">eigene Lizenz</a> (CC&nbsp;BY-NC&nbsp;4.0, „Research and academic use only“) erlaubt nur Forschung und Lehre. LIX fragt Sie deshalb vorher und läuft auch ohne.</p>
@@ -246,7 +258,7 @@
     <div class="last">
       <div>
         <p class="end">Fangen Sie klein&nbsp;an.<br>Legen Sie eine Rechnung in&nbsp;den&nbsp;Eingang.</p>
-        <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX für Windows laden</a></p>
+        <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX für Windows laden</a></p>
       </div>
       <img src="assets/eingang.webp" width="1200" height="925" loading="lazy" alt="">
     </div>
