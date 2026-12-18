@@ -1,0 +1,7 @@
+.git
+.venv
+.env*
+data
+brag-output
+tests
+config/objekte.yaml

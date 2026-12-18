@@ -1,0 +1,228 @@
+# Geprüfte Werte aus dem Gesetz. SteuerLLM bekommt bei jeder Rechtsfrage alle Werte des Jahres. Ohne SteuerLLM
+# antwortet der Chat nur mit diesen Werten.
+#
+# geprüft am 18.12.2026: Jeder Wert steht so im Gesetzestext auf gesetze-im-internet.de.
+# Die Seite zeigt nur die heutige Fassung. Für 2024 und 2025 wurde deshalb zusätzlich die damalige Fassung
+# derselben Seite verglichen (Kopien auf web.archive.org von Oktober 2024 bis Februar 2026).
+#
+# Was sich geändert hat:
+#   2024 -> 2025: Kleinunternehmer-Grenzen, Aufbewahrung von Belegen (10 -> 8 Jahre), Grundfreibetrag
+#   2025 -> 2026: Entfernungspauschale, Grundfreibetrag, Höchstbetrag für Parteispenden
+#   Alle Werte zur Vermietung sind in allen drei Jahren gleich.
+#
+# Neues Jahr ergänzen: jeden Eintrag am Link prüfen, dann das Jahr bei "gilt" eintragen. Hat sich ein Wert geändert,
+# einen neuen Eintrag mit demselben Thema anlegen. Was sich im Gesetzestext nicht bestätigen lässt, gehört nicht hierher.
+geprueft_am: 2026-12-18
+werte:
+  # Vermietung ------------------------------------------------------------------
+  - thema: Vermietung, welche Einkünfte
+    gilt: [2024, 2025, 2026]
+    paragraf: § 21 Abs. 1 EStG
+    wert: Miete aus Grundstücken, Gebäuden und Wohnungen sind Einkünfte aus Vermietung und Verpachtung.
+    link: https://www.gesetze-im-internet.de/estg/__21.html
+
+  - thema: Verbilligte Vermietung einer Wohnung
+    gilt: [2024, 2025, 2026]
+    paragraf: § 21 Abs. 2 EStG
+    wert: >-
+      Liegt die Miete unter 50 Prozent der ortsüblichen Marktmiete, wird in einen entgeltlichen und einen
+      unentgeltlichen Teil aufgeteilt. Ab 66 Prozent gilt eine auf Dauer angelegte Vermietung als voll entgeltlich.
+    link: https://www.gesetze-im-internet.de/estg/__21.html
+
+  - thema: Werbungskosten bei Vermietung, zum Beispiel Zinsen und Grundsteuer
+    gilt: [2024, 2025, 2026]
+    paragraf: § 9 Abs. 1 EStG
+    wert: >-
+      Abziehbar sind Aufwendungen zur Erwerbung, Sicherung und Erhaltung der Einnahmen, zum Beispiel Schuldzinsen,
+      Grundsteuer, Versicherungsbeiträge für das Gebäude und die Abschreibung.
+    link: https://www.gesetze-im-internet.de/estg/__9.html
+
+  - thema: Abschreibung eines Wohngebäudes, linear
+    gilt: [2024, 2025, 2026]
+    paragraf: § 7 Abs. 4 EStG
+    wert: >-
+      Fertiggestellt bis 1924: 2,5 Prozent pro Jahr. Fertiggestellt von 1925 bis 2022: 2 Prozent pro Jahr.
+      Fertiggestellt ab 2023: 3 Prozent pro Jahr. Jeweils von den Anschaffungs- oder Herstellungskosten des Gebäudes.
+      Bei nachgewiesen kürzerer Nutzungsdauer ist mehr möglich.
+    link: https://www.gesetze-im-internet.de/estg/__7.html
+
+  - thema: Abschreibung eines neuen Wohngebäudes, degressiv
+    gilt: [2024, 2025, 2026]
+    paragraf: § 7 Abs. 5a EStG
+    wert: >-
+      Wahlweise 5 Prozent pro Jahr vom jeweiligen Restwert. Nur wenn der Bau nach dem 30.09.2023 und vor dem 01.10.2029
+      begonnen oder der Kaufvertrag in dieser Zeit geschlossen wurde. Beim Kauf muss das Gebäude bis zum Ende des
+      Jahres der Fertigstellung angeschafft sein.
+    link: https://www.gesetze-im-internet.de/estg/__7.html
+
+  - thema: Größere Erhaltungskosten verteilen, zum Beispiel ein neues Dach
+    gilt: [2024, 2025, 2026]
+    paragraf: § 82b EStDV
+    wert: >-
+      Größerer Erhaltungsaufwand darf gleichmäßig auf zwei bis fünf Jahre verteilt werden, wenn das Gebäude überwiegend
+      Wohnzwecken dient und nicht zu einem Betriebsvermögen gehört.
+    link: https://www.gesetze-im-internet.de/estdv_1955/__82b.html
+
+  - thema: Renovierung kurz nach dem Kauf, 15-Prozent-Grenze
+    gilt: [2024, 2025, 2026]
+    paragraf: § 6 Abs. 1 Nr. 1a EStG
+    wert: >-
+      Kosten für Instandsetzung und Modernisierung innerhalb von drei Jahren nach der Anschaffung des Gebäudes werden zu
+      Herstellungskosten und müssen abgeschrieben werden, wenn sie ohne Umsatzsteuer 15 Prozent der Anschaffungskosten
+      des Gebäudes übersteigen. Erweiterungen und jährlich übliche Erhaltungsarbeiten zählen nicht mit. Gilt nach
+      § 9 Abs. 5 EStG auch bei Vermietung.
+    link: https://www.gesetze-im-internet.de/estg/__6.html
+
+  - thema: Verkauf einer vermieteten Immobilie
+    gilt: [2024, 2025, 2026]
+    paragraf: § 23 Abs. 1 EStG
+    wert: >-
+      Steuerfrei ist der Gewinn, wenn zwischen Anschaffung und Verkauf mehr als zehn Jahre liegen. Bei höchstens zehn
+      Jahren ist er steuerpflichtig. Ausnahme bei Eigennutzung: steuerfrei auch früher, wenn die Immobilie durchgehend
+      oder im Jahr des Verkaufs und in den beiden Jahren davor selbst bewohnt wurde.
+    link: https://www.gesetze-im-internet.de/estg/__23.html
+
+  # Zeitpunkt und Aufbewahrung ----------------------------------------------------
+  - thema: In welches Jahr gehört eine Zahlung
+    gilt: [2024, 2025, 2026]
+    paragraf: § 11 EStG
+    wert: >-
+      Es zählt das Jahr der Zahlung, nicht das Datum der Rechnung. Ausnahme: Regelmäßig wiederkehrende Zahlungen kurze
+      Zeit vor Beginn oder nach Ende des Jahres zählen zu dem Jahr, zu dem sie wirtschaftlich gehören. Das Gesetz nennt
+      nur "kurze Zeit". Die bekannte Zehn-Tage-Regel steht nicht im Gesetzestext.
+    link: https://www.gesetze-im-internet.de/estg/__11.html
+
+  - thema: Aufbewahrung von Rechnungen und Belegen
+    gilt: [2024]
+    paragraf: § 147 Abs. 3 AO
+    wert: Buchungsbelege wie Rechnungen 10 Jahre. Seit 2025 gelten 8 Jahre, auch für ältere Belege, deren Frist noch lief.
+    link: https://www.gesetze-im-internet.de/ao_1977/__147.html
+    damals: https://web.archive.org/web/20241216144301/https://www.gesetze-im-internet.de/ao_1977/__147.html
+
+  - thema: Aufbewahrung von Rechnungen und Belegen
+    gilt: [2025, 2026]
+    paragraf: § 147 Abs. 3 AO
+    wert: >-
+      Buchungsbelege wie Rechnungen 8 Jahre, nicht mehr 10. Geschäftsbriefe 6 Jahre, Bücher und Jahresabschlüsse
+      10 Jahre. Die Frist beginnt am Ende des Jahres, in dem der Beleg entstanden ist. Sie läuft weiter, solange die
+      Belege für noch offene Steuern wichtig sind.
+    link: https://www.gesetze-im-internet.de/ao_1977/__147.html
+
+  - thema: Aufbewahrung bei hohen Einkünften
+    gilt: [2024, 2025, 2026]
+    paragraf: § 147a AO
+    wert: >-
+      Wer im Jahr mehr als 500.000 Euro positive Überschusseinkünfte hat, zum Beispiel aus Vermietung, muss die Unterlagen
+      dazu 6 Jahre aufbewahren. Ab 2027 liegt die Grenze bei 750.000 Euro.
+    link: https://www.gesetze-im-internet.de/ao_1977/__147a.html
+
+  # Eigenes Zuhause ----------------------------------------------------------------
+  - thema: Handwerker im eigenen Haushalt
+    gilt: [2024, 2025, 2026]
+    paragraf: § 35a Abs. 3 EStG
+    wert: >-
+      20 Prozent der Arbeitskosten, höchstens 1.200 Euro im Jahr, direkt von der Steuer. Nur mit Rechnung und Zahlung auf
+      das Konto des Handwerkers. Gilt nur für den eigenen Haushalt und nicht für Kosten, die schon Werbungskosten sind.
+      Handwerker in einer vermieteten Immobilie sind Werbungskosten nach § 9 EStG und bekommen diesen Abzug nicht.
+    link: https://www.gesetze-im-internet.de/estg/__35a.html
+
+  - thema: Putzhilfe und Gartenpflege im eigenen Haushalt
+    gilt: [2024, 2025, 2026]
+    paragraf: § 35a Abs. 2 EStG
+    wert: Haushaltsnahe Dienstleistungen 20 Prozent der Arbeitskosten, höchstens 4.000 Euro im Jahr, direkt von der Steuer.
+    link: https://www.gesetze-im-internet.de/estg/__35a.html
+
+  # Beruf und Selbstständigkeit ------------------------------------------------------
+  - thema: Geringwertige Wirtschaftsgüter sofort abziehen
+    gilt: [2024, 2025, 2026]
+    paragraf: § 6 Abs. 2 EStG
+    wert: >-
+      Selbstständig nutzbare bewegliche Gegenstände bis 800 Euro ohne Umsatzsteuer können im Jahr der Anschaffung voll
+      abgezogen werden. Gilt nach § 9 Abs. 1 Nr. 7 EStG auch für Werbungskosten, zum Beispiel bei Vermietung.
+    link: https://www.gesetze-im-internet.de/estg/__6.html
+
+  - thema: Homeoffice, Tagespauschale
+    gilt: [2024, 2025, 2026]
+    paragraf: § 4 Abs. 5 Nr. 6c EStG
+    wert: 6 Euro pro Tag, höchstens 1.260 Euro im Jahr.
+    link: https://www.gesetze-im-internet.de/estg/__4.html
+
+  - thema: Kleinunternehmer, Grenzen bei der Umsatzsteuer
+    gilt: [2024]
+    paragraf: § 19 Abs. 1 UStG
+    wert: Umsatz im Vorjahr höchstens 22.000 Euro und im laufenden Jahr voraussichtlich höchstens 50.000 Euro.
+    link: https://www.gesetze-im-internet.de/ustg_1980/__19.html
+    damals: https://web.archive.org/web/20241219090942/https://www.gesetze-im-internet.de/ustg_1980/__19.html
+
+  - thema: Kleinunternehmer, Grenzen bei der Umsatzsteuer
+    gilt: [2025, 2026]
+    paragraf: § 19 Abs. 1 UStG
+    wert: Umsatz im Vorjahr höchstens 25.000 Euro und im laufenden Jahr höchstens 100.000 Euro.
+    link: https://www.gesetze-im-internet.de/ustg_1980/__19.html
+
+  - thema: Arbeitnehmer-Pauschbetrag
+    gilt: [2024, 2025, 2026]
+    paragraf: § 9a EStG
+    wert: 1.230 Euro im Jahr, wenn Arbeitnehmer keine höheren Werbungskosten nachweisen. Nicht für Vermietung.
+    link: https://www.gesetze-im-internet.de/estg/__9a.html
+
+  - thema: Entfernungspauschale für den Arbeitsweg
+    gilt: [2024, 2025]
+    paragraf: § 9 Abs. 1 Nr. 4 EStG
+    wert: 0,30 Euro je Kilometer für die ersten 20 Kilometer, ab dem 21. Kilometer 0,38 Euro. Es zählt die einfache Strecke.
+    link: https://www.gesetze-im-internet.de/estg/__9.html
+    damals: https://web.archive.org/web/20251217032713/https://www.gesetze-im-internet.de/estg/__9.html
+
+  - thema: Entfernungspauschale für den Arbeitsweg
+    gilt: [2026]
+    paragraf: § 9 Abs. 1 Nr. 4 EStG
+    wert: 0,38 Euro je Kilometer ab dem ersten Kilometer. Es zählt die einfache Strecke.
+    link: https://www.gesetze-im-internet.de/estg/__9.html
+
+  # Allgemein ------------------------------------------------------------------------
+  - thema: Grundfreibetrag
+    gilt: [2024]
+    paragraf: § 32a Abs. 1 EStG
+    wert: 11.784 Euro zu versteuerndes Einkommen bleiben steuerfrei, bei gemeinsamer Veranlagung das Doppelte.
+    link: https://www.gesetze-im-internet.de/estg/__32a.html
+    damals: https://web.archive.org/web/20241217161009/https://www.gesetze-im-internet.de/estg/__32a.html
+
+  - thema: Grundfreibetrag
+    gilt: [2025]
+    paragraf: § 32a Abs. 1 EStG
+    wert: 12.096 Euro zu versteuerndes Einkommen bleiben steuerfrei, bei gemeinsamer Veranlagung das Doppelte.
+    link: https://www.gesetze-im-internet.de/estg/__32a.html
+    damals: https://web.archive.org/web/20250102135536/https://www.gesetze-im-internet.de/estg/__32a.html
+
+  - thema: Grundfreibetrag
+    gilt: [2026]
+    paragraf: § 32a Abs. 1 EStG
+    wert: 12.348 Euro zu versteuerndes Einkommen bleiben steuerfrei, bei gemeinsamer Veranlagung das Doppelte.
+    link: https://www.gesetze-im-internet.de/estg/__32a.html
+
+  - thema: Sparer-Pauschbetrag
+    gilt: [2024, 2025, 2026]
+    paragraf: § 20 Abs. 9 EStG
+    wert: 1.000 Euro Kapitalerträge im Jahr, bei gemeinsamer Veranlagung 2.000 Euro.
+    link: https://www.gesetze-im-internet.de/estg/__20.html
+
+  - thema: Spenden an gemeinnützige Vereine
+    gilt: [2024, 2025, 2026]
+    paragraf: § 10b Abs. 1 EStG
+    wert: >-
+      Spenden an gemeinnützige Vereine bis 20 Prozent des Gesamtbetrags der Einkünfte. Bis 300 Euro je Spende reicht ein
+      Kontoauszug zusammen mit dem Beleg des Vereins (§ 50 Abs. 4 EStDV).
+    link: https://www.gesetze-im-internet.de/estg/__10b.html
+
+  - thema: Parteispenden
+    gilt: [2024, 2025]
+    paragraf: § 10b Abs. 2 EStG
+    wert: Als Sonderausgabe höchstens 1.650 Euro, bei gemeinsamer Veranlagung 3.300 Euro, soweit nicht § 34g EStG greift.
+    link: https://www.gesetze-im-internet.de/estg/__10b.html
+    damals: https://web.archive.org/web/20241221202611/https://www.gesetze-im-internet.de/estg/__10b.html
+
+  - thema: Parteispenden
+    gilt: [2026]
+    paragraf: § 10b Abs. 2 EStG
+    wert: Als Sonderausgabe höchstens 3.300 Euro, bei gemeinsamer Veranlagung 6.600 Euro, soweit nicht § 34g EStG greift.
+    link: https://www.gesetze-im-internet.de/estg/__10b.html

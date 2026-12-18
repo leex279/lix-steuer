@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(/.env)",
+      "Read(/.env.tmp)",
+      "Read(/data/**)",
+      "Read(/config/objekte.yaml)",
+      "Read(/config/objekte.yaml.tmp)"
+    ]
+  }
+}

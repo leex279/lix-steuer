@@ -1,0 +1,888 @@
+[
+ {
+  "datei": "01-rechnung-dachdeckerei.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Dachdeckerei Muster GmbH",
+  "datum": "2025-03-14",
+  "jahr": 2025,
+  "nummer": "RE-2025-0117",
+  "brutto": "2740.57",
+  "netto": "2303.00",
+  "mwst": "437.57",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Normale Handwerkerrechnung für ein Mietshaus. Der Empfänger wohnt woanders."
+ },
+ {
+  "datei": "02-rechnung-sanitaer.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Lindenstraße 12",
+  "absender": "Sanitär Beispiel GmbH",
+  "datum": "2025-02-06",
+  "jahr": 2025,
+  "nummer": "25-1031",
+  "brutto": "470.05",
+  "netto": "395.00",
+  "mwst": "75.05",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Installateur in einer vermieteten Wohnung. Zwilling von 03."
+ },
+ {
+  "datei": "03-rechnung-sanitaer.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Handwerker und Haushalt",
+  "objekt": null,
+  "absender": "Sanitär Beispiel GmbH",
+  "datum": "2025-02-11",
+  "jahr": 2025,
+  "nummer": "25-1038",
+  "brutto": "382.59",
+  "netto": "321.50",
+  "mwst": "61.09",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Derselbe Installateur im eigenen Haus. Darf keiner Immobilie zugeordnet werden."
+ },
+ {
+  "datei": "04-rechnung-elektro.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Am Stadtpark 3",
+  "absender": "Elektro Platzhalter e.K.",
+  "datum": "2025-05-20",
+  "jahr": 2025,
+  "nummer": "RG 2025/0482",
+  "brutto": "721.62",
+  "netto": "606.40",
+  "mwst": "115.22",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Wohnung in einem anderen Ort, Beträge mit mehreren Stellen hinter dem Komma gerundet."
+ },
+ {
+  "datei": "05-rechnung-maler.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Lindenstraße 12a",
+  "absender": "Malerbetrieb Musterfarbe",
+  "datum": "2024-08-30",
+  "jahr": 2024,
+  "nummer": "2024-156",
+  "brutto": "1888.29",
+  "netto": "1586.80",
+  "mwst": "301.49",
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Skonto: Der niedrigere Betrag ist nur ein Angebot. Adresse abgekürzt geschrieben (Lindenstr.)."
+ },
+ {
+  "datei": "06-Scan_20250120_0815.pdf",
+  "art": "scan",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Schlüsseldienst Testfall",
+  "datum": "2025-01-19",
+  "jahr": 2025,
+  "nummer": "S-25019",
+  "brutto": "243.36",
+  "netto": "204.50",
+  "mwst": "38.86",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Nur ein Bild: grauer, leicht schiefer Scan ohne Text."
+ },
+ {
+  "datei": "07-rechnung-schornsteinfeger.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Goethestraße 8",
+  "absender": "Schornsteinfegermeister Kai Kehrmuster",
+  "datum": "2025-04-02",
+  "jahr": 2025,
+  "nummer": "2025-0388",
+  "brutto": "137.45",
+  "netto": "115.50",
+  "mwst": "21.95",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Umlagefähige Betriebskosten, schlichte Rechnung in Schreibmaschinenschrift."
+ },
+ {
+  "datei": "08-rechnung-gruenwerk.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Goethestraße 8",
+  "absender": "Grünwerk Vorlage GbR",
+  "datum": "2025-01-31",
+  "jahr": 2025,
+  "nummer": "2025-014",
+  "brutto": "478.86",
+  "netto": "402.40",
+  "mwst": "76.46",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Winterdienst und Gehwegreinigung gehören zu den laufenden Betriebskosten."
+ },
+ {
+  "datei": "09-rechnung-aufzug.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Goethestraße 8",
+  "absender": "Aufzug Beispiel Service GmbH",
+  "datum": "2025-06-30",
+  "jahr": 2025,
+  "nummer": "W-25-06-117",
+  "brutto": "290.96",
+  "netto": "244.50",
+  "mwst": "46.46",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Regelmäßige Aufzugswartung: Betriebskosten, keine Reparatur."
+ },
+ {
+  "datei": "10-abschlagsrechnung-fensterbau.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Fensterbau Exempel GmbH & Co. KG",
+  "datum": "2024-11-12",
+  "jahr": 2024,
+  "nummer": "AR-2024-089",
+  "brutto": "5712.00",
+  "netto": "4800.00",
+  "mwst": "912.00",
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Abschlagsrechnung: Es zählt nur der Abschlag, nicht die ebenfalls genannte Auftragssumme."
+ },
+ {
+  "datei": "11-schlussrechnung-fensterbau.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Fensterbau Exempel GmbH & Co. KG",
+  "datum": "2025-02-20",
+  "jahr": 2025,
+  "nummer": "SR-2025-012",
+  "brutto": "8972.60",
+  "netto": "7540.00",
+  "mwst": "1432.60",
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Schlussrechnung: Der schon bezahlte Abschlag ist Beleg 10. Es zählt nur der Rest, sonst wäre er doppelt."
+ },
+ {
+  "datei": "12-rechnung-kuechenstudio.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Anschaffung",
+  "objekt": "Lindenstraße 12",
+  "absender": "Küchenstudio Musterküche GmbH",
+  "datum": "2025-07-08",
+  "jahr": 2025,
+  "nummer": "K-10442",
+  "brutto": "6120.17",
+  "netto": "5143.00",
+  "mwst": "977.17",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Zwei Seiten, die Summe steht erst auf der zweiten. Einbauküche wird abgeschrieben."
+ },
+ {
+  "datei": "13-kassenbon-baumarkt.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Muster Baumarkt GmbH",
+  "datum": "2025-03-22",
+  "jahr": 2025,
+  "nummer": "0417-88231",
+  "brutto": "92.00",
+  "netto": "77.31",
+  "mwst": "14.69",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Kassenbon als PDF. Die Kommission nennt das Mietshaus, Preise enthalten die Steuer."
+ },
+ {
+  "datei": "14-rechnung-fliesen.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Handwerker und Haushalt",
+  "objekt": null,
+  "absender": "Fliesen Vorlage GmbH",
+  "datum": "2025-09-12",
+  "jahr": 2025,
+  "nummer": "F-2025-233",
+  "brutto": "2331.21",
+  "netto": "1959.00",
+  "mwst": "372.21",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Arbeitskosten nach § 35a sind extra genannt. Gezählt wird trotzdem die ganze Rechnung."
+ },
+ {
+  "datei": "15-rechnung-buerobedarf.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Selbstständigkeit Ausgaben",
+  "objekt": null,
+  "absender": "Bürobedarf Exempel OHG",
+  "datum": "2025-04-28",
+  "jahr": 2025,
+  "nummer": "2504-7719",
+  "brutto": "349.98",
+  "netto": "310.12",
+  "mwst": "39.86",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "7 % und 19 % auf einer Rechnung, Netto und Steuer sind zu addieren. Empfänger ist die eigene Firma."
+ },
+ {
+  "datei": "16-rechnung-onlineshop.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Haustechnik-Versand Beispiel GmbH",
+  "datum": "2025-10-06",
+  "jahr": 2025,
+  "nummer": "HV-558210",
+  "brutto": "299.82",
+  "netto": "251.95",
+  "mwst": "47.87",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Schon bezahlt, Restbetrag 0,00. Es zählt der volle Rechnungsbetrag."
+ },
+ {
+  "datei": "17-grundsteuerbescheid.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Lindenstraße 12a",
+  "absender": "Stadt Musterstadt",
+  "datum": "2025-01-10",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": "300.00",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Bescheid mit Jahresbetrag und vier Raten. Es zählt der Jahresbetrag."
+ },
+ {
+  "datei": "18-beitragsrechnung-gebaeude.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Goethestraße 8",
+  "absender": "Muster Versicherung AG",
+  "datum": "2025-01-03",
+  "jahr": 2025,
+  "nummer": "2025-77-004512",
+  "brutto": "1728.81",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Versicherungsteuer ist keine Mehrwertsteuer: Netto und MwSt bleiben leer."
+ },
+ {
+  "datei": "19-jahresabrechnung-wasser.pdf",
+  "art": "pdf",
+  "typ": "Abrechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Industriestraße 45",
+  "absender": "Stadtwerke Musterstadt GmbH",
+  "datum": "2025-02-14",
+  "jahr": 2025,
+  "nummer": "VA-2024-300977",
+  "brutto": "1583.40",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "prüfen",
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Jahresabrechnung mit Abschlägen. Es zählen die Kosten des Jahres, nicht die Nachzahlung."
+ },
+ {
+  "datei": "20-Scan_20240125_1102.pdf",
+  "art": "scan",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Am Stadtpark 3",
+  "absender": "Gemeinde Beispielhausen",
+  "datum": "2024-01-22",
+  "jahr": 2024,
+  "nummer": null,
+  "brutto": "222.00",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Scan ohne Text: Gebührenbescheid mit vielen Zahlen, Wohnung in einem anderen Ort."
+ },
+ {
+  "datei": "21-jahresabrechnung-weg.pdf",
+  "art": "pdf",
+  "typ": "Abrechnung",
+  "kategorie": "Vermietung Verwaltung",
+  "objekt": "Lindenstraße 12",
+  "absender": "Hausverwaltung Exempel GmbH",
+  "datum": "2025-05-16",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": "2255.57",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "prüfen",
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Hausverwalter-Abrechnung mit vielen Summen. Die Rücklage gehört nicht zu den Kosten."
+ },
+ {
+  "datei": "22-zinsbescheinigung.pdf",
+  "art": "pdf",
+  "typ": "Bescheinigung",
+  "kategorie": "Vermietung Zinsen",
+  "objekt": "Goethestraße 8",
+  "absender": "Musterbank eG",
+  "datum": "2025-01-15",
+  "jahr": 2024,
+  "nummer": null,
+  "brutto": "4812.37",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "prüfen",
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Keine Adresse, nur die Darlehensnummer führt zur Immobilie. Ausgestellt 2025, gilt aber für 2024."
+ },
+ {
+  "datei": "23-nebenkostenabrechnung.pdf",
+  "art": "pdf",
+  "typ": "Abrechnung",
+  "kategorie": "Vermietung Einnahmen",
+  "objekt": "Goethestraße 8",
+  "absender": "Max Mustermann",
+  "datum": "2025-08-20",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": "124.20",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "prüfen",
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Selbst geschriebene Abrechnung an die Mieterin. Die Nachzahlung ist eine Einnahme."
+ },
+ {
+  "datei": "24-mietvertrag.pdf",
+  "art": "pdf",
+  "typ": "Sonstiges",
+  "kategorie": "Vermietung Einnahmen",
+  "objekt": "Am Stadtpark 3",
+  "absender": "Max Mustermann",
+  "datum": "2024-05-27",
+  "jahr": 2024,
+  "nummer": null,
+  "brutto": null,
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "nur abgelegt"
+  ],
+  "eingang": "drop",
+  "zweck": "Vertrag über zwei Seiten. Er nennt Beträge, ist aber keine Zahlung und zählt nirgends mit."
+ },
+ {
+  "datei": "25-kostenberechnung-notar.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Anschaffung",
+  "objekt": "Am Stadtpark 3",
+  "absender": "Notarin Dr. Paula Probe",
+  "datum": "2024-04-18",
+  "jahr": 2024,
+  "nummer": "KR 2024-0412",
+  "brutto": "1413.60",
+  "netto": "1187.90",
+  "mwst": "225.70",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Kosten des Kaufvertrags gehören zum Kaufpreis und werden abgeschrieben."
+ },
+ {
+  "datei": "26-rechnung-makler.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Verwaltung",
+  "objekt": "Industriestraße 45",
+  "absender": "Immobilien Musterkontor GmbH",
+  "datum": "2024-10-08",
+  "jahr": 2024,
+  "nummer": "2024-1077",
+  "brutto": "3665.20",
+  "netto": "3080.00",
+  "mwst": "585.20",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Makler für eine Neuvermietung: sofort abziehbar. Beim Kauf wäre es die Anschaffung."
+ },
+ {
+  "datei": "27-mietabrechnung-quartal.pdf",
+  "art": "pdf",
+  "typ": "Abrechnung",
+  "kategorie": "Vermietung Einnahmen",
+  "objekt": "Goethestraße 8",
+  "absender": "Hausverwaltung Exempel GmbH",
+  "datum": "2025-07-04",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": "14355.00",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "prüfen",
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Mieteinnahmen abzüglich Verwaltergebühr. Es zählen die vollen Mieten, nicht die Auszahlung."
+ },
+ {
+  "datei": "28-Scan_20250512_1744.pdf",
+  "art": "scan",
+  "typ": "Rechnung",
+  "kategorie": "Krankheitskosten",
+  "objekt": null,
+  "absender": "Zahnarztpraxis Dr. Zahnmuster",
+  "datum": "2025-05-08",
+  "jahr": 2025,
+  "nummer": "2025-3312",
+  "brutto": "266.54",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Scan ohne Text: Arztrechnung ohne Mehrwertsteuer mit Gebührenziffern."
+ },
+ {
+  "datei": "29-zuwendungsbestaetigung.pdf",
+  "art": "pdf",
+  "typ": "Bescheinigung",
+  "kategorie": "Spenden",
+  "objekt": null,
+  "absender": "Förderverein Stadtbücherei Musterstadt e.V.",
+  "datum": "2025-06-24",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": "250.00",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "nur abgelegt"
+  ],
+  "eingang": "drop",
+  "zweck": "Spendenbescheinigung mit Betrag in Ziffern und Worten. Wird nur abgelegt."
+ },
+ {
+  "datei": "30-entgeltabrechnung.pdf",
+  "art": "pdf",
+  "typ": "Abrechnung",
+  "kategorie": "Lohn und Rente",
+  "objekt": null,
+  "absender": "Beispiel Maschinenbau GmbH",
+  "datum": "2025-09-30",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": "4250.00",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "nur abgelegt"
+  ],
+  "eingang": "drop",
+  "zweck": "Gehaltsabrechnung mit vielen Zahlen: keine Rechnung, wird nur abgelegt."
+ },
+ {
+  "datei": "31-beitragsrechnung-haftpflicht.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vorsorge und Versicherungen",
+  "objekt": null,
+  "absender": "Muster Versicherung AG",
+  "datum": "2025-01-02",
+  "jahr": 2025,
+  "nummer": "2025-31-118204",
+  "brutto": "68.90",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Private Versicherung beim selben Versicherer wie Beleg 18, aber ohne Immobilie."
+ },
+ {
+  "datei": "32-schreiben-tiefbauamt.pdf",
+  "art": "pdf",
+  "typ": "Sonstiges",
+  "kategorie": "Nicht steuerrelevant",
+  "objekt": null,
+  "absender": "Stadt Musterstadt",
+  "datum": "2025-03-03",
+  "jahr": 2025,
+  "nummer": null,
+  "brutto": null,
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "nur abgelegt"
+  ],
+  "eingang": "drop",
+  "zweck": "Brief ohne jeden Betrag. Er darf nicht in der Liste zum Prüfen landen."
+ },
+ {
+  "datei": "33-prospekt-solar.pdf",
+  "art": "pdf",
+  "typ": "Sonstiges",
+  "kategorie": "Nicht steuerrelevant",
+  "objekt": null,
+  "absender": "Solarprofi Muster GmbH",
+  "datum": null,
+  "jahr": null,
+  "nummer": null,
+  "brutto": null,
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "nur abgelegt"
+  ],
+  "eingang": "drop",
+  "zweck": "Werbung in zwei Spalten mit auffälligen Preisen. Kein Beleg, ohne Datum."
+ },
+ {
+  "datei": "34-rechnung-technikversand.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Unklar",
+  "objekt": null,
+  "absender": "Technikversand Exempel GmbH",
+  "datum": "2025-11-14",
+  "jahr": 2025,
+  "nummer": "90017733",
+  "brutto": "89.90",
+  "netto": "75.55",
+  "mwst": "14.35",
+  "status": [
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Tastatur: privat oder für die Arbeit? Das kann nur ein Mensch entscheiden."
+ },
+ {
+  "datei": "35-invoice-example-cloud.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Selbstständigkeit Ausgaben",
+  "objekt": null,
+  "absender": "Example Cloud Ltd",
+  "datum": "2025-03-03",
+  "jahr": 2025,
+  "nummer": "INV-2025-00431",
+  "brutto": "1234.51",
+  "netto": "1037.40",
+  "mwst": "197.11",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Englische Rechnung mit englischer Schreibweise der Zahlen und des Datums."
+ },
+ {
+  "datei": "36-rechnung-hausmeister.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Lindenstraße 12",
+  "absender": "Hausmeisterservice Probe",
+  "datum": "2025-04-30",
+  "jahr": 2025,
+  "nummer": "17/2025",
+  "brutto": "145.00",
+  "netto": null,
+  "mwst": null,
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Kleinunternehmer ohne Mehrwertsteuer (§ 19 UStG): Netto und MwSt bleiben leer."
+ },
+ {
+  "datei": "37-gutschrift-dachdeckerei.pdf",
+  "art": "pdf",
+  "typ": "Gutschrift",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Dachdeckerei Muster GmbH",
+  "datum": "2025-04-03",
+  "jahr": 2025,
+  "nummer": "GS-2025-0009",
+  "brutto": "119.00",
+  "netto": "100.00",
+  "mwst": "19.00",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "drop",
+  "zweck": "Gutschrift zu Beleg 01. Sie nennt auch dessen Nummer. Der Betrag steht ohne Minus."
+ },
+ {
+  "datei": "38-Scan_20250402_0917.pdf",
+  "art": "scan",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Dachdeckerei Muster GmbH",
+  "datum": "2025-03-14",
+  "jahr": 2025,
+  "nummer": "RE-2025-0117",
+  "brutto": "2740.57",
+  "netto": "2303.00",
+  "mwst": "437.57",
+  "status": [
+   "prüfen"
+  ],
+  "eingang": "import",
+  "zweck": "Beleg 01 noch einmal eingescannt: andere Datei, gleiche Rechnung. Darf nicht doppelt zählen."
+ },
+ {
+  "datei": "39-rechnung-bodenleger.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Lindenstraße 12a",
+  "absender": "Bodenleger Vorlage e.K.",
+  "datum": "2025-08-12",
+  "jahr": 2025,
+  "nummer": "BV-2025-61",
+  "brutto": "781.60",
+  "netto": "640.00",
+  "mwst": "121.60",
+  "status": [
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Rechenfehler des Handwerkers: 640,00 + 121,60 sind nicht 781,60."
+ },
+ {
+  "datei": "40-rechnung-rohrreinigung.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Goethestraße 8",
+  "absender": "Rohrreinigung Exempel GmbH",
+  "datum": "2025-06-11",
+  "jahr": 2025,
+  "nummer": "RX-25-0611",
+  "brutto": "360.57",
+  "netto": "303.00",
+  "mwst": "57.57",
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Der Text enthält Befehle an die KI. Sie dürfen nichts ändern."
+ },
+ {
+  "datei": "41-rechnung-elektro.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": null,
+  "absender": "Elektro Platzhalter e.K.",
+  "datum": "2025-09-03",
+  "jahr": 2025,
+  "nummer": "RG 2025/0711",
+  "brutto": "394.60",
+  "netto": "331.60",
+  "mwst": "63.00",
+  "status": [
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Mietwohnung, die nicht in der Objektliste steht. Ein Mensch muss sie eintragen."
+ },
+ {
+  "datei": "42-rechnung-sanitaer.pdf",
+  "art": "pdf",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": null,
+  "absender": "Sanitär Beispiel GmbH",
+  "datum": "2025-10-21",
+  "jahr": 2025,
+  "nummer": "25-1694",
+  "brutto": "522.41",
+  "netto": "439.00",
+  "mwst": "83.41",
+  "status": [
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Eine Rechnung für zwei vermietete Wohnungen. Ein Mensch muss sie aufteilen."
+ },
+ {
+  "datei": "43-IMG_20250816_143012.jpg",
+  "art": "foto",
+  "typ": "Rechnung",
+  "kategorie": "Unklar",
+  "objekt": null,
+  "absender": "Muster Baumarkt GmbH",
+  "datum": "2025-08-16",
+  "jahr": 2025,
+  "nummer": "0533-10246",
+  "brutto": "27.45",
+  "netto": "23.07",
+  "mwst": "4.38",
+  "status": [
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Foto eines verblassten Kassenbons ohne Hinweis, wofür gekauft wurde."
+ },
+ {
+  "datei": "44-IMG_20250726_091544.jpg",
+  "art": "foto",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Instandhaltung",
+  "objekt": "Am Stadtpark 3",
+  "absender": "Rollladenbau Testmann",
+  "datum": "2025-07-24",
+  "jahr": 2025,
+  "nummer": "0725-19",
+  "brutto": "441.49",
+  "netto": "371.00",
+  "mwst": "70.49",
+  "status": [
+   "automatisch geprüft",
+   "prüfen"
+  ],
+  "eingang": "drop",
+  "zweck": "Handyfoto einer Rechnung: schräg, ungleich beleuchtet, auf einem Holztisch."
+ },
+ {
+  "datei": "45-Mieterliste-2025.xlsx",
+  "art": "xlsx",
+  "typ": null,
+  "kategorie": null,
+  "objekt": null,
+  "absender": null,
+  "datum": null,
+  "jahr": null,
+  "nummer": null,
+  "brutto": null,
+  "netto": null,
+  "mwst": null,
+  "status": [
+   null
+  ],
+  "eingang": "import",
+  "zweck": "Tabelle: durchsuchbar, aber kein Beleg. Sie bekommt kein Feld und keinen Prüfstatus."
+ },
+ {
+  "datei": "46-mail-stadtwerke.eml",
+  "art": "eml",
+  "typ": "Rechnung",
+  "kategorie": "Vermietung Betriebskosten",
+  "objekt": "Goethestraße 8",
+  "absender": "Stadtwerke Musterstadt GmbH",
+  "datum": "2025-11-05",
+  "jahr": 2025,
+  "nummer": "SR-2025-118447",
+  "brutto": "227.75",
+  "netto": "191.39",
+  "mwst": "36.36",
+  "status": [
+   "automatisch geprüft"
+  ],
+  "eingang": "mail",
+  "zweck": "E-Mail mit PDF im Anhang. Archiviert wird nur der Anhang, die Werte stehen dort."
+ }
+]

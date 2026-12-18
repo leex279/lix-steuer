@@ -1,0 +1,28 @@
+# Erfundene Immobilien von Max Mustermann für die Testbelege. Nur für eine Test-Installation.
+eigene_adressen:
+  - Musterweg 1
+objekte:
+  # Mehrfamilienhaus mit sechs Wohnungen
+  - name: Goethestraße 8
+    adressen: ["Goethestraße 8"]
+    ort: 12345 Musterstadt
+    kennungen: ["DL-4400871", "WG-77-120034", "KD-300812"] # Darlehen, Gebäudeversicherung, Stadtwerke
+  # Zwei Eigentumswohnungen in derselben Straße
+  - name: Lindenstraße 12
+    adressen: ["Lindenstraße 12"]
+    ort: 12345 Musterstadt
+    kennungen: ["DL-4400912", "WEG-LI12-E03"] # Darlehen, Eigentümernummer der Hausverwaltung
+  - name: Lindenstraße 12a
+    adressen: ["Lindenstraße 12a"]
+    ort: 12345 Musterstadt
+    kennungen: ["DL-4400913", "01.4711.000120.7"] # Darlehen, Kassenzeichen der Grundsteuer
+  # Eigentumswohnung in einem anderen Ort
+  - name: Am Stadtpark 3
+    adressen: ["Am Stadtpark 3"]
+    ort: 54321 Beispielhausen
+    kennungen: ["DL-4401020", "5.7001.0303.2"] # Darlehen, Buchungszeichen der Abfallgebühren
+  # Laden, als Gewerbe vermietet
+  - name: Industriestraße 45
+    adressen: ["Industriestraße 45"]
+    ort: 12345 Musterstadt
+    kennungen: ["DL-4401188", "KD-300977"] # Darlehen, Stadtwerke

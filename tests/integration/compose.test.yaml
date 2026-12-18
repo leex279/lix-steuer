@@ -1,0 +1,16 @@
+# Added to compose.yaml by scripts/testprojekt.py: a local mail server and shorter waiting times.
+# The drop folder keeps its real timing, because the tests measure it.
+services:
+  # Accepts every login and creates the mailbox on first use. In the network: testmail:3143 (IMAP), testmail:3025 (SMTP).
+  testmail:
+    image: docker.io/greenmail/standalone:2.1.18
+    networks: [backend]
+    ports:
+      - "127.0.0.1:${TESTMAIL_SMTP_PORT:?fehlt}:3025"
+      - "127.0.0.1:${TESTMAIL_IMAP_PORT:?fehlt}:3143"
+    environment:
+      GREENMAIL_OPTS: -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled
+
+  paperless:
+    environment:
+      PAPERLESS_EMAIL_TASK_CRON: "* * * * *"

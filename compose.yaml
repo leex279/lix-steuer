@@ -1,0 +1,212 @@
+# All services are reachable from this PC only (127.0.0.1). Values come from .env, see .env.example.
+name: ${COMPOSE_PROJECT_NAME:-steuer}
+
+services:
+  broker:
+    image: docker.io/valkey/valkey:9-alpine
+    restart: unless-stopped
+    networks: [backend]
+    volumes: ["broker:/data"]
+
+  db:
+    image: docker.io/library/postgres:18
+    restart: unless-stopped
+    networks: [backend]
+    volumes: ["db:/var/lib/postgresql"]
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?fehlt, bitte start.cmd ausführen}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperless"]
+      interval: 5s
+      retries: 20
+
+  tika:
+    image: docker.io/apache/tika:3.3.1.0
+    restart: unless-stopped
+    networks: [converter]
+
+  gotenberg:
+    image: docker.io/gotenberg/gotenberg:8.38
+    restart: unless-stopped
+    networks: [converter]
+    command: ["gotenberg", "--chromium-disable-javascript=true", "--chromium-allow-list=^file:///tmp/.*"]
+
+  paperless:
+    image: &paperless ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    restart: unless-stopped
+    networks: [backend, converter, apps]
+    depends_on:
+      db: {condition: service_healthy}
+      broker: {condition: service_started}
+      tika: {condition: service_started}
+      gotenberg: {condition: service_started}
+    ports: ["127.0.0.1:${PORT_ARCHIV:-8010}:8000"]
+    volumes: &paperless-volumes
+      - paperless:/usr/src/paperless/data
+      - ${ARCHIVE_DIR:?fehlt}:/usr/src/paperless/media
+      - ${INBOX_DIR:?fehlt}:/usr/src/paperless/consume
+    environment: &paperless-env
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPASS: ${DB_PASSWORD}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET:?fehlt}
+      PAPERLESS_ADMIN_USER: ${ADMIN_USER:-steuer}
+      PAPERLESS_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?fehlt}
+      PAPERLESS_URL: http://localhost:${PORT_ARCHIV:-8010}
+      PAPERLESS_ALLOWED_HOSTS: localhost,127.0.0.1,paperless
+      # Only this PC can log in. The default of 5 logins per minute slows down the setup.
+      PAPERLESS_TOKEN_THROTTLE_RATE: 60/min
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_TIKA_ENABLED: "1"
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      # Drop folder. Windows does not report new files into containers, so Paperless looks every 2 seconds.
+      PAPERLESS_CONSUMER_POLLING_INTERVAL: "2"
+      PAPERLESS_CONSUMER_STABILITY_DELAY: "10"
+      PAPERLESS_CONSUMER_RECURSIVE: "true"
+      PAPERLESS_CONSUMER_DELETE_DUPLICATES: "true"
+      # .eml: Paperless would archive the mail without reading its attachment. So it stays there and the doctor reports it.
+      PAPERLESS_CONSUMER_IGNORE_PATTERNS: '["^~\\$", "\\.tmp$", "\\.part$", "\\.crdownload$", "(?i)\\.eml$"]'
+
+  # The services below need tokens that exist only after the first setup (profile "apps").
+  leser:
+    image: clusterzx/paperless-ai:4.11.0
+    profiles: [apps]
+    restart: unless-stopped
+    networks: [apps]
+    depends_on: [paperless]
+    ports: ["127.0.0.1:${PORT_LESER:-8030}:3000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["leser:/app/data"]
+    # SYSTEM_PROMPT and CUSTOM_FIELDS are generated from config/kategorien.yaml and config/objekte.yaml.
+    env_file: ["${DATA_DIR:-./data}/leser.env"]
+    environment:
+      TZ: Europe/Berlin
+      PAPERLESS_AI_ADMIN_USERNAME: ${ADMIN_USER:-steuer}
+      PAPERLESS_AI_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JWT_SECRET: ${AI_JWT_SECRET:-}
+      PAPERLESS_AI_ARCHIVE: paperless
+      PAPERLESS_API_URL: http://paperless:8000
+      PAPERLESS_PUBLIC_URL: http://localhost:${PORT_ARCHIV:-8010}
+      PAPERLESS_API_TOKEN: ${KI_TOKEN:-}
+      AI_PROVIDER: ollama
+      OLLAMA_API_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${READ_MODEL:-qwen3.5:9b}
+      OLLAMA_NUM_CTX: "8192"
+      OLLAMA_THINK: "off"
+      AI_TEMPERATURE: "0"
+      AI_TIMEOUT_SECONDS: "600"
+      SCAN_INTERVAL: "${LESER_INTERVAL:-*/5 * * * *}"
+      PROCESS_PREDEFINED_DOCUMENTS: "yes"
+      TAGS: ki-lesen
+      EXCLUDE_TAGS: Excel
+      REMOVE_TRIGGER_TAGS: "yes"
+      ADD_AI_PROCESSED_TAG: "no"
+      ACTIVATE_TAGGING: "no"
+      ACTIVATE_CUSTOM_FIELDS: "yes"
+      RESTRICT_TO_EXISTING_DOCUMENT_TYPES: "yes"
+      RAG_ENABLED: "no"
+      OCR_ENABLED: "no"
+
+  worker:
+    build: .
+    image: ${COMPOSE_PROJECT_NAME:-steuer}-worker
+    profiles: [apps]
+    restart: unless-stopped
+    networks: [apps]
+    depends_on: [paperless]
+    volumes:
+      - ${CONFIG_DIR:-./config}:/app/config:ro
+      - ${DATA_DIR:-./data}/worker:/daten
+      - ${REPORT_DIR:?fehlt}:/berichte
+      - ${EXCEL_DIR:-${DATA_DIR:-./data}/kein-excel}:/excel
+      - ${BACKUP_DIR:?fehlt}/excel:/sicherung-excel
+      - ${INBOX_DIR}:/eingang:ro
+    environment:
+      STEUER_IM_CONTAINER: "1"
+      TZ: Europe/Berlin
+      PAPERLESS_URL: http://paperless:8000
+      WORKER_TOKEN: ${WORKER_TOKEN:-}
+      PORT_ARCHIV: ${PORT_ARCHIV:-8010}
+      APP_NAME: ${APP_NAME:-Steuer-Assistent}
+      DATA_DIR: /daten
+      REPORT_DIR: /berichte
+      EXCEL_DIR: ${EXCEL_DIR:+/excel}
+      EXCEL_BACKUP_DIR: /sicherung-excel
+      INBOX_DIR: /eingang
+      WORKER_SECONDS: ${WORKER_SECONDS:-900}
+
+  chat:
+    image: ghcr.io/open-webui/open-webui:v0.14.2-slim
+    profiles: [apps]
+    restart: unless-stopped
+    networks: [apps]
+    depends_on: [paperless]
+    ports: ["127.0.0.1:${PORT_CHAT:-8040}:8080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - chat:/app/backend/data
+      - ${CONFIG_DIR:-./config}:/steuer-config:ro
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      ENABLE_OPENAI_API: "false"
+      OFFLINE_MODE: "true"
+      # Open WebUI adds its own name behind it, as its licence asks for.
+      WEBUI_NAME: ${APP_NAME:-Steuer-Assistent}
+      # Text in a document could make the model write a picture address. Loading it would tell a stranger something.
+      CONTENT_SECURITY_POLICY: "img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src 'self' blob:"
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
+      ENABLE_SIGNUP: "false"
+      ENABLE_TITLE_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_AUTOCOMPLETE_GENERATION: "false"
+      DEFAULT_LOCALE: de-DE
+      WEBUI_ADMIN_EMAIL: steuer@localhost.local
+      WEBUI_ADMIN_NAME: Steuer
+      WEBUI_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      WEBUI_SECRET_KEY: ${CHAT_SECRET:-}
+      # Read by chat/steuer_tools.py. The token can only view documents.
+      STEUER_PAPERLESS_URL: http://paperless:8000
+      STEUER_PAPERLESS_PUBLIC_URL: http://localhost:${PORT_ARCHIV:-8010}
+      STEUER_CHAT_TOKEN: ${CHAT_TOKEN:-}
+      STEUER_OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      STEUER_TAX_MODEL: ${TAX_MODEL:-}
+      STEUER_TAX_CONTEXT: ${TAX_CONTEXT:-8192}
+
+  # Same image, but only the exporter runs here, never a second Paperless.
+  sicherung:
+    image: *paperless
+    profiles: [apps]
+    restart: unless-stopped
+    networks: [backend]
+    depends_on: [paperless]
+    entrypoint: ["/bin/bash", "/skripte/sicherung.sh"]
+    healthcheck: {disable: true}  # the one in the image asks for a web page, which does not exist here
+    volumes:
+      - paperless:/usr/src/paperless/data
+      - ${ARCHIVE_DIR}:/usr/src/paperless/media:ro
+      - ${BACKUP_DIR}:/sicherung
+      - ${CONFIG_DIR:-./config}:/steuer-config:ro
+      - ${DATA_DIR:-./data}/worker:/daten:ro
+      - ./scripts/sicherung.sh:/skripte/sicherung.sh:ro
+    environment:
+      <<: *paperless-env
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+
+networks:
+  backend: {}
+  converter: {internal: true}
+  apps: {}
+
+volumes:
+  broker: {}
+  db: {}
+  paperless: {}
+  leser: {}
+  chat: {}

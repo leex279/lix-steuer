@@ -1,0 +1,23 @@
+# Welche Mails ins Archiv kommen. Gilt für jedes Postfach, das mit "steuer mail add" angeschlossen wurde.
+# Es werden nur Anhänge gespeichert: PDF und Bilder. Die Mail selbst bleibt im Postfach. Dort wird nichts gelöscht,
+# nichts verschoben und nichts als gelesen markiert. Archivierte Mails bekommen das Label "steuer-ai".
+# Nach einer Änderung "start.cmd" erneut ausführen.
+
+# Ein Wort davon steht im Betreff. Groß- und Kleinschreibung ist egal.
+betreff:
+  - Rechnung
+  - Invoice
+  - Beleg
+  - Quittung
+  - Receipt
+  - Abrechnung
+  - Bescheid
+
+# Absender, deren Anhänge immer ins Archiv sollen, egal was im Betreff steht. Eine ganze Adresse oder nur ein Teil:
+# absender:
+#   - rechnung@handwerker-beispiel.de
+#   - hausverwaltung-beispiel.de
+absender: []
+
+# So viele Tage schaut das Archiv zurück, auch beim ersten Mal.
+tage: 30

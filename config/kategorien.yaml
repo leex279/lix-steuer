@@ -1,0 +1,62 @@
+# Steuerkategorien. Der Text hinter "hinweis" wird auch dem Sprachmodell gezeigt.
+# objekt: true  -> Beleg gehört zu einer vermieteten Immobilie (Anlage V), ein Objekt ist Pflicht.
+# richtung      -> einnahme oder ausgabe, für die Übersicht in Excel.
+# Nach einer Änderung "start.cmd" erneut ausführen.
+kategorien:
+  - name: Vermietung Einnahmen
+    richtung: einnahme
+    objekt: true
+    hinweis: Miete, Nebenkostenvorauszahlungen und Nachzahlungen von Mietern
+  - name: Vermietung Instandhaltung
+    richtung: ausgabe
+    objekt: true
+    hinweis: Handwerker, Reparaturen und Material für eine vermietete Immobilie
+  - name: Vermietung Betriebskosten
+    richtung: ausgabe
+    objekt: true
+    hinweis: Grundsteuer, Wasser, Müll, Heizung, Strom, Gebäudeversicherung, Hausmeister, Schornsteinfeger, Aufzugswartung, Gartenpflege, Winterdienst und Treppenreinigung für eine vermietete Immobilie
+  - name: Vermietung Zinsen
+    richtung: ausgabe
+    objekt: true
+    hinweis: Darlehenszinsen und Bankgebühren der Finanzierung einer vermieteten Immobilie
+  - name: Vermietung Verwaltung
+    richtung: ausgabe
+    objekt: true
+    hinweis: Hausverwaltung, Makler bei Neuvermietung, Inserate, Rechtsanwalt und Kontoführung für eine vermietete Immobilie
+  - name: Vermietung Anschaffung
+    richtung: ausgabe
+    objekt: true
+    hinweis: Kaufpreis, Makler, Notar, Grundbuch und Grunderwerbsteuer beim Kauf sowie Einbauküchen einer vermieteten Immobilie, wird meist abgeschrieben
+  - name: Selbstständigkeit Einnahmen
+    richtung: einnahme
+    hinweis: eigene Rechnungen an Kunden der selbstständigen Tätigkeit
+  - name: Selbstständigkeit Ausgaben
+    richtung: ausgabe
+    hinweis: Einkäufe, Software und Dienste für die selbstständige Tätigkeit
+  - name: Werbungskosten
+    richtung: ausgabe
+    hinweis: Ausgaben für die Arbeit als Angestellter, zum Beispiel Fachbücher, Fortbildung, Arbeitsmittel
+  - name: Vorsorge und Versicherungen
+    richtung: ausgabe
+    hinweis: private Kranken-, Haftpflicht-, Renten- und Unfallversicherung
+  - name: Spenden
+    richtung: ausgabe
+    hinweis: Spenden und Mitgliedsbeiträge an gemeinnützige Vereine
+  - name: Krankheitskosten
+    richtung: ausgabe
+    hinweis: Arzt, Zahnarzt, Brille, Apotheke, Krankenhaus
+  - name: Handwerker und Haushalt
+    richtung: ausgabe
+    hinweis: Handwerker, Putzhilfe und Gartenpflege im selbst bewohnten Zuhause
+  - name: Kapitalerträge
+    richtung: einnahme
+    hinweis: Steuerbescheinigungen von Banken und Depots
+  - name: Lohn und Rente
+    richtung: einnahme
+    hinweis: Lohnsteuerbescheinigung, Gehaltsabrechnung, Rentenbescheid
+  - name: Nicht steuerrelevant
+    richtung: neutral
+    hinweis: Werbung, private Einkäufe und Schreiben ohne Bedeutung für die Steuer
+  - name: Unklar
+    richtung: neutral
+    hinweis: wenn nicht sicher ist, welche Kategorie passt, oder ob etwas privat oder beruflich ist

@@ -1,0 +1,13 @@
+# Vorlage. Die eigene Liste liegt in config/objekte.yaml und wird nie ins Git übernommen.
+# Anlegen am einfachsten mit:  uv run steuer objekt add
+#
+# Ein Beleg wird einem Objekt zugeordnet, wenn die Adresse oder eine Kennung im Text steht.
+# Kennungen: Darlehensnummer, Kassenzeichen der Grundsteuer, Kundennummer des Versorgers, Versicherungsnummer.
+# Eine Kennung braucht mindestens 5 Buchstaben und Ziffern, kürzere werden nicht beachtet.
+eigene_adressen:
+  - Musterweg 1
+objekte:
+  - name: Lindenstraße 12
+    adressen: ["Lindenstraße 12"]
+    ort: 12345 Musterstadt
+    kennungen: ["DL-000111"]

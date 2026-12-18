@@ -1,0 +1,283 @@
+# LIX
+
+[![Rechnung rein, Steuerübersicht raus: ein aufgeschnittener PC mit Leser, Prüfer, Chat und Archiv](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
+
+**[Film und Überblick](https://leex279.github.io/lix-steuer/)** · **[LIX.zip herunterladen](https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip)**
+
+> **Proof of Concept, kein Produkt.** Dieses Projekt zeigt, dass die Idee funktioniert. Es kommt ohne Gewähr. Geprüft ist es mit erfundenen Belegen in Testinstallationen, noch nicht im Alltag mit echten Postfächern und auf anderen PCs.
+
+Dieses Programm sammelt Ihre Rechnungen und Belege, ordnet sie nach Jahr, Kategorie und Immobilie, schreibt eine Excel-Übersicht und beantwortet Fragen dazu.
+
+Es läuft auf Ihrem eigenen PC. Auch die künstliche Intelligenz, die Ihre Belege liest, läuft dort. Ihre Belege werden an keinen Dienst im Internet geschickt.
+
+Das Programm ersetzt keine Steuerberatung. Es kann sich irren. Bitte prüfen Sie wichtige Beträge am Beleg.
+
+Nach der Einrichtung heißt das Programm „Steuer-Assistent“, bis Sie unter [Eigener Name und eigenes Logo](#eigener-name-und-eigenes-logo) etwas anderes eintragen.
+
+## Starten
+
+Sie brauchen:
+
+- einen PC mit Windows 11
+- am besten eine NVIDIA-Grafikkarte mit 16 GB Speicher (mit weniger geht es auch, dann mit kleineren Sprachmodellen)
+- etwa 50 GB freien Speicherplatz
+- Internet für die Einrichtung
+
+Es gibt zwei Wege. Beide führen zum gleichen Ergebnis.
+
+### Weg 1: selbst starten
+
+1. Den ganzen Ordner entpacken, zum Beispiel nach `C:\Steuer-Programm`.
+2. `start.cmd` doppelklicken.
+3. Die Fragen beantworten. Mit der Eingabetaste nehmen Sie den Vorschlag.
+
+Fehlen Docker Desktop, Ollama oder uv, fragt das Programm, ob es sie installieren soll. Danach ist manchmal ein Neustart des PCs nötig. Doppelklicken Sie dann einfach noch einmal `start.cmd`.
+
+Der erste Start lädt viele Gigabyte und kann eine Stunde oder länger dauern. Sie können `start.cmd` jederzeit noch einmal ausführen. Es macht dort weiter, wo etwas fehlt.
+
+### Weg 2: Claude Code einrichten lassen
+
+Öffnen Sie Claude Code in diesem Ordner und geben Sie diesen Text ein:
+
+```text
+Set up this project for me. Follow CLAUDE.md, ask me for folders and mail provider, run the start script and fix problems until `steuer doctor` is green. Do not open my documents.
+```
+
+Claude arbeitet über das Internet. Es soll deshalb Ihre Belege und Passwörter nicht öffnen. Die Passwörter für Ihr Postfach geben Sie selbst in einem eigenen Fenster ein.
+
+### Wenn alles läuft
+
+| Was | Adresse |
+|---|---|
+| Chat: Fragen stellen | http://localhost:8040 |
+| Archiv: Belege ansehen und berichtigen | http://localhost:8010 |
+
+Benutzername und Passwort stehen in der Datei `data\zugangsdaten.txt` in diesem Ordner. Öffnet sich eine Adresse nicht, finden Sie dort auch die richtige für Ihren PC. Dort steht auch das Kennwort der Sicherung. **Schreiben Sie das Kennwort der Sicherung zusätzlich auf Papier.** Ohne das Kennwort lässt sich eine Sicherung mit angeschlossenem Postfach nicht zurückholen.
+
+## Wo kommen Belege hinein?
+
+### Der Ordner „Eingang“
+
+Legen Sie neue Belege in den Ordner, den Sie bei der Einrichtung als „Eingang“ gewählt haben. Das Programm nimmt sie nach wenigen Sekunden ins Archiv.
+
+**Die Dateien verschwinden aus dem Eingang, sobald sie im Archiv sind.** Das ist so gewollt. Legen Sie deshalb nur Kopien oder neue Dateien hinein, nie Ihre vorhandene Ablage.
+
+Bei großen Dateien oder vielen auf einmal dauert es manchmal etwa fünf Minuten. Legen Sie dieselbe Datei gleich zweimal hinein, kann die zweite liegen bleiben. Sie ist dann schon im Archiv, und Sie können sie löschen.
+
+Es gehen PDF-Dateien, Fotos, Scans, Word-Dateien und Excel-Listen. Zip-Dateien bitte vorher auspacken. Hängt die Rechnung an einer E-Mail, speichern Sie bitte den Anhang, nicht die E-Mail.
+
+### Ihr Postfach
+
+```text
+uv run steuer mail add
+```
+
+Das Programm fragt nach Ihrem Anbieter und erklärt jeden Schritt. Sie brauchen dafür ein App-Passwort, nicht Ihr normales Passwort.
+
+Danach holt es alle zehn Minuten die Anhänge von Mails, in deren Betreff zum Beispiel „Rechnung“, „Beleg“ oder „Quittung“ steht. Beim ersten Mal schaut es 30 Tage zurück. Im Postfach wird nichts gelöscht. Geholte Mails bekommen das Label `steuer-ai` oder eine Markierung.
+
+Die Wörter und feste Absender stehen in `config\mailregeln.yaml`. Dort können Sie sie ändern. Danach `start.cmd` ausführen.
+
+### Vorhandene Ordner
+
+```text
+uv run steuer import "D:\Belege 2024"
+```
+
+Das zeigt zuerst nur eine Vorschau. Mit `--go` am Ende wird wirklich kopiert:
+
+```text
+uv run steuer import "D:\Belege 2024" --go
+```
+
+**Ihre vorhandenen Ordner werden nie verändert.** Das Programm liest sie nur und kopiert die Dateien ins Archiv. Was schon im Archiv ist, kommt nicht doppelt hinein. Mit `--year 2025` nehmen Sie nur Dateien aus einem Jahr.
+
+## Was passiert mit einem Beleg?
+
+1. Der Beleg kommt ins Archiv. Der Text wird erkannt, auch auf Fotos und Scans.
+2. Alle fünf Minuten liest die KI neue Belege: Absender, Datum, Betrag, Rechnungsnummer und Steuerkategorie.
+3. Danach prüft das Programm mit festen Regeln. Steht der Betrag wirklich im Text? Passen Netto und Mehrwertsteuer zusammen? Zu welcher Immobilie gehört der Beleg?
+4. Passt alles, bekommt der Beleg den Vermerk „automatisch geprüft“ und zählt in den Summen mit.
+5. Ist etwas unsicher, bekommt er den Vermerk „prüfen“. Er zählt dann **nicht** mit, bis Sie ihn angesehen haben.
+
+Zinsbescheinigungen der Bank und Abrechnungen der Hausverwaltung zählen immer erst mit, wenn Sie sie „von Hand geprüft“ haben. Darin stehen mehrere Beträge, und oft geht es um das Vorjahr.
+
+Das gilt auch für Teil- und Schlussrechnungen, die frühere Zahlungen abziehen, und für Rechnungen bei den Einnahmen. Nur Sie wissen, ob das Geld zu Ihnen gekommen ist.
+
+Andere Bescheinigungen und Schreiben ohne Rechnung werden nur abgelegt und zählen nicht mit.
+
+Bis ein neuer Beleg in der Excel-Übersicht steht, vergeht ungefähr eine halbe Stunde. Viele Belege auf einmal brauchen länger.
+
+Eine Immobilie erkennt das Programm an der Adresse auf dem Beleg. Auf Schreiben der Bank oder der Stadt steht oft nur eine Nummer. Tragen Sie deshalb auch Darlehensnummer, Kassenzeichen der Grundsteuer und Kundennummern ein. Eine weitere Immobilie kommt so dazu:
+
+```text
+uv run steuer objekt add
+```
+
+Danach `start.cmd` ausführen. Damit auch ältere offene Belege noch einmal geprüft werden: `uv run steuer pruefen --nochmal`
+
+### Das Archiv
+
+Alle Belege liegen als normale Dateien in Ihrem Archivordner unter `documents\originals`, geordnet nach Jahr und Kategorie. Sie können sie dort öffnen und kopieren.
+
+**Bitte im Archivordner nichts umbenennen, verschieben oder löschen.** Das Archiv findet die Datei sonst nicht mehr. Ändern und löschen Sie Belege nur im Browser unter http://localhost:8010.
+
+## Einmal pro Woche: zwei Minuten „Zu prüfen“
+
+1. Öffnen Sie http://localhost:8010 und klicken Sie links auf „Zu prüfen“.
+2. Öffnen Sie einen Beleg. Vergleichen Sie Betrag, Kategorie, Objekt und Steuerjahr mit dem Bild.
+3. Berichtigen Sie, was nicht stimmt.
+4. Stellen Sie „Prüfstatus“ auf „von Hand geprüft“ und speichern Sie.
+
+Was Sie von Hand eintragen, überschreibt das Programm nicht mehr.
+
+Soll die KI einen Beleg noch einmal lesen? Leeren Sie das Feld „Prüfstatus“, geben Sie dem Beleg das Schlagwort `ki-lesen` und speichern Sie.
+
+## Die Excel-Übersicht
+
+Für jedes Steuerjahr entsteht eine Datei, zum Beispiel `Steuer-2025.xlsx`, in Ihrem Ordner für die Excel-Übersichten. Sie wird alle 15 Minuten erneuert, wenn sich etwas geändert hat. Ist die Datei gerade in Excel offen, wartet das Programm.
+
+| Blatt | Inhalt |
+|---|---|
+| Übersicht | Summen je Kategorie |
+| Vermietung | Einnahmen, Ausgaben und Überschuss je Immobilie, als Hilfe für die Anlage V |
+| Belege | alle Belege des Jahres mit einem Link zum Original |
+| Zu prüfen | was noch offen ist, und warum |
+
+- Alle Summen sind Bruttobeträge. Die Abschreibung ist nicht enthalten.
+- Gutschriften werden abgezogen.
+- Schreiben Sie nichts in diese Datei. Eigene Notizen gehen beim nächsten Erneuern verloren.
+
+Führen Sie schon eine eigene Excel-Liste? Dann kann das Programm geprüfte Belege dort als neue Zeilen anhängen. Vorher legt es jedes Mal eine Kopie im Sicherungsordner ab. Ist dessen Laufwerk nicht da, wartet es.
+
+```text
+uv run steuer excel connect
+```
+
+- Eine Zeile wird einmal geschrieben. Ändern Sie den Beleg später im Archiv, bleibt die Zeile, wie sie war.
+- Löschen Sie eine solche Zeile, kommt sie beim nächsten Mal wieder.
+
+## Fragen an den Chat
+
+Öffnen Sie http://localhost:8040 und fragen Sie in normalen Sätzen:
+
+- Was habe ich 2025 für die Lindenstraße 12 ausgegeben, nach Kategorie?
+- Wie viel Miete habe ich 2025 mit dem Haus am See eingenommen?
+- Wie viel Grundsteuer habe ich 2025 für alle Häuser bezahlt?
+- Von wann ist die Rechnung vom Dachdecker und wie hoch war sie?
+- Wie viele Belege aus 2025 muss ich noch prüfen?
+- Wie lange muss ich Rechnungen aufbewahren?
+- Kann ich die Kosten für ein neues Dach auf mehrere Jahre verteilen?
+
+Gut zu wissen:
+
+- Summen rechnet das Programm, nicht die KI. Die KI sucht aus, was gerechnet wird, und schreibt die Antwort. Sehen Sie deshalb kurz nach, ob Jahr und Immobilie in der Antwort stimmen.
+- Nennen Sie Jahr und Hausnummer. Dann wird die Antwort genauer.
+- Unter der Antwort steht „Quellen“. Ein Klick darauf zeigt die gefundenen Belege mit einem Link ins Archiv.
+- Der Chat kann nur lesen. Er kann nichts ändern, löschen, überweisen oder verschicken.
+- Fragen zu Belegen dauern nur ein paar Sekunden. Eine Steuerfrage dauert mit SteuerLLM oft ein bis zwei Minuten, weil dafür ein anderes, größeres Sprachmodell geladen wird.
+- Ohne SteuerLLM beantwortet der Chat nur Steuerfragen, zu denen er geprüfte Werte hat, zum Beispiel Abschreibung, Aufbewahrung, Erhaltungskosten und Verkauf.
+- Antworten zum Steuerrecht können falsch oder veraltet sein. Unter „Quellen“ finden Sie den Link zum Gesetz. Bitte dort nachlesen und im Zweifel Ihre Steuerberatung fragen.
+
+## Sicherung
+
+Einmal am Tag sichert das Programm alles von selbst in Ihren Sicherungsordner, sobald der PC läuft. Am besten liegt dieser Ordner auf einer anderen oder externen Festplatte. Dort muss etwa doppelt so viel Platz frei sein, wie Ihr Archiv groß ist, weil sich zwei Sicherungen abwechseln.
+
+Sofort sichern:
+
+```text
+uv run steuer backup
+```
+
+Gesichert werden die Belege, alle Angaben dazu, Ihre Immobilien und Kategorien sowie die Zugänge zu den Postfächern. **Nicht** gesichert werden die Datei `.env` mit den Passwörtern des Programms und die Gespräche im Chat.
+
+Das Kennwort schützt nur die Passwörter Ihrer Postfächer. Die Belege und alle Angaben dazu kann jeder lesen, der die Festplatte hat. Bewahren Sie sie deshalb sicher auf.
+
+### Sicherung zurückholen
+
+Das geht nur in ein leeres Archiv, zum Beispiel auf einem neuen PC. So werden keine Belege überschrieben. Konten, Postfächer und Regeln aus der Sicherung ersetzen die neuen.
+
+1. Das Programm auf dem neuen PC mit `start.cmd` einrichten. Als Sicherungsordner einen neuen, leeren Ordner wählen. **Noch kein Postfach anschließen** und keine Belege hineinlegen, sonst ist das Archiv nicht mehr leer.
+2. Die Festplatte mit der Sicherung anschließen.
+3. Diesen Befehl mit Ihrem Ordner ausführen:
+
+   ```text
+   uv run steuer restore "E:\Steuer-Sicherung"
+   ```
+
+4. Wenn das Programm danach fragt, das Kennwort der alten Sicherung eingeben, das Sie aufgeschrieben haben. Es fragt nur, wenn ein Postfach in der Sicherung ist.
+5. Danach `start.cmd` ausführen.
+
+## Befehle eingeben
+
+Öffnen Sie diesen Programmordner im Explorer. Klicken Sie oben in die Adresszeile, tippen Sie `powershell` und drücken Sie die Eingabetaste. In dem Fenster können Sie die Befehle eingeben.
+
+| Befehl | Was er tut |
+|---|---|
+| `uv run steuer doctor` | prüft, ob alles läuft |
+| `uv run steuer objekt add` | eine Immobilie ergänzen |
+| `uv run steuer objekt list` | alle Immobilien zeigen |
+| `uv run steuer mail add` | ein Postfach anschließen oder das Passwort erneuern |
+| `uv run steuer mail list` | angeschlossene Postfächer zeigen |
+| `uv run steuer import "Ordner"` | vorhandene Belege ins Archiv kopieren, zuerst nur Vorschau |
+| `uv run steuer pruefen --nochmal` | offene Belege sofort noch einmal prüfen |
+| `uv run steuer excel bericht` | Excel-Übersichten jetzt schreiben |
+| `uv run steuer excel connect` | eigene Excel-Liste verbinden |
+| `uv run steuer excel list` | verbundene Excel-Listen zeigen |
+| `uv run steuer backup` | jetzt sichern |
+| `uv run steuer restore "Ordner"` | Sicherung in ein leeres Archiv zurückholen |
+| `uv run steuer privat` | Lizenz, Immobilien und Postfach selbst eintragen |
+| `uv run steuer config set NAME "Wert"` | eine Einstellung ändern, alle Namen stehen in `.env.example` |
+
+## Eigener Name und eigenes Logo
+
+Name und Logo erscheinen im Archiv und im Chat, der Name auch in der Excel-Übersicht:
+
+```text
+uv run steuer config set APP_NAME "Hausverwaltung Muster"
+uv run steuer config set APP_LOGO "C:\Bilder\logo.png"
+```
+
+Danach `start.cmd` ausführen. Am besten passt ein quadratisches Bild als PNG oder JPG mit höchstens 300 KB. Im Titel des Chats steht hinter Ihrem Namen immer „(Open WebUI)“.
+
+## Wenn etwas nicht geht
+
+Führen Sie zuerst `start.cmd` noch einmal aus. Das behebt das meiste. Es löscht keine Belege.
+
+Danach zeigt `uv run steuer doctor`, was fehlt. Zeilen mit `OK` sind in Ordnung. Bei Zeilen mit `!!` steht dabei, was zu tun ist.
+
+| Problem | Lösung |
+|---|---|
+| Der Chat oder das Archiv öffnet sich nicht | Läuft Docker Desktop? Es muss nach jedem Neustart des PCs laufen. Danach `start.cmd`. |
+| Eine Datei bleibt im Eingang liegen | Zip-Dateien auspacken. Unbekannte Dateiarten und kaputte Dateien herausnehmen. |
+| Ein Beleg steht nicht in der Excel-Übersicht | Eine halbe Stunde warten. Dann unter „Zu prüfen“ nachsehen. |
+| Die Excel-Übersicht ist alt | Die Datei in Excel schließen. |
+| Viele Belege haben kein Objekt | Adressen und Nummern ergänzen, siehe „Was passiert mit einem Beleg?“. |
+| Aus dem Postfach kommt nichts | Steht eines der Wörter im Betreff? Sonst `uv run steuer mail add` und das App-Passwort neu eingeben. |
+| Der Chat antwortet auf Steuerfragen nicht | Ein paar Minuten warten und noch einmal fragen. Andere Programme schließen, die die Grafikkarte brauchen. |
+| Die Summe im Chat ist kleiner als erwartet | Offene Belege zählen nicht mit. Der Chat nennt, wie viele es sind. |
+| Der Start meldet, dass ein Laufwerk nicht da ist | Die Festplatte mit der Sicherung anschließen und `start.cmd` noch einmal öffnen. |
+| Passwort vergessen | Es steht in `data\zugangsdaten.txt`. Bitte das Passwort nicht im Chat ändern, sonst klappt der nächste Start nicht. |
+
+## Was das Programm nicht kann
+
+- keine Steuererklärung ausfüllen und nichts an ELSTER schicken
+- keine Abschreibung (AfA) berechnen
+- keine Steuerberatung, es entscheidet nicht, was absetzbar ist
+- keine Nebenkostenabrechnung für Mieter
+- keine Verbindung zu Ihrem Bankkonto
+- kein Zugriff vom Handy oder von einem anderen PC
+
+Heben Sie Originale auf Papier weiter auf.
+
+## Lizenz von SteuerLLM
+
+Für Steuerfragen können Sie das Sprachmodell SteuerLLM einschalten. Das Programm fragt bei der Einrichtung danach.
+
+SteuerLLM gehört nicht zu diesem Programm. Es hat eine eigene Lizenz: CC BY-NC 4.0 mit dem Zusatz „Research and academic use only“. Das Modell ist also für Forschung und Lehre gedacht und nicht für gewerbliche Zwecke. Lesen Sie die Bedingungen, bevor Sie zustimmen: https://huggingface.co/windprak/open_steuerllm
+
+Ohne Ihre Zustimmung antwortet der Chat auf Steuerfragen nur mit den geprüften Werten aus `config\steuerwerte.yaml`. Alles andere bleibt gleich. Nachträglich zustimmen können Sie mit `uv run steuer privat`.
+
+## Lizenz
+
+Der Quelltext steht unter der [GNU AGPL, Version 3](LICENSE). Paperless-ngx, Paperless-AI, Open WebUI, Ollama und die anderen Programme werden bei der Einrichtung geladen und haben eigene Lizenzen. Film und Logo auf der Webseite gehören nicht zum Quelltext.

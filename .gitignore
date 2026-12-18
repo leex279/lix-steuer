@@ -1,0 +1,14 @@
+# secrets, personal data, generated files
+.env
+.env.*
+!.env.example
+data/
+config/objekte.yaml
+.claude/settings.local.json
+# scratch
+brag-output/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
