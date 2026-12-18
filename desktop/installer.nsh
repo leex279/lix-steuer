@@ -40,6 +40,16 @@
 !macro NSIS_HOOK_POSTINSTALL
   !insertmacro BringOwnRulesBack
   ${If} $InstalledAtOnce = 1
+    ; The template makes no shortcuts in update mode, so this way of installing left a program that nobody could find.
+    ; They are made once: who deletes one does not get it back with the next version. Removing the program forgets this.
+    ReadRegStr $0 SHCTX "${UNINSTKEY}" "ShortcutsMade"
+    ${If} $0 == ""
+      StrCpy $UpdateMode 0
+      Call CreateOrUpdateStartMenuShortcut
+      Call CreateOrUpdateDesktopShortcut
+      StrCpy $UpdateMode 1
+      WriteRegStr SHCTX "${UNINSTKEY}" "ShortcutsMade" "1"
+    ${EndIf}
     nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
   ${EndIf}
 !macroend

@@ -1,6 +1,6 @@
 [project]
 name = "steuer"
-version = "0.2.1"
+version = "0.2.2"
 description = "Local tax assistant: sorts invoices, lists them in Excel and answers questions, all on your own PC"
 requires-python = ">=3.12"
 dependencies = [

@@ -35,7 +35,7 @@ Es gibt drei Wege. Alle führen zum gleichen Ergebnis.
 
 Fehlen Docker Desktop oder Ollama, installiert das Programm sie. Muss der PC dafür neu starten, macht es danach von selbst weiter.
 
-Später öffnet das Symbol auf dem Desktop dasselbe Fenster mit der Startseite. Für eine neue Version öffnen Sie einfach deren Setup-Datei. Belege, Passwörter und Einstellungen bleiben dabei erhalten.
+Später öffnet das Symbol auf dem Desktop oder im Startmenü dasselbe Fenster mit der Startseite. Die Setup-Datei brauchen Sie dafür nicht mehr. Für eine neue Version öffnen Sie einfach deren Setup-Datei. Belege, Passwörter und Einstellungen bleiben dabei erhalten.
 
 Steht in dieser Anleitung `start.cmd`, klicken Sie stattdessen auf der Startseite unter „Verwaltung“ auf „Neu starten“.
 
