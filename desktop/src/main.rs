@@ -12,7 +12,7 @@ use std::process::{Command, Stdio};
 use serde_json::{Map, Value};
 use tauri::ipc::Channel;
 use tauri::webview::NewWindowResponse;
-use tauri::{AppHandle, Manager, Url, UserAttentionType, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Theme, Url, UserAttentionType, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
 const AGAIN: &str = "--neu"; // the start page asks like this for another setup, see post_open in startpage.py
@@ -154,6 +154,7 @@ fn main() {
             let page = if env::args().any(|argument| argument == AGAIN) { "index.html?neu" } else { "index.html" };
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into()))
                 .title(&app.package_info().name)
+                .theme(Some(Theme::Light)) // the page is always light, so its frame is too
                 .inner_size(1320.0, 840.0)
                 .prevent_overflow() // many laptops have only 1280 x 720
                 .min_inner_size(560.0, 520.0)

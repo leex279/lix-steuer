@@ -272,6 +272,17 @@ def wording(text: str) -> str:
     return text.replace("start.cmd", "„Neu starten“ unter „Verwaltung“")
 
 
+def allow_in_front() -> None:
+    """Let what opens next come to the front. Windows grants this only to the program with the last input, and this
+    server has no window. Without it a folder opened behind the page, as if the button did nothing."""
+    import ctypes
+
+    no_movement = (ctypes.c_byte * 40)()  # the structure INPUT: a mouse that moves by nothing
+    ctypes.windll.user32.SendInput(1, no_movement, len(no_movement))
+    anybody = -1
+    ctypes.windll.user32.AllowSetForegroundWindow(anybody)
+
+
 def post_open(call: Call) -> dict[str, Any]:
     """Open something in Windows. Only what stands in this list, never a path from the request."""
     settings, data = call.settings, call.json()
@@ -289,12 +300,14 @@ def post_open(call: Call) -> dict[str, Any]:
     if not isinstance(what, str) or what not in places:
         raise Refused(400, "Das lässt sich hier nicht öffnen.")
     if what == "start" and (program := config.desktop_program()):
+        allow_in_front()
         os.startfile(program, arguments=AGAIN)
         return {}
     path = places[what]()
     if not path.exists():
         missing = f"Für {year} gibt es noch keine Excel-Übersicht." if what == "bericht" else "Das fehlt gerade."
         raise Refused(404, missing)
+    allow_in_front()
     os.startfile(path)
     return {}
 

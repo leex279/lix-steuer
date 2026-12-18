@@ -60,7 +60,6 @@ progress:indeterminate { background: linear-gradient(90deg, transparent, var(--l
 .next p { font-size: 14px; color: var(--mute); }
 .plain li { padding: 6px 0; }
 
-@media (prefers-color-scheme: dark) { .ok { color: #7fd6a2; } }
 @media (max-width: 680px) {
   main { padding: 24px 20px; }
   .next { grid-template-columns: 1fr; }

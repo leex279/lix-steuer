@@ -233,6 +233,7 @@ def open_page(choices: dict[str, Any], tell: Tell) -> None:
 def open_file(choices: dict[str, Any], tell: Tell) -> None:
     """Opens on the screen of the person. The program never reads what is in it."""
     names = {"passwords": "zugangsdaten.txt", "log": LOG}
+    startpage.allow_in_front()
     os.startfile(load().data_dir / names[choices["file"]])
 
 

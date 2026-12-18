@@ -542,9 +542,11 @@ def test_only_listed_places_are_opened(server, install, monkeypatch, tmp_path):
     assert call(what="bericht", year="../../x")[0] == 404
     (tmp_path / "berichte" / "Steuer-2025.xlsx").touch()
     assert opened == []
+    monkeypatch.setattr(startpage, "allow_in_front", lambda: opened.append("in front"))
     for place in ({"what": "eingang"}, {"what": "bericht", "year": 2025}, {"what": "start"}):
         assert call(**place)[0] == 200
-    assert opened == [tmp_path / "eingang", tmp_path / "berichte" / "Steuer-2025.xlsx", ROOT / "start.cmd"]
+    assert opened[::2] == ["in front"] * 3, "otherwise Windows opens it behind the page"
+    assert opened[1::2] == [tmp_path / "eingang", tmp_path / "berichte" / "Steuer-2025.xlsx", ROOT / "start.cmd"]
 
 
 def test_in_the_desktop_program_nothing_leads_to_start_cmd(server, install, monkeypatch):

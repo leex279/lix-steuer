@@ -1,7 +1,8 @@
-/* Two views, one font of Windows, one accent colour. Amber only for things that need the person. */
+/* Two views, one font of Windows, one accent colour. Amber only for things that need the person.
+   Always light, also when Windows is dark: that is the look the user chose. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --page: #f4f5f7;
   --rail: #f4f5f7;
@@ -26,34 +27,6 @@
   --error: #b3261e;
   --lift: 0 1px 2px #1019281f;
   --shadow: 0 1px 3px #1019281f, 0 8px 24px -12px #10192826;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0f211c;
-    --rail: #0a1814;
-    --surface: #17322a;
-    --ink: #eef4f0;
-    --nav: #a3b9b0;
-    --mute: #a3b9b0;
-    --line: #2a463d;
-    --field: #3f5f54;
-    --main: #eef4f0;
-    --on-main: #0f211c;
-    --link: #e3b25b;
-    --selected: #24493e;
-    --behind: #0c1c17;
-    --note: #43371a;
-    --on-note: #f5d79b;
-    --count: #e3b25b;
-    --on-count: #2b1d05;
-    --warn: #e3b25b;
-    --done: #24493e;
-    --on-done: #eef4f0;
-    --error: #ffb4a8;
-    --lift: none;
-    --shadow: 0 1px 0 #ffffff14 inset, 0 18px 36px -20px #000a;
-  }
 }
 
 * { box-sizing: border-box; margin: 0; }

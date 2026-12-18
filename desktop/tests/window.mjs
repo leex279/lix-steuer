@@ -58,6 +58,7 @@ async function open(scene, more = {}) {
         await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
         await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: false });
         await sleep(120);
+        assert.equal(await run("getComputedStyle(document.body).backgroundColor"), "rgb(244, 245, 247)", `${name}: not the light look with Windows in ${scheme}`);
         const wide = await run("document.documentElement.scrollWidth - innerWidth");
         assert(wide <= 0, `${name}: ${wide} px too wide at ${width}`);
         const bottom = await run(`Math.max(0, ...[...document.querySelectorAll("main:not([hidden]) .foot button")].map((b) => b.getBoundingClientRect().bottom))`);
