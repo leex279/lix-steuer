@@ -1,0 +1,475 @@
+WEBVTT
+
+00:00:00.142 --> 00:00:02.056
+Ein Elektriker schickt dir eine Rechnung.
+
+00:00:02.076 --> 00:00:07.022
+721,62 Euro. Ungefähr eine halbe
+Stunde später steht sie in deiner
+
+00:00:07.042 --> 00:00:10.783
+Steuerübersicht. Beim richtigen
+Haus, in der richtigen Kategorie,
+
+00:00:10.803 --> 00:00:13.690
+und nachgerechnet. Du
+hast nichts abgetippt.
+
+00:00:13.710 --> 00:00:17.671
+Und gelesen hat sie kein Dienst im
+Internet, sondern dein eigener PC.
+
+00:00:17.839 --> 00:00:21.921
+Das ist LIX. Gebaut für jemanden mit
+vielen Mietwohnungen und noch mehr
+
+00:00:21.941 --> 00:00:25.919
+Handwerkerrechnungen. LIX sammelt
+deine Belege, ordnet sie nach Jahr,
+
+00:00:25.939 --> 00:00:29.919
+Kategorie und Immobilie, schreibt dir
+eine Excel-Übersicht und beantwortet
+
+00:00:29.939 --> 00:00:32.718
+Fragen dazu. Wir schneiden das
+Ding jetzt auf und schauen,
+
+00:00:32.738 --> 00:00:34.266
+wer da drin was erledigt.
+
+00:00:34.286 --> 00:00:36.991
+Das hier ist dein PC, von
+vorne aufgeschnitten.
+
+00:00:37.011 --> 00:00:39.162
+Drin arbeiten neun kleine Dienste.
+
+00:00:39.182 --> 00:00:41.660
+Docker packt sie ein und
+startet sie zusammen.
+
+00:00:41.680 --> 00:00:43.614
+Im Erdgeschoss links steht das Archiv.
+
+00:00:43.634 --> 00:00:46.814
+Das Programm heißt Paperless,
+und es ist der Chef im Haus.
+
+00:00:46.834 --> 00:00:49.390
+Hier liegt jeder Beleg
+und jeder Wert dazu.
+
+00:00:49.410 --> 00:00:51.391
+Excel und Chat holen sich alles von hier.
+
+00:00:51.411 --> 00:00:53.735
+Gehen die kaputt, baut
+LIX sie einfach neu.
+
+00:00:53.755 --> 00:00:57.153
+Daneben stehen zwei Umwandler,
+Tika und Gotenberg.
+
+00:00:57.173 --> 00:00:59.764
+Die machen aus Word- und
+Excel-Dateien ein PDF.
+
+00:00:59.784 --> 00:01:01.976
+Ihr Zimmer hat keine Leitung ins Internet.
+
+00:01:01.996 --> 00:01:05.013
+Rechts die Datenbank, und die
+Warteschlange, die sich merkt,
+
+00:01:05.033 --> 00:01:08.278
+was noch zu tun ist. Oben
+sitzen der Leser, der Prüfer,
+
+00:01:08.298 --> 00:01:09.917
+der Chat und die Sicherung.
+
+00:01:09.937 --> 00:01:12.695
+Macht zusammen neun. Und
+im Keller steht der Motor,
+
+00:01:12.715 --> 00:01:16.231
+Ollama. Der läuft nicht in Docker,
+sondern direkt auf Windows,
+
+00:01:16.251 --> 00:01:19.598
+auf deiner Grafikkarte. Hier
+arbeitet das Sprachmodell Qwen.
+
+00:01:19.618 --> 00:01:23.524
+Wenn der Leser oder der Chat eine KI
+brauchen, klingeln sie im Keller.
+
+00:01:23.544 --> 00:01:28.043
+Und nirgendwo sonst. Alle neun Dienste
+hören nur auf diesen einen PC.
+
+00:01:28.063 --> 00:01:30.896
+Vom Handy oder vom Nachbar-Rechner
+kommt keiner rein.
+
+00:01:30.916 --> 00:01:33.527
+Wie kommt das alles auf deinen Rechner?
+
+00:01:33.547 --> 00:01:37.158
+Ordner entpacken, die Startdatei
+doppelklicken, Fragen beantworten.
+
+00:01:37.178 --> 00:01:39.986
+Wo soll das Archiv hin? Welcher
+Ordner ist der Eingang?
+
+00:01:40.006 --> 00:01:41.280
+Welche Immobilien hast du?
+
+00:01:41.300 --> 00:01:44.826
+Fehlen Docker oder Ollama, bietet
+LIX an, sie zu installieren.
+
+00:01:44.846 --> 00:01:47.731
+Dann schaut es nach, wie viel
+Speicher deine Grafikkarte hat.
+
+00:01:47.751 --> 00:01:51.667
+Ab vierzehn Gigabyte nimmt es das
+größere Qwen, darunter das kleine.
+
+00:01:51.687 --> 00:01:54.233
+Das erste Mal lädt viele
+Gigabyte herunter.
+
+00:01:54.253 --> 00:01:56.596
+Plane eine Stunde ein,
+vielleicht auch mehr.
+
+00:01:56.616 --> 00:01:58.649
+Am Ende prüft sich LIX selbst.
+
+00:01:58.669 --> 00:02:00.784
+Zwölf Punkte, zwölf Mal okay.
+
+00:02:00.804 --> 00:02:04.367
+Fertig, LIX läuft. Jetzt
+zu deinen Belegen.
+
+00:02:04.387 --> 00:02:06.127
+Ins Haus führen vier Wege.
+
+00:02:06.147 --> 00:02:08.613
+Der einfachste ist ein
+Ordner, der Eingang.
+
+00:02:08.633 --> 00:02:12.391
+Du ziehst eine Datei rein, und nach
+wenigen Sekunden ist sie im Archiv.
+
+00:02:12.411 --> 00:02:14.030
+Der Ordner ist dann wieder leer.
+
+00:02:14.050 --> 00:02:15.706
+Leg also nur Kopien hinein.
+
+00:02:15.726 --> 00:02:17.587
+Weg zwei ist dein Postfach.
+
+00:02:17.607 --> 00:02:20.467
+Alle zehn Minuten holt LIX
+die Anhänge aus Mails,
+
+00:02:20.487 --> 00:02:23.497
+bei denen zum Beispiel Rechnung
+oder Beleg im Betreff steht.
+
+00:02:23.517 --> 00:02:25.015
+Gelöscht wird dort nichts.
+
+00:02:25.035 --> 00:02:27.183
+Weg drei sind deine alten Ordner.
+
+00:02:27.203 --> 00:02:29.482
+Die werden kopiert und nie verändert.
+
+00:02:29.502 --> 00:02:31.898
+Und Weg vier ist Hochladen im Browser.
+
+00:02:31.918 --> 00:02:35.553
+So, und jetzt gehen wir mit der
+Rechnung vom Elektriker einmal durchs
+
+00:02:35.573 --> 00:02:37.990
+Haus. Erste Station, das Archiv.
+
+00:02:38.010 --> 00:02:40.923
+Es erkennt den Text, auch
+auf Fotos und Scans.
+
+00:02:40.943 --> 00:02:42.606
+Dann klebt es einen Zettel dran.
+
+00:02:42.626 --> 00:02:46.543
+KI lesen. Alle fünf Minuten sucht
+der Leser nach solchen Zetteln.
+
+00:02:46.563 --> 00:02:50.383
+Er gibt den Text in den Keller,
+und Qwen füllt neun Felder aus.
+
+00:02:50.403 --> 00:02:55.423
+Absender, Datum, Titel, Art,
+Kategorie, Netto, Mehrwertsteuer,
+
+00:02:55.443 --> 00:02:57.252
+Brutto und die Rechnungsnummer.
+
+00:02:57.272 --> 00:02:59.140
+Könnte man jetzt einfach so übernehmen.
+
+00:02:59.160 --> 00:03:02.941
+Macht LIX aber nicht, denn ein
+Sprachmodell kann sich verlesen.
+
+00:03:02.961 --> 00:03:05.432
+Deshalb sitzt hinter dem Leser der Prüfer.
+
+00:03:05.452 --> 00:03:09.586
+Und der ist keine KI. Das ist ganz
+normaler Code mit festen Regeln.
+
+00:03:09.606 --> 00:03:11.807
+Steht der Betrag wirklich auf dem Beleg?
+
+00:03:11.827 --> 00:03:15.369
+Ja. Ergeben Netto und
+Mehrwertsteuer zusammen das Brutto?
+
+00:03:15.389 --> 00:03:19.536
+606,40 Euro plus 115,22 Euro.
+
+00:03:19.671 --> 00:03:22.283
+Passt auf den Cent. Welche
+Adresse steht drauf?
+
+00:03:22.303 --> 00:03:26.625
+Am Stadtpark 3. Das ist eins von
+deinen Häusern, und zwar genau eins.
+
+00:03:26.645 --> 00:03:28.161
+War die Rechnung schon mal da?
+
+00:03:28.181 --> 00:03:33.023
+Nein. Also grün. Automatisch
+geprüft, und der Betrag zählt mit.
+
+00:03:33.277 --> 00:03:35.424
+Beim nächsten Beleg geht das anders aus.
+
+00:03:35.444 --> 00:03:37.440
+Die Jahresabrechnung vom Wasserwerk.
+
+00:03:37.460 --> 00:03:42.557
+1.583,40 Euro. Auf so einer
+Abrechnung stehen mehrere Beträge,
+
+00:03:42.577 --> 00:03:44.238
+und oft geht es ums Vorjahr.
+
+00:03:44.258 --> 00:03:47.384
+Da rät LIX nicht. Der Beleg wird orange.
+
+00:03:47.404 --> 00:03:50.658
+Prüfen. Und er zählt nicht
+mit, bis du ihn gesehen hast.
+
+00:03:50.678 --> 00:03:52.052
+Im Code steht auch, warum.
+
+00:03:52.072 --> 00:03:54.568
+Ein falscher Betrag in
+der Summe kostet Geld.
+
+00:03:54.588 --> 00:03:57.591
+Einmal unnötig nachschauen
+kostet eine Minute.
+
+00:03:57.611 --> 00:04:00.296
+Und das ist dein Teil.
+Zwei Minuten in der Woche.
+
+00:04:00.316 --> 00:04:04.587
+Du öffnest die Liste, vergleichst
+Betrag, Kategorie und Haus mit dem Bild,
+
+00:04:04.607 --> 00:04:07.683
+stellst den Beleg auf von
+Hand geprüft und speicherst.
+
+00:04:07.703 --> 00:04:10.555
+Was du einträgst,
+überschreibt LIX nicht mehr.
+
+00:04:10.575 --> 00:04:14.022
+Alle fünfzehn Minuten schreibt
+LIX dann deine Excel-Datei neu,
+
+00:04:14.042 --> 00:04:15.661
+wenn sich etwas geändert hat.
+
+00:04:15.681 --> 00:04:18.912
+Eine pro Steuerjahr, mit
+einer Zeile für jedes Haus.
+
+00:04:18.932 --> 00:04:23.373
+Am Stadtpark 3, 1.163,11
+Euro für Instandhaltung.
+
+00:04:23.393 --> 00:04:25.041
+Da steckt unser Elektriker drin.
+
+00:04:25.061 --> 00:04:27.854
+Und hier das Wasserwerk,
+nachdem du es freigegeben hast.
+
+00:04:27.874 --> 00:04:30.814
+Das hilft dir später bei der
+Steuererklärung für die Vermietung,
+
+00:04:30.834 --> 00:04:33.204
+und jeder Beleg hat
+einen Link zum Original.
+
+00:04:33.224 --> 00:04:37.677
+Oder du fragst einfach. Wie viel habe
+ich 2025 für Instandhaltung in der
+
+00:04:37.697 --> 00:04:39.518
+Goethestraße 8 ausgegeben?
+
+00:04:39.538 --> 00:04:44.950
+12.589,92 Euro. Darunter
+sieben Quellen zum Nachsehen.
+
+00:04:44.970 --> 00:04:47.281
+Diese Summe hat die KI nicht ausgerechnet.
+
+00:04:47.301 --> 00:04:49.332
+Sie sucht nur aus, was gerechnet wird.
+
+00:04:49.352 --> 00:04:52.323
+Zusammengezählt wird im
+Programm, mit festem Code.
+
+00:04:52.343 --> 00:04:55.014
+Und der Chat hat einen
+Schlüssel, der nur lesen kann.
+
+00:04:55.034 --> 00:04:58.526
+Ändern, löschen, verschicken,
+das geht damit alles nicht.
+
+00:04:58.571 --> 00:05:02.214
+Steuerfragen gehen auch. Dafür gibt
+es geprüfte Werte mit einem Link zum
+
+00:05:02.234 --> 00:05:05.620
+Gesetz. Wer mehr will, kann ein
+zweites Modell dazuschalten,
+
+00:05:05.640 --> 00:05:09.702
+das Steuer-LLM. Das braucht ein
+bis zwei Minuten pro Antwort,
+
+00:05:09.722 --> 00:05:12.275
+und die Lizenz erlaubt
+nur Forschung und Lehre.
+
+00:05:12.295 --> 00:05:14.648
+Deshalb fragt LIX dich vorher.
+
+00:05:14.765 --> 00:05:16.169
+Und wenn die Festplatte stirbt?
+
+00:05:16.189 --> 00:05:20.649
+Einmal am Tag sichert LIX deine Belege
+und alle Angaben in einen Ordner,
+
+00:05:20.669 --> 00:05:22.560
+am besten auf einer externen Platte.
+
+00:05:22.580 --> 00:05:24.336
+Es wechselt zwischen zwei Ständen.
+
+00:05:24.356 --> 00:05:26.564
+Ist einer kaputt, hast du den anderen.
+
+00:05:26.584 --> 00:05:29.113
+Auf einem neuen PC holst
+du alles wieder zurück.
+
+00:05:29.133 --> 00:05:31.887
+Das Kennwort dafür schreibst
+du dir bitte auf Papier.
+
+00:05:31.907 --> 00:05:36.665
+Klappt das auch? Im Test lief ein
+ganzer Stapel erfundener Belege durch.
+
+00:05:36.685 --> 00:05:40.576
+Bei 42 von 45 war der
+Bruttobetrag richtig gelesen.
+
+00:05:40.596 --> 00:05:43.397
+Und von den falschen ist keiner
+in einer Summe gelandet.
+
+00:05:43.417 --> 00:05:45.716
+Genau dafür sitzt da oben der Prüfer.
+
+00:05:45.736 --> 00:05:47.709
+Drei Sachen macht LIX nicht.
+
+00:05:47.729 --> 00:05:51.410
+Es füllt keine Steuererklärung aus
+und schickt nichts ans Finanzamt.
+
+00:05:51.430 --> 00:05:54.976
+Es rechnet keine Abschreibung
+und keine Nebenkostenabrechnung.
+
+00:05:54.996 --> 00:05:57.471
+Und es ersetzt deine Steuerberatung nicht.
+
+00:05:57.491 --> 00:06:00.299
+Wichtige Beträge schaust du
+bitte selbst am Beleg nach.
+
+00:06:00.319 --> 00:06:02.660
+Also, das ganze Haus noch mal.
+
+00:06:02.680 --> 00:06:04.236
+Links kommen die Belege rein.
+
+00:06:04.256 --> 00:06:08.198
+Das Archiv hebt sie auf. Der Leser
+liest, der Prüfer rechnet nach,
+
+00:06:08.218 --> 00:06:10.278
+und rechts kommt deine Übersicht raus.
+
+00:06:10.298 --> 00:06:13.299
+Alles unter einem Dach,
+auf deinem eigenen PC.
+
+00:06:13.319 --> 00:06:17.139
+Fang klein an. Leg eine Rechnung in
+den Eingang, und schau in einer halben
+
+00:06:17.159 --> 00:06:18.581
+Stunde in deine Übersicht.
+
+00:06:18.601 --> 00:06:20.531
+Das ist LIX.

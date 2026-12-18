@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>LIX: Belege für Vermieter, sortiert auf dem eigenen PC</title>
+<meta name="description" content="LIX liest Rechnungen und Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt eine Excel-Übersicht. Die KI dafür läuft auf Ihrem eigenen Windows-PC. Ein Proof of Concept.">
+<meta name="theme-color" content="#1a1b20">
+<link rel="canonical" href="https://leex279.github.io/lix-steuer/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Rechnung rein, Steuerübersicht raus.">
+<meta property="og:description" content="Belege für Vermieter, gelesen und sortiert auf dem eigenen PC. Ein Proof of Concept.">
+<meta property="og:url" content="https://leex279.github.io/lix-steuer/">
+<meta property="og:image" content="https://leex279.github.io/lix-steuer/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="page.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+
+<header class="hero" id="oben">
+  <nav class="bar wrap" aria-label="Seite">
+    <a class="brand" href="#oben"><img src="assets/icon.png" alt="" width="40" height="40">LIX <span class="poc">Proof of Concept</span></a>
+    <div class="links">
+      <a href="#ablauf">Ablauf</a><a href="#haus">Im Haus</a><a href="#grenzen">Grenzen</a><a href="https://github.com/leex279/lix-steuer">GitHub</a>
+    </div>
+    <a class="get" href="#laden">Herunterladen</a>
+  </nav>
+
+  <div class="stage wrap">
+    <h1>Rechnung rein, Steuerübersicht raus.</h1>
+
+    <div class="film" id="film">
+      <div class="screen">
+        <video id="video" controls preload="none" playsinline width="1280" height="720" aria-label="Film: LIX erklärt, 6 Minuten 22 Sekunden">
+          <source src="assets/lix-film.mp4" type="video/mp4">
+          <track kind="subtitles" src="assets/film.de.vtt" srclang="de" label="Deutsch">
+          <a href="assets/lix-film.mp4">Film herunterladen</a>
+        </video>
+        <button class="cover" id="play" type="button" hidden>
+          <img src="assets/haus.webp" srcset="assets/haus-klein.webp 1000w, assets/haus.webp 2000w" sizes="(min-width: 64rem) 860px, 100vw" width="2000" height="996" alt="" fetchpriority="high">
+          <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12.2-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6Z"/></svg></span>
+          <span class="what"><b>Film ansehen</b> 6:22 Minuten<i>, mit Ton</i></span>
+        </button>
+      </div>
+      <div class="chapters" id="chapters" hidden></div>
+    </div>
+
+    <div class="lead">
+      <p class="big">LIX liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
+      <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Gedacht ist es für Vermieter mit vielen Handwerkerrechnungen. Die KI, die liest, läuft auf Ihrem eigenen PC.</p>
+      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX für Windows laden</a></p>
+      <p class="small">Version 0.1.0, 5,8 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="journey wrap" id="ablauf">
+    <div class="paper" id="paper">
+      <img src="assets/rechnung.webp" width="1100" height="1555" loading="lazy" alt="Erfundene Rechnung der Firma Elektro Platzhalter e.K. über 721,62 Euro für das Haus Am Stadtpark 3">
+      <i class="m m1" data-on="2"></i><i class="m m2" data-on="2"></i><i class="m m3" data-on="2"></i><i class="m m4" data-on="3"></i><i class="m m5" data-on="2 3"></i><i class="m m6" data-on="2 3"></i><i class="m m7" data-on="2 3 4"></i>
+    </div>
+    <div class="steps">
+      <h2>Eine Rechnung vom Elektriker, eine halbe Stunde später</h2>
+      <ol>
+        <li data-step="1">
+          <p class="when">Sofort</p>
+          <h3>Sie legen die Rechnung in den Ordner „Eingang“</h3>
+          <p>Nach wenigen Sekunden ist sie im Archiv und der Ordner wieder leer. LIX erkennt den Text, auch auf Fotos und Scans.</p>
+          <p>Genauso gehen Anhänge aus Ihrem Postfach, Ihre alten Ordner und das Hochladen im Browser. In Ihren alten Ordnern wird nie etwas verändert.</p>
+        </li>
+        <li data-step="2">
+          <p class="when">Alle fünf Minuten</p>
+          <h3>Ein Sprachmodell füllt neun Angaben aus</h3>
+          <dl class="fields">
+            <div><dt>Absender</dt><dd>Elektro Platzhalter e.K.</dd></div>
+            <div><dt>Datum</dt><dd>20.05.2025</dd></div>
+            <div><dt>Titel</dt><dd>Rechnung</dd></div>
+            <div><dt>Art</dt><dd>Rechnung</dd></div>
+            <div><dt>Kategorie</dt><dd>Vermietung Instandhaltung</dd></div>
+            <div><dt>Nummer</dt><dd>RG 2025/0482</dd></div>
+            <div><dt>Netto</dt><dd>606,40&nbsp;€</dd></div>
+            <div><dt>Mehrwertsteuer</dt><dd>115,22&nbsp;€</dd></div>
+            <div><dt>Brutto</dt><dd>721,62&nbsp;€</dd></div>
+          </dl>
+        </li>
+        <li data-step="3">
+          <p class="when">Direkt danach</p>
+          <h3>Ein festes Programm rechnet nach, ohne KI</h3>
+          <p>Ein Sprachmodell kann sich verlesen. Deshalb zählt eine Rechnung erst mit, wenn jede dieser Fragen gut ausgeht.</p>
+          <ul class="checks">
+            <li><span>Steht der Betrag auf dem Beleg?</span> <b>Ja, 721,62&nbsp;€</b></li>
+            <li><span>Ergeben Netto und Steuer das Brutto?</span> <b>606,40 + 115,22 = 721,62</b></li>
+            <li><span>Zu welcher Immobilie gehört sie?</span> <b>Am Stadtpark 3, genau eine</b></li>
+            <li><span>War sie schon einmal da?</span> <b>Nein</b></li>
+          </ul>
+        </li>
+        <li data-step="4">
+          <p class="when">Nach ungefähr einer halben Stunde</p>
+          <h3>In Ihrer Excel-Datei zählt sie beim richtigen Haus mit</h3>
+          <div class="sheet" tabindex="0" role="region" aria-label="Auszug aus der Excel-Datei">
+            <table>
+              <thead><tr><th scope="col">Objekt</th><th scope="col">Einnahmen</th><th scope="col">Instandhaltung</th><th scope="col">Betriebskosten</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Goethestraße 8</th><td>14.479,20&nbsp;€</td><td>12.589,92&nbsp;€</td><td>2.863,83&nbsp;€</td></tr>
+                <tr><th scope="row">Lindenstraße 12</th><td>–</td><td>470,05&nbsp;€</td><td>145,00&nbsp;€</td></tr>
+                <tr><th scope="row">Lindenstraße 12a</th><td>–</td><td>–</td><td>300,00&nbsp;€</td></tr>
+                <tr class="hit"><th scope="row">Am Stadtpark 3</th><td>–</td><td>1.163,11&nbsp;€</td><td>–</td></tr>
+                <tr><th scope="row">Industriestraße 45</th><td>–</td><td>–</td><td>1.583,40&nbsp;€</td></tr>
+              </tbody>
+              <tfoot><tr><th scope="row">Alle Objekte</th><td>14.479,20&nbsp;€</td><td>14.223,08&nbsp;€</td><td>4.892,23&nbsp;€</td></tr></tfoot>
+            </table>
+          </div>
+          <p class="small">Auszug aus dem Blatt „Vermietung“ 2025 einer Testinstallation. Alle Belege auf dieser Seite sind erfunden.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="doubt">
+    <div class="wrap">
+      <div class="text">
+        <h2>Was unsicher ist, zählt nicht mit</h2>
+        <p>Auf der Jahresabrechnung vom Wasserwerk stehen mehrere Beträge, und oft geht es um das Vorjahr. LIX rät dann nicht. Der Beleg bekommt den Vermerk <mark>prüfen</mark> und bleibt aus allen Summen draußen, bis Sie ihn gesehen haben.</p>
+        <p>Rechnen Sie mit zwei Minuten pro Woche: Liste öffnen, mit dem Bild vergleichen, „von Hand geprüft“ wählen. Was Sie eintragen, überschreibt LIX nicht mehr.</p>
+        <p class="proof">Im Test mit 45 erfundenen Belegen war der Bruttobetrag <b>42-mal richtig</b> gelesen. Von den drei falschen Beträgen ist <b>keiner in einer Summe</b> gelandet.</p>
+      </div>
+      <figure><i></i><img src="assets/pruefen.webp" width="1700" height="1319" loading="lazy" alt="Bildschirm im Archiv: links die ausgelesenen Angaben mit dem Prüfstatus „prüfen“, rechts die Abrechnung der Stadtwerke Musterstadt"></figure>
+    </div>
+  </section>
+
+  <section class="chat">
+    <div class="wrap">
+      <div class="text">
+        <h2>Oder Sie fragen einfach</h2>
+        <p>Die KI sucht nur aus, was gerechnet wird. Zusammengezählt wird mit festem Code, und unter der Antwort stehen die Belege dazu. Ändern, löschen oder verschicken kann der Chat nichts.</p>
+        <ul>
+          <li>Wie viel Grundsteuer habe ich 2025 für alle Häuser bezahlt?</li>
+          <li>Von wann ist die Rechnung vom Dachdecker?</li>
+          <li>Wie lange muss ich Rechnungen aufbewahren?</li>
+        </ul>
+        <p class="small">Steuerfragen beantwortet er aus geprüften Werten mit einem Link zum Gesetz.</p>
+      </div>
+      <figure><img src="assets/chat.webp" width="1900" height="712" loading="lazy" alt="Chat: Auf die Frage nach der Instandhaltung 2025 in der Goethestraße 8 antwortet LIX mit 12.589,92 Euro und sieben Quellen"></figure>
+    </div>
+  </section>
+
+  <section class="house" id="haus">
+    <div class="wrap">
+      <div class="head">
+        <h2>Wer im Haus was erledigt</h2>
+        <p>Neun kleine Dienste laufen in Docker, das Sprachmodell läuft direkt auf Windows. Alle neun hören nur auf diesen einen PC. Wählen Sie ein Zimmer.</p>
+      </div>
+      <div class="cut">
+        <div class="view" id="view">
+          <img src="assets/zimmer-haus.webp" width="2200" height="1238" loading="lazy" alt="Ein PC-Gehäuse, aufgeschnitten wie ein Puppenhaus: oben Leser, Prüfer, Chat und Sicherung, in der Mitte Archiv, Umwandler und Daten, im Keller die Grafikkarte">
+        </div>
+        <div class="rooms" id="rooms">
+          <details name="zimmer" data-room="leser"><summary>Leser <span>Paperless-AI</span></summary><p>Sucht alle fünf Minuten nach neuen Belegen, reicht den Text in den Keller und trägt die neun Angaben ein.</p></details>
+          <details name="zimmer" data-room="pruefer"><summary>Prüfer <span>eigener Code</span></summary><p>Keine KI, nur feste Regeln. Er prüft Betrag, Steuer, Adresse und ob die Rechnung schon einmal da war. Er schreibt auch die Excel-Datei.</p></details>
+          <details name="zimmer" data-room="chat"><summary>Chat <span>Open WebUI</span></summary><p>Beantwortet Fragen zu Ihren Belegen. Sein Schlüssel zum Archiv kann nur lesen.</p></details>
+          <details name="zimmer" data-room="sicherung"><summary>Sicherung <span>täglich</span></summary><p>Sichert einmal am Tag alle Belege und Angaben, abwechselnd in zwei Stände. Am besten auf eine externe Festplatte.</p></details>
+          <details name="zimmer" data-room="archiv"><summary>Archiv <span>Paperless-ngx</span></summary><p>Hier liegt jeder Beleg und jeder Wert dazu. Excel und Chat holen sich alles von hier und lassen sich jederzeit neu bauen.</p></details>
+          <details name="zimmer" data-room="umwandler"><summary>Umwandler <span>Tika und Gotenberg</span></summary><p>Machen aus Word- und Excel-Dateien ein PDF. Ihr Zimmer hat keine Leitung ins Internet.</p></details>
+          <details name="zimmer" data-room="daten"><summary>Daten <span>Postgres und Valkey</span></summary><p>Die Datenbank und die Warteschlange, die sich merkt, was noch zu tun ist.</p></details>
+          <details name="zimmer" data-room="keller"><summary>Keller <span>Ollama auf Windows</span></summary><p>Hier arbeitet das Sprachmodell Qwen auf Ihrer Grafikkarte. Brauchen Leser oder Chat eine KI, klingeln sie hier und nirgendwo sonst.</p></details>
+        </div>
+      </div>
+
+      <div class="leaves">
+        <h3>Was hinausgeht und wer hineinkommt</h3>
+        <dl>
+          <div><dt>Ihre Belege, Beträge und Fragen</dt><dd>Nichts davon. Sie werden an keinen Dienst im Internet geschickt.</dd></div>
+          <div><dt>Ihr Postfach, wenn Sie es anschließen</dt><dd>LIX meldet sich bei Ihrem Mailanbieter an und holt Anhänge ab. Gelöscht wird dort nichts.</dd></div>
+          <div><dt>Die Einrichtung</dt><dd>Docker, Ollama und die Sprachmodelle werden aus dem Internet geladen.</dd></div>
+          <div><dt>Zugriff von außen</dt><dd>Keiner. Vom Handy oder von einem anderen Rechner kommt niemand hinein.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="setup" id="laden">
+    <div class="wrap">
+      <div class="box">
+        <h2>LIX laden und einrichten</h2>
+        <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX.zip herunterladen</a></p>
+        <p class="small">Proof of Concept, Version 0.1.0 vom 18. Dezember 2026, 5,8 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
+        <dl class="need">
+          <div><dt>System</dt><dd>Windows&nbsp;11 auf dem PC, auf dem die Belege liegen sollen</dd></div>
+          <div><dt>Grafikkarte</dt><dd>am besten NVIDIA mit 16&nbsp;GB. Unter 14&nbsp;GB läuft ein kleineres Sprachmodell. Es hat im Test einen Beleg falsch einsortiert, ohne nachzufragen.</dd></div>
+          <div><dt>Platz</dt><dd>etwa 50&nbsp;GB</dd></div>
+          <div><dt>Internet</dt><dd>für die Einrichtung und Ihr Postfach</dd></div>
+        </dl>
+        <details class="sum"><summary>Prüfsumme der Datei</summary><p>SHA-256 <code>25ad9a52f6bd0b1a9eca4bda51d685074040c2fb736e5f573b2ca0198f721e7e</code></p></details>
+      </div>
+      <div class="how">
+        <ol>
+          <li><h3>Entpacken</h3><p>Klicken Sie mit der rechten Maustaste auf <code>LIX.zip</code>, wählen Sie „Alle extrahieren“ und als Ziel zum Beispiel <code>C:\</code>. Danach gibt es den Ordner <code>C:\LIX</code>.</p></li>
+          <li><h3><code>start.cmd</code> doppelklicken</h3><p>Fehlen Docker Desktop, Ollama oder uv, bietet LIX an, sie zu installieren. Danach ist manchmal ein Neustart nötig. Windows fragt vielleicht nach, weil die Datei aus dem Internet kommt.</p></li>
+          <li><h3>Fragen beantworten</h3><p>Wo soll das Archiv hin? Welche Immobilien haben Sie? Mit der Eingabetaste nehmen Sie den Vorschlag.</p></li>
+        </ol>
+        <p>Der erste Start lädt viele Gigabyte und kann eine Stunde oder länger dauern. Sie können <code>start.cmd</code> jederzeit noch einmal öffnen, es macht dort weiter, wo etwas fehlt.</p>
+        <p>Das Programm meldet sich zuerst als „Steuer-Assistent“. Name und Logo können Sie später ändern.</p>
+        <div class="claude">
+          <h3>Oder Claude Code richtet es ein</h3>
+          <p>Öffnen Sie Claude Code im Ordner und fügen Sie diesen Text ein. Claude arbeitet über das Internet und hat die Anweisung, Ihre Belege und Passwörter nicht zu öffnen.</p>
+          <pre id="prompt" tabindex="0">Set up this project for me. Follow CLAUDE.md, ask me for folders and mail provider, run the start script and fix problems until `steuer doctor` is green. Do not open my documents.</pre>
+          <button class="copy" id="copy" type="button" hidden>Text kopieren</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits" id="grenzen">
+    <div class="wrap">
+      <div>
+        <h2>Was LIX nicht macht</h2>
+        <ul>
+          <li>Es füllt keine Steuererklärung aus und schickt nichts an ELSTER.</li>
+          <li>Es rechnet keine Abschreibung und keine Nebenkostenabrechnung.</li>
+          <li>Es ersetzt keine Steuerberatung.</li>
+          <li>Es sieht Ihr Bankkonto nicht.</li>
+          <li>Es läuft nur auf dem einen PC, nicht auf dem Handy.</li>
+        </ul>
+      </div>
+      <div class="state">
+        <h3>LIX ist ein Proof of Concept</h3>
+        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.1.0 mit erfundenen Belegen in Testinstallationen. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
+        <p>Etwas geht nicht? <a href="https://github.com/leex279/lix-steuer/issues">Melden Sie es auf GitHub</a>, bitte ohne echte Belege oder Namen.</p>
+        <h3>SteuerLLM ist freiwillig</h3>
+        <p>Für schwierigere Steuerfragen können Sie ein zweites Sprachmodell dazuschalten. Seine <a href="https://huggingface.co/windprak/open_steuerllm">eigene Lizenz</a> (CC&nbsp;BY-NC&nbsp;4.0, „Research and academic use only“) erlaubt nur Forschung und Lehre. LIX fragt Sie deshalb vorher und läuft auch ohne.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="last">
+      <div>
+        <p class="end">Fangen Sie klein&nbsp;an.<br>Legen Sie eine Rechnung in&nbsp;den&nbsp;Eingang.</p>
+        <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX für Windows laden</a></p>
+      </div>
+      <img src="assets/eingang.webp" width="1200" height="925" loading="lazy" alt="">
+    </div>
+    <div class="fine">
+      <p>LIX verbindet freie Programme: <a href="https://github.com/paperless-ngx/paperless-ngx">Paperless-ngx</a>, <a href="https://github.com/clusterzx/paperless-ai">Paperless-AI</a>, <a href="https://github.com/open-webui/open-webui">Open&nbsp;WebUI</a>, <a href="https://tika.apache.org">Apache Tika</a>, <a href="https://gotenberg.dev">Gotenberg</a>, <a href="https://www.postgresql.org">PostgreSQL</a>, <a href="https://valkey.io">Valkey</a> und <a href="https://ollama.com">Ollama</a>. Sie werden bei der Einrichtung geladen und haben eigene Lizenzen.</p>
+      <p>Stimme und Bilder im Film sind mit KI erzeugt. Diese Seite liegt bei GitHub Pages, setzt keine Cookies und lädt nichts von anderen Servern nach.</p>
+      <p>Proof of Concept ohne Gewähr. Quelltext und Versionen liegen auf <a href="https://github.com/leex279/lix-steuer">GitHub</a>, Lizenz <a href="https://github.com/leex279/lix-steuer/blob/main/LICENSE">AGPL-3.0</a>.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
