@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
-<title>LIX: Belege für Vermieter, sortiert auf dem eigenen PC</title>
+<title>LIX Steuer: Belege für Vermieter, sortiert auf dem eigenen PC</title>
 <meta name="description" content="LIX liest Rechnungen und Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt eine Excel-Übersicht. Die KI dafür läuft auf Ihrem eigenen Windows-PC. Ein Proof of Concept.">
 <meta name="theme-color" content="#dce8f6">
 <link rel="canonical" href="https://leex279.github.io/lix-steuer/">
@@ -37,7 +37,7 @@
 
 <header class="hero" id="oben">
   <nav class="bar wrap" aria-label="Seite">
-    <a class="brand" href="#oben"><img src="assets/lix.svg" alt="LIX" width="72" height="35"></a>
+    <a class="brand" href="#oben"><img src="assets/lix.svg" alt="LIX" width="72" height="35"><span>Steuer</span></a>
     <span class="poc">Proof of Concept</span>
     <div class="links">
       <a href="#ablauf">Ablauf</a><a href="#haus">Auf Ihrem PC</a><a href="#grenzen">Grenzen</a><a href="https://github.com/leex279/lix-steuer">GitHub</a>
@@ -48,8 +48,8 @@
   <div class="stage wrap">
     <h1>Rechnung rein, Steuer&shy;übersicht raus.</h1>
     <div class="lead">
-      <p>LIX liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
-      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX für Windows laden</a><button class="button second" id="play" type="button" hidden><svg aria-hidden="true"><use href="#i-play"/></svg>Film ansehen <span>6:22</span></button></p>
+      <p>LIX Steuer liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
+      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX Steuer für Windows laden</a><button class="button second" id="play" type="button" hidden><svg aria-hidden="true"><use href="#i-play"/></svg>Film ansehen <span>7:27</span></button></p>
     </div>
 
     <div class="window" id="window">
@@ -63,7 +63,7 @@
     </div>
     <div class="under">
       <p id="note">Aufnahme aus dem Programm mit erfundenen Belegen, Wartezeiten gekürzt. <button class="link" id="halt" type="button" hidden>Anhalten</button></p>
-      <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Version 0.3.1, 13,4 MB, für Windows&nbsp;11. <a href="#laden">Was Ihr PC braucht</a></p>
+      <p><strong>LIX Steuer ist ein Proof of Concept, kein fertiges Produkt.</strong> Version 0.4.0, 13,4 MB, für Windows&nbsp;11. <a href="#laden">Was Ihr PC braucht</a></p>
     </div>
   </div>
 </header>
@@ -231,6 +231,7 @@
           <div class="none"><dt>Ihre Belege, Beträge und Fragen</dt><dd>Nichts davon geht hinaus. Sie werden an keinen Dienst im Internet geschickt.</dd></div>
           <div><dt>Ihr Postfach, wenn Sie es anschließen</dt><dd>LIX meldet sich bei Ihrem Mailanbieter an und holt Anhänge ab. Gelöscht wird dort nichts.</dd></div>
           <div><dt>Die Einrichtung</dt><dd>Docker, Ollama und die Sprachmodelle werden aus dem Internet geladen.</dd></div>
+          <div><dt>Neue Versionen</dt><dd>LIX sieht einmal am Tag bei GitHub nach, ob es eine gibt. Über Sie oder Ihre Belege schickt es nichts mit, und installiert wird erst nach Ihrem Klick.</dd></div>
           <div class="none"><dt>Zugriff von außen</dt><dd>Keiner. Vom Handy oder von einem anderen Rechner kommt niemand hinein.</dd></div>
         </dl>
         <div class="pc">
@@ -253,16 +254,16 @@
   <section class="setup" id="laden">
     <div class="wrap">
       <div class="box">
-        <h2>LIX laden und einrichten</h2>
+        <h2>LIX Steuer laden und einrichten</h2>
         <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX-Setup.exe herunterladen</a></p>
-        <p class="small">Proof of Concept, Version 0.3.1 vom 19. Dezember 2026, 13,4 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
+        <p class="small">Proof of Concept, Version 0.4.0 vom 19. Dezember 2026, 13,4 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
         <dl class="need">
           <div><dt>System</dt><dd>Windows&nbsp;11 auf dem PC, auf dem die Belege liegen sollen</dd></div>
           <div><dt>Grafikkarte</dt><dd>am besten NVIDIA mit 16&nbsp;GB. Unter 14&nbsp;GB läuft ein kleineres Sprachmodell. Es hat im Test einen Beleg falsch einsortiert, ohne nachzufragen.</dd></div>
           <div><dt>Platz</dt><dd>etwa 50&nbsp;GB</dd></div>
-          <div><dt>Internet</dt><dd>für die Einrichtung und Ihr Postfach</dd></div>
+          <div><dt>Internet</dt><dd>für die Einrichtung, neue Versionen und Ihr Postfach</dd></div>
         </dl>
-        <details class="sums"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>091ff818d2db47fc9d4f759e0c7c188146102ab4e3d5461a3557ea531007ac1e</code></p><p><code>LIX.zip</code>, SHA-256 <code>ad193af2792db68fa75be5db98a69c926676d79c118a8bac9c59d559f56054ce</code></p></details>
+        <details class="sums"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>a7300d67c17f4f51a6b05218fd22300978ef826e76cab3742277287b8837d827</code></p><p><code>LIX.zip</code>, SHA-256 <code>918631407590c70c084374c676f9c8b5faa21cb4d8f7c571029d21a18ae0d90f</code></p></details>
       </div>
       <div class="how">
         <ol>
@@ -278,7 +279,7 @@
             <img class="shot" src="assets/programm.webp" width="1600" height="1432" loading="lazy" alt="Fenster von LIX mit der Überschrift „Alles ist vorbereitet. Passt das so?“, darunter Ordner, Sicherung, Sprachmodell und Programme, unten der Knopf „Jetzt einrichten“"></li>
           <li><h3>Warten, dann Belege ablegen</h3>
             <p>LIX lädt bis zu 35&nbsp;GB, das kann eine Stunde oder länger dauern. Sie können das Fenster schließen, beim nächsten Öffnen geht es weiter. Danach zeigt dasselbe Fenster Ihre Belege und Summen.</p>
-            <p>Haben Sie LIX schon? Öffnen Sie die neue Setup-Datei einfach darüber. Ihre Belege und Einstellungen bleiben.</p></li>
+            <p>Haben Sie LIX schon? Ab Version 0.4.0 meldet es neue Versionen selbst und installiert sie mit einem Klick. Bei einer älteren öffnen Sie die neue Setup-Datei einfach darüber. Ihre Belege und Einstellungen bleiben.</p></li>
         </ol>
         <details class="other">
           <summary>Windows lässt die Setup-Datei nicht zu?</summary>
@@ -309,8 +310,8 @@
         </ul>
       </div>
       <div class="state">
-        <h3>LIX ist ein Proof of Concept</h3>
-        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.3.1 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
+        <h3>LIX Steuer ist ein Proof of Concept</h3>
+        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.4.0 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
         <p>Etwas geht nicht? <a href="https://github.com/leex279/lix-steuer/issues">Melden Sie es auf GitHub</a>, bitte ohne echte Belege oder Namen.</p>
         <h3>SteuerLLM ist freiwillig</h3>
         <p>Für schwierigere Steuerfragen können Sie ein zweites Sprachmodell dazuschalten. Seine <a href="https://huggingface.co/windprak/open_steuerllm">eigene Lizenz</a> (CC&nbsp;BY-NC&nbsp;4.0, „Research and academic use only“) erlaubt nur Forschung und Lehre. LIX fragt Sie deshalb vorher und läuft auch ohne.</p>
@@ -324,7 +325,7 @@
     <div class="track" aria-hidden="true"><i class="line"></i><span class="stop on"><span class="dot"><svg><use href="#i-in"/></svg></span><b>Eingang</b></span><span class="stop"><span class="dot"><svg><use href="#i-archive"/></svg></span><b>Archiv</b></span><span class="stop"><span class="dot"><svg><use href="#i-eye"/></svg></span><b>KI liest</b></span><span class="stop"><span class="dot"><svg><use href="#i-rule"/></svg></span><b>Prüfung</b></span><span class="stop"><span class="dot"><svg><use href="#i-ok"/></svg></span><b>Fertig</b></span><span class="leaf"><i></i></span></div>
     <div class="last">
       <p class="end">Fangen Sie klein an.<br>Legen Sie eine Rechnung in den Eingang.</p>
-      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX für Windows laden</a></p>
+      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX Steuer für Windows laden</a></p>
     </div>
     <div class="fine">
       <p>LIX verbindet freie Programme: <a href="https://github.com/paperless-ngx/paperless-ngx">Paperless-ngx</a>, <a href="https://github.com/clusterzx/paperless-ai">Paperless-AI</a>, <a href="https://github.com/open-webui/open-webui">Open&nbsp;WebUI</a>, <a href="https://tika.apache.org">Apache Tika</a>, <a href="https://gotenberg.dev">Gotenberg</a>, <a href="https://www.postgresql.org">PostgreSQL</a>, <a href="https://valkey.io">Valkey</a> und <a href="https://ollama.com">Ollama</a>. Sie werden bei der Einrichtung geladen und haben eigene Lizenzen.</p>

@@ -47,7 +47,8 @@ code, pre { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; fon
 .hero { padding-bottom: clamp(2.2rem, 4vw, 3.6rem); background: var(--stage); }
 .bar { display: flex; align-items: center; gap: .8rem; padding-block: 1.1rem; }
 .brand { display: flex; align-items: center; gap: .65rem; color: inherit; font: 620 1.25rem var(--big); text-decoration: none; }
-.brand img { margin: -.45rem .35rem 0 0; } /* the tick rises above the letters */
+.brand img { margin: -.45rem .1rem 0 0; } /* the tick rises above the letters */
+.brand span { margin-bottom: -.42rem; font-size: 1.62rem; letter-spacing: -.02em; } /* on the line of the letters, as tall as they are */
 .poc { margin-right: auto; padding: .16rem .6rem .22rem; border-radius: 6px; background: var(--note); color: var(--on-note); font-size: .92rem; font-weight: 600; white-space: nowrap; }
 .links { display: flex; gap: 1.8rem; margin-right: 1rem; }
 .links a { padding-block: .5rem; color: #333a42; text-decoration: none; }
@@ -260,10 +261,11 @@ pre { margin-block: 1rem; padding: 1.1rem 1.2rem; border-radius: 8px; background
 }
 @media (max-width: 27rem) {
   .bar { flex-wrap: wrap; } /* other systems bring wider fonts */
+  .bar .quiet { display: none; } /* the same button stands right below */
+  .brand { gap: .35rem; }
   h1 { font-size: clamp(1.8rem, 9.2vw, 2.5rem); }
 }
 @media (max-width: 22rem) {
-  .bar .quiet { display: none; }
   .stop { font-size: .78rem; padding-inline: 0; }
   .sum { font-size: 2.3rem; }
 }
