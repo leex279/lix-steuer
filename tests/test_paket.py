@@ -1,6 +1,8 @@
 """The setup file is given away, so nothing of a real installation may get into it."""
 
+import json
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -42,3 +44,45 @@ def test_a_private_file_that_was_committed_by_mistake_stops_the_build(repository
     with pytest.raises(SystemExit, match=name):
         paket.export("HEAD", tmp_path / "ziel")
     assert not (tmp_path / "ziel").exists()
+
+
+def test_windows_keeps_the_name_and_people_see_the_title(tmp_path, monkeypatch):
+    from PIL import Image
+
+    (tmp_path / "marke").mkdir()
+    Image.new("RGB", (256, 256)).save(tmp_path / "marke/logo.png")
+    built = []
+
+    def export(ref, folder, without=()):
+        (folder / "desktop/icons").mkdir(parents=True)
+        (folder / "desktop/installer.nsh").write_text("\ufeff; Überschrift", "utf-8")
+        (folder / "pyproject.toml").write_text('[project]\nversion = "1.2.3"\n')
+        (folder / "desktop/tauri.conf.json").write_text('{"productName": "Neutral"}')
+        return []
+
+    def run(command, cwd, env, check):
+        work = cwd.parents[1]
+        hooks = (work / "source/desktop/installer.nsh").read_text("utf-8")
+        own = json.loads((work / "marke.json").read_text("utf-8"))
+        built.append((json.loads((work / "paket.json").read_text("utf-8")), hooks, own))
+        bundle = Path(env["CARGO_TARGET_DIR"]) / "release/bundle/nsis"
+        bundle.mkdir(parents=True, exist_ok=True)
+        (bundle / "Beispiel_1.2.3_x64-setup.exe").write_bytes(b"x")
+
+    monkeypatch.setattr(paket, "export", export)
+    monkeypatch.setattr(paket, "fetch_uv", lambda target: None)
+    monkeypatch.setattr(paket.shutil, "which", lambda name: name)
+    monkeypatch.setattr(paket.subprocess, "run", run)
+    monkeypatch.setenv("CARGO_TARGET_DIR", str(tmp_path / "target"))
+    chosen = {"name": "Beispiel", "identifier": "test.beispiel"}
+    updates = {"address": "https://beispiel.test/update.txt", "key": "ab"}
+    for n, given in enumerate((chosen, chosen | {"title": "Beispiel Müller", "updates": updates})):
+        (tmp_path / "marke/marke.json").write_text(json.dumps(given))
+        paket.build("HEAD", tmp_path / "marke", tmp_path / "out", tmp_path / f"work{n}")
+    for (config, hooks, own), title, more in zip(
+        built, ("Beispiel", "Beispiel Müller"), ({}, {"updates": updates}), strict=True
+    ):
+        assert config["productName"] == config["mainBinaryName"] == config["bundle"]["publisher"] == "Beispiel"
+        assert config["app"]["windows"][0]["title"] == title and own == {"title": title} | more
+        assert config["bundle"]["resources"]["../../marke.json"] == "marke.json"
+        assert hooks == f'\ufeff!define SHOWN_NAME "{title}"\n; Überschrift'

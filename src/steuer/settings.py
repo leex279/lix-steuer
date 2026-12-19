@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 # The worker image sets STEUER_ROOT, because the installed package lies outside the project folder there.
 ROOT = Path(os.environ.get("STEUER_ROOT") or Path(__file__).resolve().parents[2])
+BRAND = ROOT.parent / "marke.json"  # scripts/paket.py puts it into the setup file
 SECRET_KEYS = frozenset(
     [
         "ADMIN_PASSWORD",
@@ -46,6 +49,14 @@ DEFAULTS = {
     "AUTOSTART": "",
 }
 REQUIRED_DIRS = ("ARCHIVE_DIR", "INBOX_DIR", "REPORT_DIR", "BACKUP_DIR")
+
+
+def brand() -> dict[str, Any]:
+    """What a release brings along: `title`, the name that people see, and `updates`. Empty without a setup file."""
+    try:
+        return json.loads(BRAND.read_text("utf-8"))
+    except FileNotFoundError:
+        return {}
 
 
 def desktop_program() -> Path | None:

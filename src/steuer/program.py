@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import doctor, hardware, startpage, up, wizard
-from .settings import ROOT, Settings, desktop_program, load, save
+from .settings import ROOT, Settings, brand, desktop_program, load, save
 
 Tell = Callable[..., None]
 PROGRAMS = "Programme"
@@ -31,8 +31,11 @@ TERMS = "Docker Desktop zeigt beim ersten Öffnen seine Nutzungsbedingungen. Bit
 
 
 def name(settings: Settings) -> str:
-    program = desktop_program()
-    return settings.values.get("APP_NAME") or (program.stem if program else settings["APP_NAME"])
+    """The one the person has chosen, otherwise that of the release. Older releases stored the name of their file."""
+    program, chosen = desktop_program(), settings.values.get("APP_NAME")
+    if not program:
+        return chosen or settings["APP_NAME"]
+    return chosen if chosen and chosen != program.stem else brand().get("title", program.stem)
 
 
 def wording(text: str, program: str) -> str:
@@ -114,8 +117,8 @@ def wanted(settings: Settings, choices: dict[str, Any]) -> dict[str, str]:
     changes |= {key: "" for key in wizard.EXISTING if key not in values}
     if not values.get("AUTOSTART"):
         changes["AUTOSTART"] = "nein"
-    if not values.get("APP_NAME") and (program := desktop_program()):
-        changes["APP_NAME"] = wizard.clean("APP_NAME", program.stem, settings)
+    if desktop_program() and (own := name(settings)) != values.get("APP_NAME"):
+        changes["APP_NAME"] = wizard.clean("APP_NAME", own, settings)
         if logo := os.environ.get("STEUER_LOGO"):
             changes["APP_LOGO"] = wizard.clean("APP_LOGO", logo, settings)
     return changes
@@ -129,7 +132,8 @@ def _common(settings: Settings) -> str:
 
 def _free_base(settings: Settings) -> Path:
     """The usual folder, or the same name with a number if somebody else's files are in there."""
-    first = wizard.default_base().with_name(name(settings))
+    program = desktop_program()  # its short name, because "-Sicherung" follows
+    first = wizard.default_base().with_name(program.stem if program else name(settings))
     for n in range(1, WISHES):
         base = first if n == 1 else first.with_name(f"{first.name} {n}")
         folders = {key: str(base / wizard.SUGGESTED[key]) for key in wizard.OWNED}

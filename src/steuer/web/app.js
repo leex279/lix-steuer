@@ -184,19 +184,55 @@ function renderChecks() {
   );
 }
 
+function renderVersion() {
+  // Only a program from a setup file can renew itself, the others have no such part.
+  const { version, update } = page.info;
+  $("version").textContent = `Version ${version}`;
+  $("programm").hidden = !update;
+  $("newer").hidden = !update || !update.newer;
+  if (!update) return;
+  const { newer, running, failed, time } = update;
+  const [title, note] = $("release").querySelectorAll("b, small");
+  const [more, button] = $("release").querySelectorAll("a, button");
+  $("newer").textContent = newer ? `Version ${newer.version} ist da` : "";
+  $("release").className = newer ? "sug" : "";
+  title.textContent = newer ? `Version ${newer.version} ist da` : `Version ${version}`;
+  note.textContent = running ? "Es wird nachgesehen."
+    : failed ? failed
+    : newer ? `Sie haben Version ${version}. Das Fenster schließt sich und öffnet sich danach von selbst.`
+    : time ? `Das ist die neueste. Nachgesehen ${daysAgo(time)} um ${clock(time)} Uhr.` : "";
+  more.hidden = !newer;
+  if (newer) more.href = newer.notes;
+  button.textContent = newer ? "Jetzt aktualisieren" : "Nach neuer Version suchen";
+  button.className = newer ? "pri" : "sec";
+  button.disabled = running || Boolean(page.jobs && page.jobs.current);
+  button.onclick = newer ? () => startJob("aktualisieren") : lookForVersion;
+}
+
+async function lookForVersion() {
+  $("note").hidden = true;
+  try {
+    page.info = await api("POST", "/api/version");
+  } catch (error) {
+    say(error.message, "warn");
+    return;
+  }
+  quiet(loadState(false));
+}
+
 async function loadState(check) {
   if (check) page.checked = Date.now();
   page.info = await api(check ? "POST" : "GET", "/api/stand");
   document.title = page.info.name;
   $("name").textContent = page.info.name;
-  $("version").textContent = `Version ${page.info.version}`;
   $("chat").href = page.info.chat;
   $("archive").href = page.info.archive;
   renderState();
   renderChecks();
+  renderVersion();
   renderExcel();
   renderStart();
-  if (page.info.checks.running) setTimeout(() => quiet(loadState(false)), 1000);
+  if (page.info.checks.running || (page.info.update && page.info.update.running)) setTimeout(() => quiet(loadState(false)), 1000);
 }
 
 // start: headline and numbers ---------------------------------------------------
@@ -1232,6 +1268,11 @@ const JOBS = {
     ok: "Die offenen Belege sind noch einmal geprüft.", failed: "Die Prüfung hat nicht geklappt.",
   },
   excel: { name: "die Excel-Übersicht" },
+  aktualisieren: {
+    name: "das Laden der neuen Version", running: "Die neue Version wird geladen",
+    ok: "Die neue Version wird installiert. Das Fenster öffnet sich gleich von selbst wieder.",
+    failed: "Die neue Version wurde nicht installiert.",
+  },
   uebernehmen: {
     name: "das Übernehmen",
     running: "Gespeichert. Ihre Belege werden neu zugeordnet.",
@@ -1242,7 +1283,7 @@ const JOBS = {
   },
 };
 const LAST = 3; // step of "uebernehmen", before it the documents have everything new
-const COUNT = /^(\d+) von (\d+) Dateien$/;
+const COUNT = /^(\d+) von (\d+) (Dateien|MB)$/;
 
 function whatToShow(name, job) {
   // Title, text, progress and buttons for one task, from what the program has written.
@@ -1251,12 +1292,14 @@ function whatToShow(name, job) {
   const lines = job.lines.map((line) => line.replace(/[^.?!]*Befehl[^.]*\./, "").trim())
     .filter((line) => line && !line.startsWith("=="));
   const at = lines.findLastIndex((line) => COUNT.test(line));
-  const count = at < 0 ? null : COUNT.exec(lines[at]).slice(1).map(Number);
-  const counted = count && `${count[0].toLocaleString("de-DE")} von ${count[1].toLocaleString("de-DE")} Dateien`;
+  const [, done, all, unit] = at < 0 ? [] : COUNT.exec(lines[at]);
+  const count = unit ? [Number(done), Number(all)] : null;
+  const counted = count && `${count[0].toLocaleString("de-DE")} von ${count[1].toLocaleString("de-DE")} ${unit}`;
   const again = { text: "Weiter einlesen", run: () => startJob("import", job.folder) };
 
   if (job.running) {
     if (name === "uebernehmen" && job.step >= LAST) return { title: job.failed ? texts.soon : texts.late };
+    if (name === "aktualisieren") return { title: counted ? `${counted} geladen` : texts.running, count };
     if (name !== "import") return { title: texts.running };
     return { title: counted ? `${counted} übernommen` : texts.running, count, buttons: [{ text: "Anhalten", run: stopJob }] };
   }
@@ -1278,7 +1321,7 @@ function whatToShow(name, job) {
     return { title: count ? title : texts.failed, text: (count ? text : lines.slice(-2)).join("\n"), buttons, bad: !job.ok && !count };
   }
   if (job.ok) return { title: texts.ok, text: name === "nochmal" ? lines.at(-1) : "" };
-  const buttons = name === "uebernehmen" ? [{ text: "Noch einmal", run: () => startJob(name) }] : [];
+  const buttons = ["uebernehmen", "aktualisieren"].includes(name) ? [{ text: "Noch einmal", run: () => startJob(name) }] : [];
   return { title: texts.failed, text: lines.slice(-3).join("\n"), buttons, bad: true };
 }
 
@@ -1316,6 +1359,7 @@ function takeJobs(answer) {
   const assigned = page.jobs && applied(answer) > applied(page.jobs);
   page.jobs = answer;
   renderJobs();
+  if (page.info) renderVersion();
   writeExcel();
   const ended = before && before !== answer.current;
   if (!ended && !assigned) return;
@@ -1739,6 +1783,7 @@ function start() {
     loadNumbers().catch((error) => say(error.message, "warn"));
   };
   $("excel").onclick = openExcel;
+  $("newer").onclick = () => go("programm");
   $("again").onclick = () => {
     quiet(loadState(true));
     refresh();

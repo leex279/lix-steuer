@@ -16,7 +16,24 @@
   ${EndIf}
 !macroend
 
+; Windows knows the program by PRODUCTNAME, which never changes. People see SHOWN_NAME, which scripts/paket.py defines.
+!macro NameShortcut FOLDER FROM TO
+  !if "${FROM}" != "${TO}"
+    !insertmacro IsShortcutTarget "${FOLDER}\${FROM}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    Pop $0
+    ${If} $0 = 1
+      Delete "${FOLDER}\${TO}.lnk"
+      Rename "${FOLDER}\${FROM}.lnk" "${FOLDER}\${TO}.lnk"
+    ${EndIf}
+  !endif
+!macroend
+
 !macro NSIS_HOOK_PREFINISHPAGE
+  !ifndef SHOWN_NAME
+    !define SHOWN_NAME "${PRODUCTNAME}"
+  !endif
+  Name "${SHOWN_NAME}"
+
   ; The template inserts this between its pages and the language, so a function can be added here.
   ; A double click installs at once and opens the program, the first time and for a new version. Without it, the
   ; template asks for a folder, and whether to uninstall first. Only an older version over a newer one still asks.
@@ -50,6 +67,11 @@
       StrCpy $UpdateMode 1
       WriteRegStr SHCTX "${UNINSTKEY}" "ShortcutsMade" "1"
     ${EndIf}
+  ${EndIf}
+  !insertmacro NameShortcut "$SMPROGRAMS" "${PRODUCTNAME}" "${SHOWN_NAME}"
+  !insertmacro NameShortcut "$DESKTOP" "${PRODUCTNAME}" "${SHOWN_NAME}"
+  WriteRegStr SHCTX "${UNINSTKEY}" "DisplayName" "${SHOWN_NAME}"
+  ${If} $InstalledAtOnce = 1
     nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
   ${EndIf}
 !macroend
@@ -81,6 +103,10 @@
   ${EndIf}
   ${If} ${FileExists} "$INSTDIR\app\.env"
     !insertmacro PutOwnRulesAside
+  ${EndIf}
+  ${If} $UpdateMode <> 1 ; the template removes the shortcuts it has made
+    !insertmacro NameShortcut "$SMPROGRAMS" "${SHOWN_NAME}" "${PRODUCTNAME}"
+    !insertmacro NameShortcut "$DESKTOP" "${SHOWN_NAME}" "${PRODUCTNAME}"
   ${EndIf}
 !macroend
 

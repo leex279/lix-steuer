@@ -44,7 +44,7 @@
       <a id="archive" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-archive"/></svg>Archiv</a>
       <button id="excel" type="button"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg><span></span><small></small></button>
     </nav>
-    <div class="state"><ul id="state" aria-label="Zustand"></ul><p id="version"></p></div>
+    <div class="state"><ul id="state" aria-label="Zustand"></ul><p id="version"></p><button class="link" id="newer" type="button" hidden></button></div>
   </aside>
 
   <main id="start">
@@ -209,6 +209,16 @@
             <button class="sec" type="button" data-open="start">Neu starten</button></li>
         </ul>
         <div class="job" data-job="nochmal" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="set" id="programm" hidden>
+      <div><h2>Version</h2><p>Belege und Einstellungen bleiben bei einer neuen Version.</p></div>
+      <div class="box">
+        <ul><li id="release"><span><b></b><small></small></span>
+          <a class="link" target="_blank" rel="noopener" hidden>Was ist neu?</a>
+          <button type="button"></button></li></ul>
+        <div class="job" data-job="aktualisieren" role="status" hidden></div>
       </div>
     </section>
 

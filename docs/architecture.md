@@ -61,9 +61,10 @@ A process on the PC, not a service: it also has to say that Docker is stopped, a
 A window in `desktop/` (Rust, Tauri) for people who do not want to see a console. It decides nothing: it runs `steuer programm WHAT` with the bundled `uv.exe`, writes the choices as one JSON object to stdin and passes on every line of stdout, which is one JSON object each. `start.cmd` and the program share `bootstrap.ps1` and `up`, so both do the same.
 
 - **Two kinds of pages:** Only the page inside the program may call its two commands, run the assistant and choose a folder. The start page opens in the same window from `127.0.0.1` and may call nothing. All other addresses open in the normal browser.
-- **Name and logo:** The program hands over its own path as `STEUER_PROGRAMM`. The name in it becomes `APP_NAME` if none is set. With this variable the buttons and messages of the start page lead to the program, called with `--neu`, and not to `start.cmd`. This repository has a neutral name, `scripts/paket.py --brand` gives a release its own.
+- **Name and logo:** The program hands over its own path as `STEUER_PROGRAMM`. `APP_NAME` becomes the name that people see, unless they have chosen their own: the `title` in `marke.json` beside the program, otherwise the name of the file. With this variable the buttons and messages of the start page lead to the program, called with `--neu`, and not to `start.cmd`. This repository has a neutral name, `scripts/paket.py --brand` gives a release its own. Windows finds an installed program by the internal `name` for registry, folder and file, so that one never changes. Window, shortcuts, the list of apps and the setup window show the `title`.
 - **Progress:** `data/programm.txt` holds the version that was set up last. Another version in the program means one more `up`, the same version opens the start page at once.
 - **What gets in:** `scripts/paket.py` packs the files of a commit, never the working folder, and stops at files of an installation.
+- **Updates:** A release has `updates` in `marke.json`: an address and a public key. The start page asks that address at its start and then once a day, or after a click, and sends nothing about the person or the installation. The answer is one line of JSON and its signature (`update.announced`). Only a click installs: the task `aktualisieren` loads the setup file, compares size and checksum with the signed line and starts it like a double click. What Python loads carries no mark of the internet, so Windows does not warn. That is why a checksum beside the file is not enough. An older version is never offered. Without them, after a start with `start.cmd` or in this repository, nothing is asked and the page shows no such part.
 - **Own files:** An update and a removal keep `config/mailregeln.yaml`, because the manual invites to change it.
 - **Removal:** `steuer programm beenden` stops page and containers. `.env`, `data`, `config/objekte.yaml`, all documents and the database stay.
 
@@ -81,6 +82,7 @@ Every module in `src/steuer` listed in `cli.MODULES` has `register(commands)`, w
 | `jobs` | – | `Jobs`: the longer tasks of the start page, one at a time, each as a process of its own |
 | `program` | `programm WHAT` | what the desktop program asks for, see above |
 | `starter` | – | what the shortcuts start, standard library only |
+| `update` | `update` | `Updates`: what the start page knows about a newer version; `announced(text, key) -> Release` believes only the maker |
 | `wizard` | `config set NAME VALUE`, `privat` | `ask(settings) -> dict`, `check_dirs(settings) -> list[str]` (problems in plain German), `yes(question, default)`, `need_window()` |
 | `hardware` | `models [--check] [--simulate-vram N]` | `choose(settings) -> Profile`, `pull(settings)` |
 | `doctor` | `doctor` | `run(settings) -> int`, `compose(*args, capture)`: every Docker Compose call of this installation |

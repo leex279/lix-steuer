@@ -1,6 +1,6 @@
-# LIX
+# LIX Steuer
 
-[![Rechnung rein, Steuerübersicht raus: die Startseite von LIX mit den fünf Stationen eines Belegs](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
+[![Rechnung rein, Steuerübersicht raus: die Startseite von LIX Steuer mit den fünf Stationen eines Belegs](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
 
 **[Film und Überblick](https://leex279.github.io/lix-steuer/)** · **[LIX-Setup.exe herunterladen](https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe)** · [LIX.zip](https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip)
 
@@ -14,7 +14,7 @@ Es läuft auf Ihrem eigenen PC. Auch die künstliche Intelligenz, die Ihre Beleg
 
 Das Programm ersetzt keine Steuerberatung. Es kann sich irren. Bitte prüfen Sie wichtige Beträge am Beleg.
 
-Wer mit `start.cmd` einrichtet, sieht als Namen „Steuer-Assistent“, bis er unter [Eigener Name und eigenes Logo](#eigener-name-und-eigenes-logo) etwas anderes einträgt. Die Setup-Datei bringt Namen und Logo von LIX mit.
+Wer mit `start.cmd` einrichtet, sieht als Namen „Steuer-Assistent“, bis er unter [Eigener Name und eigenes Logo](#eigener-name-und-eigenes-logo) etwas anderes einträgt. Die Setup-Datei bringt Namen und Logo von LIX Steuer mit.
 
 ## Starten
 
@@ -35,7 +35,7 @@ Es gibt drei Wege. Alle führen zum gleichen Ergebnis.
 
 Fehlen Docker Desktop oder Ollama, installiert das Programm sie. Muss der PC dafür neu starten, macht es danach von selbst weiter.
 
-Später öffnet das Symbol auf dem Desktop oder im Startmenü dasselbe Fenster mit der Startseite. Die Setup-Datei brauchen Sie dafür nicht mehr. Für eine neue Version öffnen Sie einfach deren Setup-Datei. Belege, Passwörter und Einstellungen bleiben dabei erhalten.
+Später öffnet das Symbol auf dem Desktop oder im Startmenü dasselbe Fenster mit der Startseite. Die Setup-Datei brauchen Sie dafür nicht mehr. Neue Versionen findet das Programm selbst: Dann steht links unten „Version … ist da“. Mit „Jetzt aktualisieren“ lädt und installiert es sie, das Fenster öffnet sich danach von selbst wieder. Dafür fragt es beim Start und danach einmal am Tag im Internet nach, ob es eine neue Version gibt. Über Sie oder Ihre Belege schickt es nichts mit. Die Gegenseite sieht nur Ihre Internetadresse, wie jede Webseite. Sie können stattdessen auch deren Setup-Datei öffnen. Belege, Passwörter und Einstellungen bleiben dabei erhalten.
 
 Steht in dieser Anleitung `start.cmd`, klicken Sie stattdessen auf der Startseite unter „Verwaltung“ auf „Neu starten“.
 

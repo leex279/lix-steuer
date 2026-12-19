@@ -152,8 +152,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![assistant_run, choose_folder])
         .setup(|app| {
             let page = if env::args().any(|argument| argument == AGAIN) { "index.html?neu" } else { "index.html" };
+            let title = app.config().app.windows.first().map_or(&app.package_info().name, |window| &window.title);
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into()))
-                .title(&app.package_info().name)
+                .title(title)
                 .theme(Some(Theme::Light)) // the page is always light, so its frame is too
                 .inner_size(1320.0, 840.0)
                 .prevent_overflow() // many laptops have only 1280 x 720

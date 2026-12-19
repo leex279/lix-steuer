@@ -24,6 +24,7 @@ STEPS: dict[str, tuple[tuple[str, ...], ...]] = {
     "import": (("import", FOLDER, "--go"),),
     "nochmal": (("pruefen", "--nochmal"),),
     "excel": (("excel", "bericht"),),
+    "aktualisieren": (("update",),),  # at its end the setup file closes the page
     # First what takes seconds, so that the documents have the new names before archive, reader and chat are set up.
     APPLY: (("objekt", "abgleichen"), ("pruefen", "--nochmal"), ("up", "--apply")),
 }
@@ -33,6 +34,7 @@ NAMES = {
     "import": "das Einlesen",
     "nochmal": "die Prüfung",
     "excel": "die Excel-Übersicht",
+    "aktualisieren": "das Laden der neuen Version",
     APPLY: "das Übernehmen der neuen Angaben",
 }
 STOPPABLE = ("import",)  # it goes on later where it was stopped

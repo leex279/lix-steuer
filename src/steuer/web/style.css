@@ -101,6 +101,7 @@ nav small { margin-left: auto; color: var(--mute); font-size: 12.5px; font-weigh
 .state .bad .i { color: var(--warn); }
 .state .link { display: block; }
 .state p { padding: 6px 10px 0; color: var(--mute); font-size: 12.5px; }
+.state > .link { margin: 2px 10px 0; font-size: 12.5px; }
 
 main { display: flex; flex-direction: column; gap: 18px; padding: 22px 28px 40px; }
 header { display: flex; align-items: center; gap: 12px; }

@@ -217,6 +217,18 @@ def test_name_and_logo_of_a_release_are_taken_over_once(setup, monkeypatch, tmp_
     assert settings.load()["APP_NAME"] == "Eigener Name"
 
 
+@pytest.mark.parametrize(("stored", "after"), [("", "Beispiel Steuer"), ("Beispiel", "Beispiel Steuer"), ("X", "X")])
+def test_the_title_of_a_release_replaces_only_the_name_of_its_file(setup, monkeypatch, tmp_path, stored, after):
+    monkeypatch.setenv("STEUER_PROGRAMM", r"C:\Programme\Beispiel\Beispiel.exe")
+    monkeypatch.setattr(settings, "BRAND", tmp_path / "marke.json")
+    settings.BRAND.write_text('{"title": "Beispiel Steuer"}', "utf-8")
+    settings.save({"APP_NAME": stored})
+    assert program.state(settings.load(), {})["name"] == after
+    told(program.set_up)
+    assert settings.load()["APP_NAME"] == after
+    assert settings.load().dir("ARCHIVE_DIR").parent.name == "Beispiel"
+
+
 # every day ---------------------------------------------------------------------
 
 

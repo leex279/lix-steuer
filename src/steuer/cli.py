@@ -10,7 +10,7 @@ import httpx
 
 MODULES = (
     "up", "wizard", "hardware", "doctor", "provision", "properties", "mail",
-    "worker", "importer", "report", "workbook", "backup", "smoke", "startpage", "program",
+    "worker", "importer", "report", "workbook", "backup", "smoke", "startpage", "program", "update",
 )  # fmt: skip
 
 

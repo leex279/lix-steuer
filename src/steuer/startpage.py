@@ -46,6 +46,7 @@ from . import (
     provision,
     reader,
     report,
+    update,
     wizard,
     workbook,
 )
@@ -153,11 +154,19 @@ def get_state(call: Call) -> dict[str, Any]:
         "max_upload": MAX_UPLOAD,
         "import_dirs": bool(settings.import_dirs),
         "checks": page.checks.state(),
+        "update": page.updates.state(),
     }
 
 
 def post_state(call: Call) -> dict[str, Any]:
     call.page.checks.start()
+    call.page.updates.start()
+    return get_state(call)
+
+
+def post_version(call: Call) -> dict[str, Any]:
+    """Look for a newer version right now, not only once a day."""
+    call.page.updates.start(now=True)
     return get_state(call)
 
 
@@ -578,6 +587,7 @@ def post_end(call: Call) -> dict[str, Any]:
 ROUTES = [
     Route("GET", "/api/stand", get_state),
     Route("POST", "/api/stand", post_state),
+    Route("POST", "/api/version", post_version),
     Route("GET", "/api/zahlen", get_numbers),
     Route("GET", "/api/unterwegs", get_pipeline),
     Route("POST", "/api/belege", post_document),
@@ -651,6 +661,7 @@ class Page:
             "/logo": _logo(settings),
         }
         self.checks = Checks(self)
+        self.updates = update.Updates(self.note)
         self.jobs = jobs.Jobs()
         self.saving = threading.Lock()
         self.looking, self.looked, self.pipeline, self.mark = threading.Lock(), float("-inf"), {}, None

@@ -4,7 +4,10 @@ Everything comes from a commit, never from the working folder: that one holds pa
 a real installation, and the setup file is made to be given away. Needs pnpm and Rust (rustup).
 
 A brand folder has `marke.json` with {"name": "...", "identifier": "..."} and `logo.png`. It lies outside this
-repository, where the program has a neutral name.
+repository, where the program has a neutral name. Windows knows an installed program by `name`, so it never changes:
+a setup file with another one would put a second program beside the first. What people see is `title`, if there is one.
+With {"updates": {"address": "...", "key": "..."}} the program finds new versions by itself: `scripts/ankuendigung.py`
+makes the key and writes what has to lie at that address.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ import tomllib
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 TAURI = "@tauri-apps/cli@2.13.1"
@@ -54,7 +58,7 @@ def fetch_uv(target: Path) -> None:
         target.write_bytes(archive.read("uv.exe"))
 
 
-def brand(folder: Path, work: Path) -> dict[str, str]:
+def brand(folder: Path, work: Path) -> dict[str, Any]:
     """Name and icon of a release. The assistant takes over name and logo during the setup."""
     from PIL import Image
 
@@ -82,6 +86,13 @@ def build(ref: str, brand_folder: Path | None, out: Path, work: Path) -> Path:
         settings |= {"productName": name, "mainBinaryName": name, "identifier": chosen["identifier"]}
         settings["bundle"]["publisher"] = name  # otherwise Windows shows a part of the identifier
         resources["../../logo.png"] = "logo.png"
+        title = chosen.get("title", name)
+        settings["app"] = {"windows": [{"label": "main", "create": False, "title": title}]}  # main.rs makes the window
+        hooks = source / "desktop/installer.nsh"
+        hooks.write_text(f'\ufeff!define SHOWN_NAME "{title}"\n' + hooks.read_text("utf-8-sig"), "utf-8")
+        own = {"title": title} | {key: chosen[key] for key in ("updates",) if key in chosen}
+        (work / "marke.json").write_text(json.dumps(own), "utf-8")
+        resources["../../marke.json"] = "marke.json"
     config = work / "paket.json"
     config.write_text(json.dumps(settings), "utf-8")
     target = Path(os.environ.get("CARGO_TARGET_DIR") or work / "target")

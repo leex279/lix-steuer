@@ -27,6 +27,11 @@ if sys.argv[1:2] == ["--aufgabe"]:  # stands for the program of every task
     from steuer import settings
 
     print(" ".join(sys.argv[2:]), flush=True)
+    if sys.argv[2] == "update":
+        for done in (4, 9, 13):
+            print(f"\r{done} von 13 MB", end="", flush=True)
+            time.sleep(1.1)
+        raise SystemExit(0 if (settings.load().data_dir / "echt").exists() else 1)
     time.sleep(1.5 if sys.argv[2] == "up" else 0.4)  # the page looks once a second and has to see this step
     if sys.argv[2:] == ["excel", "bericht"]:
         (settings.load().dir("REPORT_DIR") / "Steuer-2025.xlsx").write_bytes(b"x")
@@ -39,7 +44,7 @@ os.environ["STEUER_ENV"] = str(HOME / ".env")  # before anything reads a setting
 from test_report import FIELD_IDS, OPTIONS, FakePaperless, landlord  # noqa: E402
 from test_startpage import free_port  # noqa: E402
 
-from steuer import checks, doctor, jobs, model, properties, provision, settings, startpage, suggest  # noqa: E402
+from steuer import checks, doctor, jobs, model, properties, provision, settings, startpage, suggest, update  # noqa: E402
 from steuer.reader import State  # noqa: E402
 
 
@@ -140,6 +145,21 @@ class World(FakePaperless):
         option = next(o["id"] for o in self._houses if o["label"] == old)
         properties.change(properties.shown(entry), properties.shown(entry) | {"name": new}, option)
         self._sync()
+
+    def release(self, version: str = "", answers: bool = True, genuine: bool = True) -> None:
+        """What the maker of the program has announced. Without a version there is nothing new."""
+
+        def look(where):
+            if not answers:
+                raise httpx.ConnectError("off")
+            if version == "falsch":
+                raise RuntimeError(update.NOT_OURS)
+            return update.Release(version, "", 1, "", "https://beispiel.test/neu") if version else None
+
+        update.look, self.page.updates.source = look, {"address": "", "key": ""}
+        (settings.load().data_dir / "echt").unlink(missing_ok=True)
+        if genuine:
+            (settings.load().data_dir / "echt").touch()
 
     def down(self, off: bool = True) -> None:
         self._down = off
@@ -329,6 +349,7 @@ def main() -> None:
 
     page = startpage.Page(settings.load())
     page.jobs = Tasks(world)
+    world.page = page
     server = startpage.Server(page)
     threading.Thread(target=server.serve_forever, args=[0.02], daemon=True).start()
     print(json.dumps(startpage.address_with_key(settings.load())), flush=True)

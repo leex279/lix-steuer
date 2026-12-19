@@ -409,6 +409,46 @@ const scenes = {
     assert.equal(await page.run(`$("form").gross.value`), "1.200,00", "what somebody types stays");
   },
 
+  async "a newer version is offered, loaded and started with one click"(page) {
+    const { world } = page;
+    await world.landlord();
+    await page.load();
+    await page.admin();
+    assert.equal(await page.run(`$("programm").hidden && $("newer").hidden`), true, "only a program from a setup file has updates");
+    await world.release({ answers: false });
+    await page.reload();
+    await page.admin();
+    await page.until(`/Verbindung zum Internet/.test($("release").innerText)`, "told that the look did not work");
+    assert.equal(await page.run(`$("newer").hidden`), true);
+    await world.release({ version: "falsch" });
+    await page.press("Nach neuer Version suchen");
+    await page.until(`/nicht echt oder beschädigt/.test($("release").innerText) && $("newer").hidden`, "a forged one is named as such");
+    await world.release();
+    await page.press("Nach neuer Version suchen");
+    await page.until(`/^Version [\\d.]+\\nDas ist die neueste. Nachgesehen heute um/.test($("release").innerText)`, "nothing new");
+    await page.picture("20-neueste");
+    await world.release({ version: "9.0.0", genuine: false });
+    await page.press("Nach neuer Version suchen");
+    await page.until(`!$("newer").hidden`, "offered");
+    await page.run(`void (location.hash = "#start")`);
+    await page.until(`!$("start").hidden`, "start");
+    await page.picture("21-hinweis");
+    await page.picture("21-hinweis", 390, 800);
+    await page.press("Version 9.0.0 ist da");
+    await page.until(`!$("verwaltung").hidden && $("programm").getBoundingClientRect().top < innerHeight`, "in view");
+    assert.equal(await page.run(`$("release").querySelector("a").href`), "https://beispiel.test/neu");
+    await page.picture("22-neue-version");
+    await page.picture("22-neue-version", 390, 800);
+    await page.press("Jetzt aktualisieren");
+    await page.until(`/^9 von 13 MB geladen/.test(document.querySelector("[data-job=aktualisieren]").innerText)`, "progress");
+    assert.equal(await page.run(`$("release").querySelector("button").disabled`), true);
+    await page.picture("23-laden");
+    await page.until(`/wurde nicht installiert/.test(document.querySelector("[data-job=aktualisieren]").innerText)`, "failed");
+    await world.release({ version: "9.0.0" });
+    await page.press("Noch einmal");
+    await page.until(`/Das Fenster öffnet sich gleich/.test(document.querySelector("[data-job=aktualisieren]").innerText)`, "done");
+    await page.picture("24-installiert");
+  },
   async "own address and mailbox"(page) {
     const { world } = page;
     await world.landlord();
