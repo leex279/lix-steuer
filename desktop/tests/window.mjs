@@ -77,7 +77,7 @@ const tests = {
   async "a new PC: look, change, set up, done"() {
     const page = await open("new", { PAUSE: "1500" });
     await page.screen("overview");
-    assert.match(await page.text("#programs"), /Docker Desktop wird installiert\. Ollama ist schon da\./);
+    assert.match(await page.text("#programs"), /^Docker Desktop wird installiert\. WSL und Ollama sind schon da\.$/);
     assert.match(await page.text("#terms"), /Bedingungen der Hersteller zu: Docker Desktop$/);
     assert.equal(await page.run(`document.getElementById("steuerllm").checked`), false);
     await page.picture("1-overview");
@@ -117,9 +117,15 @@ const tests = {
     await page.close();
   },
   async "a restart is needed"() {
-    const page = await open("reboot");
+    const page = await open("reboot", { PAUSE: "2500" });
     await page.screen("overview");
+    assert.match(await page.text("#programs"), /^In Windows wird zuerst die „VM-Plattform“ eingeschaltet, danach ist ein Neustart nötig\. WSL, Docker Desktop und Ollama werden installiert\.$/);
+    assert.match(await page.text("#terms"), /Bedingungen der Hersteller zu: WSL, Docker Desktop, Ollama$/);
+    await page.picture("1c-new-windows");
     await page.click("#go");
+    await page.screen("run");
+    await page.until(`!document.getElementById("run-note").hidden`);
+    await page.picture("3b-permission");
     await page.screen("reboot");
     await page.picture("4-reboot");
     await page.close();

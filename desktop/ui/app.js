@@ -5,6 +5,7 @@ const { invoke, Channel } = window.__TAURI__.core;
 const $ = (id) => document.getElementById(id);
 const gigabytes = (bytes) => (bytes / 1e9).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const spoken = (model) => model.replace(/^qwen([\d.]+):(\w+)$/, "Qwen $1 ($2)");
+const names = (programs) => new Intl.ListFormat("de").format(programs.map((program) => program.name));
 const minutes = (n) => (n === 1 ? "1 Minute" : `${n} Minuten`);
 const choices = {};
 let page = null; // the last answer to "zustand"
@@ -107,11 +108,13 @@ function fill() {
   $("backup").textContent = page.backup;
   $("model").textContent = spoken(page.model) +
     (page.memory ? `, passend zu Ihrer Grafikkarte mit ${page.memory} GB` : ", ohne Grafikkarte dauert das Lesen länger");
-  const missing = page.programs.filter((program) => !program.there);
-  const there = page.programs.filter((program) => program.there).map((program) => program.name).join(" und ");
+  const programs = page.programs.filter((program) => !program.windows); // the others are parts of Windows
+  const missing = programs.filter((program) => !program.there), there = programs.filter((program) => program.there);
+  const off = page.programs.filter((program) => program.windows && !program.there);
   $("programs").textContent = [
-    missing.length && `${missing.map((program) => program.name).join(" und ")} ${missing.length > 1 ? "werden" : "wird"} installiert.`,
-    there && `${there} ${page.programs.length - missing.length > 1 ? "sind" : "ist"} schon da.`,
+    off.length && `In Windows wird zuerst die „${names(off)}“ eingeschaltet, danach ist ein Neustart nötig.`,
+    missing.length && `${names(missing)} ${missing.length > 1 ? "werden" : "wird"} installiert.`,
+    there.length && `${names(there)} ${there.length > 1 ? "sind" : "ist"} schon da.`,
   ].filter(Boolean).join(" ");
   $("terms").hidden = !missing.length;
   $("terms").replaceChildren("Mit „Jetzt einrichten“ stimmen Sie den Bedingungen der Hersteller zu: ", ...missing.flatMap((program, n) => [

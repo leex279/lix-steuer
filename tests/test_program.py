@@ -12,7 +12,7 @@ import pytest
 from steuer import doctor, hardware, program, settings, startpage, up, wizard
 from steuer.settings import ROOT, Settings
 
-THERE = [{"name": "Docker Desktop", "there": True}, {"name": "Ollama", "there": True}, {"name": "uv", "there": True}]
+THERE = [{"name": name, "there": True} for name in ("WSL", "Docker Desktop", "Ollama", "uv", "VM-Plattform")]
 
 
 @pytest.fixture(autouse=True)
@@ -32,13 +32,13 @@ def pc(tmp_path, monkeypatch):
 @pytest.fixture
 def script(monkeypatch):
     """What scripts/bootstrap.ps1 answers."""
-    answer = SimpleNamespace(code=0, text="", calls=[])
+    answer = SimpleNamespace(code=0, text="", calls=[], programs=THERE)
 
     def run(*switches):
         answer.calls.append(switches[0])
         listing = switches[0] == "-Missing"
         return SimpleNamespace(
-            returncode=0 if listing else answer.code, stdout=json.dumps(THERE) if listing else answer.text
+            returncode=0 if listing else answer.code, stdout=json.dumps(answer.programs) if listing else answer.text
         )
 
     monkeypatch.setattr(program, "_bootstrap", run)
@@ -86,7 +86,7 @@ def test_an_empty_pc_gets_suggestions_without_a_problem(script, tmp_path):
         os.path.join(page["base"], folder) for folder in ("Archiv", "Eingang", "Excel-Übersichten")
     ]
     assert page["memory"] == 16 and page["steuerllm"] and not page["licensed"], "nobody is asked to agree by default"
-    assert [p["name"] for p in page["programs"]] == ["Docker Desktop", "Ollama"], "uv runs this command"
+    assert "uv" not in [p["name"] for p in page["programs"]] and len(page["programs"]) == 4, "uv runs this command"
     assert sorted(tmp_path.rglob("*")) == before and len(settings.load().values) == 1, "looking changes nothing"
 
 
@@ -147,6 +147,13 @@ def test_setup_saves_the_choices_first_and_reports_every_step(setup, tmp_path):
 def test_no_tick_means_no_licence_and_is_not_asked_again(setup):
     told(program.set_up, steuerllm=False)
     assert settings.load()["TAX_MODEL"] == settings.load()["READ_MODEL"] == "qwen3.5:9b"
+
+
+@pytest.mark.parametrize("missing", ["VM-Plattform", "Docker Desktop"])
+def test_the_person_learns_about_the_question_of_windows_before_it_comes(setup, script, missing):
+    script.programs = [program | {"there": program["name"] != missing} for program in THERE]
+    note = told(program.set_up)[0]["note"]
+    assert "Bitte mit „Ja“ bestätigen." in note and program.TERMS in note
 
 
 def test_after_a_restart_it_goes_on_with_the_same_answers(setup, script, tmp_path):

@@ -39,7 +39,7 @@ Es gibt drei Wege. Alle führen zum gleichen Ergebnis.
 2. Warnt Windows mit „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“ klicken. Die Warnung kommt, weil die Datei nicht signiert ist.
 3. Nach wenigen Sekunden öffnet sich ein Fenster mit Vorschlägen für Ordner, Sicherung und Sprachmodell. Passt alles, auf „Jetzt einrichten“ klicken.
 
-Fehlen Docker Desktop oder Ollama, installiert das Programm sie. Muss der PC dafür neu starten, macht es danach von selbst weiter.
+Fehlen Docker Desktop, Ollama oder WSL (das Teil von Microsoft, in dem Docker läuft), installiert das Programm sie. Auf einem neuen PC schaltet es vorher in Windows die „VM-Plattform“ ein. Fragt Windows dabei um Erlaubnis, bitte mit „Ja“ bestätigen. Muss der PC neu starten, macht das Programm danach von selbst weiter.
 
 Später öffnet das Symbol auf dem Desktop oder im Startmenü dasselbe Fenster mit der Startseite. Die Setup-Datei brauchen Sie dafür nicht mehr. Neue Versionen findet das Programm selbst: Dann steht links unten „Version … ist da“. Mit „Jetzt aktualisieren“ lädt und installiert es sie, das Fenster öffnet sich danach von selbst wieder. Dafür fragt es beim Start und danach einmal am Tag im Internet nach, ob es eine neue Version gibt. Über Sie oder Ihre Belege schickt es nichts mit. Die Gegenseite sieht nur Ihre Internetadresse, wie jede Webseite. Sie können stattdessen auch deren Setup-Datei öffnen. Belege, Passwörter und Einstellungen bleiben dabei erhalten.
 
@@ -53,7 +53,7 @@ Auf manchen PCs lässt Windows nicht signierte Programme gar nicht zu („Smart 
 2. `start.cmd` doppelklicken.
 3. Die Fragen beantworten. Mit der Eingabetaste nehmen Sie den Vorschlag.
 
-Fehlen Docker Desktop, Ollama oder uv, fragt das Programm, ob es sie installieren soll. Danach ist manchmal ein Neustart des PCs nötig. Doppelklicken Sie dann einfach noch einmal `start.cmd`.
+Fehlen Docker Desktop, Ollama, WSL oder uv, fragt das Programm, ob es sie installieren soll. Auf einem neuen PC schaltet es vorher in Windows die „VM-Plattform“ ein, dafür fragt Windows um Erlaubnis. Danach ist manchmal ein Neustart des PCs nötig. Doppelklicken Sie dann einfach noch einmal `start.cmd`.
 
 Der erste Start lädt viele Gigabyte und kann eine Stunde oder länger dauern. Sie können `start.cmd` jederzeit noch einmal ausführen. Es macht dort weiter, wo etwas fehlt.
 
@@ -298,6 +298,8 @@ Links unten auf der Startseite steht, was gerade nicht läuft, und darunter die 
 | Die Startseite fragt nach ihrem Schlüssel | Über das Symbol auf dem Desktop oder mit `start.cmd` öffnen. |
 | „Port 8020 wird schon benutzt“ | Den Befehl aus der Meldung ausführen, danach `start.cmd`. |
 | Der Chat oder das Archiv öffnet sich nicht | Läuft Docker Desktop? Es muss nach jedem Neustart des PCs laufen. Danach `start.cmd`. |
+| Docker Desktop meldet „Virtual Machine Platform is not enabled“ | Das Programm noch einmal öffnen oder `start.cmd` ausführen und die Frage von Windows mit „Ja“ bestätigen. Danach den PC neu starten. |
+| „… weil die Virtualisierung auf diesem PC nicht läuft“ | Den PC neu starten. Hilft das nicht, ist sie in den Grundeinstellungen des PCs (BIOS) ausgeschaltet. Microsoft hat eine [Anleitung für viele Hersteller](https://support.microsoft.com/topic/c5578302-6e43-4b4b-a449-8ced115f58e1). |
 | Eine Datei bleibt im Eingang liegen | Zip-Dateien auspacken. Unbekannte Dateiarten und kaputte Dateien herausnehmen. |
 | Ein Beleg steht nicht in der Excel-Übersicht | Auf der Startseite nachsehen, wo er gerade ist, oder bei den offenen Belegen. |
 | Die Excel-Übersicht ist alt | Die Datei in Excel schließen. |

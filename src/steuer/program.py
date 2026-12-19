@@ -27,6 +27,10 @@ NEEDS_REBOOT = 3  # exit code of scripts/bootstrap.ps1
 NEEDED = 40e9  # bytes for programs, models and images, with some room
 WISHES = 20  # folder names to try
 FIXED_DRIVE = 3  # GetDriveType
+PERMISSION = (
+    "Windows fragt gleich, ob Änderungen erlaubt sind. Bitte mit „Ja“ bestätigen. "
+    "Sehen Sie keine Frage, blinkt unten in der Taskleiste ein Symbol."
+)
 TERMS = "Docker Desktop zeigt beim ersten Öffnen seine Nutzungsbedingungen. Bitte dort einmal zustimmen."
 
 
@@ -185,7 +189,7 @@ def _programs() -> list[dict[str, Any]]:
 
 
 def _start_programs(tell: Tell) -> bool:
-    """Install what is missing and start Docker and Ollama. False if Windows has to start again first."""
+    """Make Windows ready, install what is missing, start Docker and Ollama. False if Windows has to restart first."""
     done = _bootstrap("-Install")
     print(done.stdout, flush=True)
     if done.returncode == NEEDS_REBOOT:
@@ -207,7 +211,8 @@ def set_up(choices: dict[str, Any], tell: Tell) -> None:
     if problems := wizard.check_dirs(Settings(settings.values | changes)):
         raise RuntimeError("\n".join(problems))
     save(changes)  # before anything is installed, so that it goes on from here after a restart
-    tell(step=PROGRAMS, note=TERMS if any(not program["there"] for program in _programs()) else "")
+    missing = any(not program["there"] for program in _programs())
+    tell(step=PROGRAMS, note=f"{PERMISSION} {TERMS}" if missing else "")
     if not _start_programs(tell):
         tell(end="reboot")
         return
