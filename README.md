@@ -1,8 +1,14 @@
 # LIX Steuer
 
-[![Rechnung rein, Steuerübersicht raus: die Startseite von LIX Steuer mit den fünf Stationen eines Belegs](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
+[![Film ansehen, 7:27 Minuten: Der PC, der Rechnungen liest. Ein aufgeschnittener PC, in dem ein Roboter Rechnungen liest](https://leex279.github.io/lix-steuer/assets/film.jpg)](https://leex279.github.io/lix-steuer/)
+
+*Ein Klick auf das Bild führt zum Film. Stimme und Bilder im Film sind mit KI erzeugt.*
 
 **[Film und Überblick](https://leex279.github.io/lix-steuer/)** · **[LIX-Setup.exe herunterladen](https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe)** · [LIX.zip](https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip)
+
+- **L**okal. Die KI läuft auf Ihrem eigenen PC.
+- **I**ntelligent. Sie liest auch Scans und Handyfotos.
+- e**X**akt. Gerechnet wird mit festem Code, nicht von der KI.
 
 > **Proof of Concept, kein Produkt.** Dieses Projekt zeigt, dass die Idee funktioniert. Es kommt ohne Gewähr. Geprüft ist es mit erfundenen Belegen in Testinstallationen, noch nicht im Alltag mit echten Postfächern und auf anderen PCs.
 
