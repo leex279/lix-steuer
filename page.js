@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The recording plays only while it is in sight. Whoever wants no movement sees its picture. A click opens the film in its place.
+// The recording plays only while it is in sight. Whoever wants no movement sees its picture. A click on the big picture starts the film in its place.
 {
   const loop = $("loop"), film = $("film"), halt = $("halt"), play = $("play");
   if (matchMedia("(max-width: 44rem)").matches) {
@@ -11,16 +11,13 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   let stopped = calm;
   const say = () => { halt.textContent = stopped ? "Abspielen" : "Anhalten"; };
-  const go = (seen) => { !seen || stopped || loop.hidden ? loop.pause() : loop.play().catch(() => { stopped = true; say(); }); };
-  halt.hidden = play.hidden = false;
+  const go = (seen) => { !seen || stopped ? loop.pause() : loop.play().catch(() => { stopped = true; say(); }); };
+  halt.hidden = false;
   say();
   halt.onclick = () => { stopped = !stopped; say(); go(true); };
   new IntersectionObserver(([e]) => go(e.isIntersecting), { threshold: .15 }).observe(loop);
   play.onclick = () => {
-    loop.hidden = true;
-    film.hidden = false;
-    go(false);
-    $("note").textContent = "Stimme und Bilder im Film sind mit KI erzeugt.";
+    $("stage").classList.add("watching");
     film.scrollIntoView({ block: "center" });
     film.play().catch(() => {});
     film.focus({ preventScroll: true });

@@ -13,7 +13,10 @@
 <meta property="og:title" content="Rechnung rein, Steuerübersicht raus.">
 <meta property="og:description" content="Belege für Vermieter, gelesen und sortiert auf dem eigenen PC. Ein Proof of Concept.">
 <meta property="og:url" content="https://leex279.github.io/lix-steuer/">
-<meta property="og:image" content="https://leex279.github.io/lix-steuer/assets/og.jpg">
+<meta property="og:image" content="https://leex279.github.io/lix-steuer/assets/film.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Film: Der PC, der Rechnungen liest. Ein aufgeschnittener PC, in dem ein Roboter Rechnungen liest.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon.png" type="image/png" sizes="180x180">
@@ -45,33 +48,45 @@
     <a class="button quiet" href="#laden">Herunterladen</a>
   </nav>
 
-  <div class="stage wrap">
+  <div class="stage wrap" id="stage">
     <h1>Rechnung rein, Steuer&shy;übersicht raus.</h1>
     <div class="lead">
       <p>LIX Steuer liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
-      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX Steuer für Windows laden</a><button class="button second" id="play" type="button" hidden><svg aria-hidden="true"><use href="#i-play"/></svg>Film ansehen <span>7:27</span></button></p>
+      <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX Steuer für Windows laden</a></p>
     </div>
 
     <div class="window" id="window">
-      <video class="loop" id="loop" muted playsinline loop preload="metadata" width="2000" height="1382" poster="assets/weg-breit.webp" aria-label="Aufnahme aus dem Programm: Die Rechnung von Elektro Platzhalter e.K. geht durch fünf Stationen. Am Ende wachsen die Instandhaltungskosten von Am Stadtpark 3 um 721,62 Euro.">
-        <source src="assets/weg-breit.mp4" type="video/mp4">
-      </video>
-      <video class="film" id="film" controls preload="none" playsinline width="1280" height="720" aria-label="Film: LIX erklärt" hidden>
+      <video class="film" id="film" controls preload="none" playsinline width="1280" height="720" poster="assets/film-breit.webp" aria-label="Film: Der PC, der Rechnungen liest">
         <source src="assets/lix-film.mp4" type="video/mp4">
         <track kind="subtitles" src="assets/film.de.vtt" srclang="de" label="Deutsch">
       </video>
+      <button class="cover" id="play" type="button">
+        <picture><source media="(max-width: 44rem)" srcset="assets/film-schmal.webp" width="1080" height="1350"><img src="assets/film-breit.webp" width="2560" height="1102" alt="" fetchpriority="high"></picture>
+        <span class="words"><strong>Der PC, der Rechnungen liest</strong><b class="go"><i><svg aria-hidden="true"><use href="#i-play"/></svg></i><em>Film ansehen</em><small><time datetime="PT7M27S">7:27</time> Minuten</small></b></span>
+      </button>
     </div>
     <div class="under">
-      <p id="note">Aufnahme aus dem Programm mit erfundenen Belegen, Wartezeiten gekürzt. <button class="link" id="halt" type="button" hidden>Anhalten</button></p>
+      <p id="note">Stimme und Bilder im Film sind mit KI erzeugt.</p>
       <p><strong>LIX Steuer ist ein Proof of Concept, kein fertiges Produkt.</strong> Version 0.4.0, 13,4 MB, für Windows&nbsp;11. <a href="#laden">Was Ihr PC braucht</a></p>
     </div>
+    <ul class="name">
+      <li><strong><b>L</b>okal.</strong> Die KI läuft auf Ihrem eigenen PC.</li>
+      <li><strong><b>I</b>ntelligent.</strong> Sie liest auch Scans und Handyfotos.</li>
+      <li><strong>e<b>X</b>akt.</strong> Gerechnet wird mit festem Code, nicht von der KI.</li>
+    </ul>
   </div>
 </header>
 
 <main id="inhalt">
   <section class="journey" id="ablauf">
     <div class="wrap">
-      <h2>Eine Rechnung vom Elektriker, vier Minuten später</h2>
+      <h2>Eine Rechnung vom Elektriker, drei Minuten später</h2>
+      <figure class="take">
+        <video class="loop" id="loop" muted playsinline loop preload="metadata" width="2000" height="1382" poster="assets/weg-breit.webp" aria-label="Aufnahme aus dem Programm: Die Rechnung von Elektro Platzhalter e.K. geht durch fünf Stationen. Am Ende wachsen die Instandhaltungskosten von Am Stadtpark 3 um 721,62 Euro.">
+          <source src="assets/weg-breit.mp4" type="video/mp4">
+        </video>
+        <figcaption>Aufnahme aus dem Programm mit erfundenen Belegen, Wartezeiten gekürzt. <button class="link" id="halt" type="button" hidden>Anhalten</button></figcaption>
+      </figure>
     </div>
     <div class="rail" id="rail">
       <div class="wrap track">
@@ -80,7 +95,7 @@
         <a class="stop" href="#archiv"><span class="dot"><svg aria-hidden="true"><use href="#i-archive"/></svg></span><b>Archiv</b><small>nach Sekunden</small></a>
         <a class="stop" href="#liest"><span class="dot"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><b>KI liest</b><small>innerhalb einer Minute</small></a>
         <a class="stop" href="#pruefung"><span class="dot"><svg aria-hidden="true"><use href="#i-rule"/></svg></span><b>Prüfung</b><small>direkt danach</small></a>
-        <a class="stop" href="#fertig"><span class="dot"><svg aria-hidden="true"><use href="#i-ok"/></svg></span><b>Fertig</b><small>nach etwa vier Minuten</small></a>
+        <a class="stop" href="#fertig"><span class="dot"><svg aria-hidden="true"><use href="#i-ok"/></svg></span><b>Fertig</b><small>nach zwei bis drei Minuten</small></a>
         <span class="leaf" id="leaf" aria-hidden="true"><i></i><em><svg><use href="#i-ok"/></svg></em></span>
       </div>
     </div>
