@@ -19,7 +19,8 @@
     "icon": ["icons/icon.ico", "icons/icon.png"],
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
-      "nsis": { "installMode": "currentUser", "languages": ["German"], "installerHooks": "installer.nsh" }
+      "nsis": { "installMode": "currentUser", "languages": ["German"], "installerHooks": "installer.nsh",
+        "installerIcon": "icons/icon.ico", "uninstallerIcon": "icons/icon.ico" }
     }
   }
 }

@@ -167,6 +167,12 @@ const scenes = {
     const before = await page.cell(HOUSE, REPAIR);
     assert.equal(await page.run(`document.getElementById("way").hidden`), true);
     assert.match(await page.text("#version"), /^Version \d+\.\d+\.\d+$/);
+    await page.size(1320, 480);
+    assert.equal(await page.run("document.documentElement.scrollHeight > innerHeight"), true);
+    for (const end of [0, 9999]) // the page is longer than the window, the version stays in sight
+      assert.equal(await page.run(`scrollTo(0, ${end}), document.getElementById("version").getBoundingClientRect().bottom <= innerHeight`), true, `version at ${end}`);
+    await page.run("scrollTo(0, 0)");
+    await page.size(1320, 1000);
     await world.drop({ name: "rechnung-elektro.pdf" });
     await page.look();
     assert.deepEqual(await page.stations(), { eingang: ["rechnung-elektro.pdf"] });

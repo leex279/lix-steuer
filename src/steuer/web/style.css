@@ -77,8 +77,8 @@ input::placeholder { color: var(--mute); opacity: 1; }
 
 .app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
 .rail {
-  display: flex; flex-direction: column; gap: 20px; padding: 18px 12px;
-  background: var(--rail); border-right: 1px solid var(--line);
+  position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px; height: 100vh; padding: 18px 12px;
+  overflow-y: auto; background: var(--rail); border-right: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-size: 15px; font-weight: 600; }
 .brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
@@ -434,7 +434,7 @@ progress::-moz-progress-bar { background: var(--main); }
 
 @media (max-width: 860px) {
   .app { display: block; }
-  .rail { flex-flow: row wrap; gap: 6px; padding: 12px 16px; border-right: 0; }
+  .rail { position: static; flex-flow: row wrap; gap: 6px; height: auto; padding: 12px 16px; border-right: 0; }
   .brand, .state { width: 100%; }
   nav { display: flex; flex-wrap: wrap; }
   nav h2, nav small { display: none; }
