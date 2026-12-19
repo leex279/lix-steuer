@@ -1,6 +1,6 @@
 # LIX
 
-[![Rechnung rein, Steuerübersicht raus: ein aufgeschnittener PC mit Leser, Prüfer, Chat und Archiv](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
+[![Rechnung rein, Steuerübersicht raus: die Startseite von LIX mit den fünf Stationen eines Belegs](https://leex279.github.io/lix-steuer/assets/og.jpg)](https://leex279.github.io/lix-steuer/)
 
 **[Film und Überblick](https://leex279.github.io/lix-steuer/)** · **[LIX-Setup.exe herunterladen](https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe)** · [LIX.zip](https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip)
 
