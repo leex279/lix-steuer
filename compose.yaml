@@ -28,7 +28,8 @@ services:
     networks: [converter]
 
   gotenberg:
-    image: docker.io/gotenberg/gotenberg:8.38
+    # Not 9: Paperless sends a field that 9 refuses, then no Office file gets into the archive.
+    image: docker.io/gotenberg/gotenberg:8.40
     restart: unless-stopped
     networks: [converter]
     command: ["gotenberg", "--chromium-disable-javascript=true", "--chromium-allow-list=^file:///tmp/.*"]
