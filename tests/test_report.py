@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from contextlib import contextmanager
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -13,7 +14,7 @@ import httpx
 import pytest
 from openpyxl import load_workbook
 
-from steuer import model, records, report
+from steuer import model, records, report, settings, worker
 from steuer.paperless import Paperless
 from steuer.settings import Settings
 
@@ -353,6 +354,23 @@ def test_state_folder_is_the_same_for_pc_and_container(config, monkeypatch):
     assert records.state_dir(config) == config.data_dir / "worker"
     monkeypatch.setenv("STEUER_IM_CONTAINER", "1")
     assert records.state_dir(config) == config.data_dir
+
+
+def test_writing_now_waits_for_the_worker(config, monkeypatch, capsys):
+    """Both write the same workbook and berichte.json."""
+    busy = []
+
+    @contextmanager
+    def alone(settings):
+        busy.append("start")
+        yield
+        busy.append("end")
+
+    monkeypatch.setattr(settings, "load", lambda: Settings(config.values | {"WORKER_TOKEN": "t", "PAPERLESS_URL": "x"}))
+    monkeypatch.setattr(worker, "alone", alone)
+    monkeypatch.setattr(report, "write_reports", lambda *args, **more: busy.append("write") or [2025])
+    assert report._run(None) == 0 and busy == ["start", "write", "end"]
+    assert "Steuer-2025.xlsx" in capsys.readouterr().out
 
 
 def test_state_holds_no_document_text(config):

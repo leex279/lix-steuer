@@ -9,6 +9,9 @@ const page = {
   info: null, // answer of /api/stand
   checked: 0, // when the checks were last asked for
   loaded: 0, // when numbers and documents were last asked for
+  refreshing: false,
+  stale: false, // whether something changed while numbers and documents were being asked for
+  arrived: [], // finished since then, they fly to their place
   offline: false,
   archive: true, // whether the archive answers
   numbers: null, // answer of /api/zahlen
@@ -20,11 +23,12 @@ const page = {
   undo: null,
   change: 0, // counts decisions, so that an older answer cannot bring a document back
   picture: null, // address of the shown picture
-  files: [],
   jobs: null, // answer of /api/auftrag
   timer: 0, // of the next look at the running task
-  place: null, // the property that gets more numbers, null for a new one
-  confirm: false, // whether the next click saves an address without a house number
+  excel: null, // the overview that is written right now, to be opened afterwards
+  places: null, // answer of /api/immobilien
+  open: null, // what is being changed under Verwaltung: { list, title, node }, title is null for something new
+  goal: null, // part of Verwaltung that was asked for
   boxes: null, // answer of /api/postfaecher
 };
 
@@ -143,6 +147,7 @@ const FINDINGS = {
   archiv: () => ["Das Archiv antwortet nicht", "Ansehen", "laeuft"], // seen by this page, not by a check
   dienste: () => ["Ein Dienst läuft nicht", "Ansehen", "laeuft"],
   pruefen: () => ["Das Archiv braucht einen Blick", "Ansehen", "laeuft"],
+  durchgang: () => ["Beim letzten Durchgang hat etwas nicht geklappt", "Ansehen", "laeuft"],
 };
 
 function findings() {
@@ -159,8 +164,8 @@ function renderState() {
     return make("li", { className: "bad" }, icon("warn"), make("span", {}, text, button));
   });
   const calm = (name, text) => items.push(make("li", {}, icon(name), text));
-  const reading = page.numbers && !isOff() ? page.numbers.reading : 0;
-  if (reading) calm("clock", reading === 1 ? "Ein Beleg wird gelesen" : `${reading} Belege werden gelesen`);
+  const { moving } = way.now;
+  if (moving && !isOff()) calm("clock", several(moving, "Ein Beleg ist unterwegs", "Belege sind unterwegs"));
   const fine = (name) => checks.lines.some((line) => line.check === name) && !findings().includes(name);
   if (!checks.time) calm("clock", "Wird gerade geprüft");
   else if (findings().includes("docker")) {
@@ -184,6 +189,7 @@ async function loadState(check) {
   page.info = await api(check ? "POST" : "GET", "/api/stand");
   document.title = page.info.name;
   $("name").textContent = page.info.name;
+  $("version").textContent = `Version ${page.info.version}`;
   $("chat").href = page.info.chat;
   $("archive").href = page.info.archive;
   renderState();
@@ -211,8 +217,10 @@ function headline() {
   }
   if (!page.numbers) return $("headline").textContent;
   const { counted, year, documents } = page.numbers;
-  if (!documents) return "Hier ist noch kein Beleg";
-  return `Alles erledigt, ${counted === 1 ? "ein Beleg zählt" : `${counted || "noch keine"} Belege zählen`} für ${year}`;
+  const busy = way.now.moving + way.now.halted > 0;
+  if (!documents) return busy ? "Die ersten Belege sind unterwegs" : "Hier ist noch kein Beleg";
+  const count = counted === 1 ? "ein Beleg zählt" : `${counted || "noch keine"} Belege zählen`;
+  return busy ? `${count[0].toUpperCase()}${count.slice(1)} für ${year}` : `Alles erledigt, ${count} für ${year}`;
 }
 
 function renderStart() {
@@ -253,7 +261,52 @@ function renderExcel() {
   const today = written && new Date(written).toDateString() === new Date().toDateString();
   const day = { day: "2-digit", month: "2-digit" };
   label.textContent = year > 0 ? `Excel ${year}` : "Excel";
-  time.textContent = !written ? "" : today ? clock(written) : new Date(written).toLocaleDateString("de-DE", day);
+  time.textContent = page.excel ? (page.excel.started ? "wird geschrieben" : "kommt gleich")
+    : !written ? "" : today ? clock(written) : new Date(written).toLocaleDateString("de-DE", day);
+}
+
+async function openExcel() {
+  // The overview appears by itself after every change. Who is faster gets it written now.
+  const year = excelYear();
+  if (!(year > 0)) {
+    open("berichte");
+    return;
+  }
+  if (page.excel) return;
+  try {
+    await api("POST", "/api/oeffnen", { what: "bericht", year });
+  } catch (error) {
+    if (error.status !== 404) {
+      say(error.message, "warn");
+      return;
+    }
+    page.excel = { year, asked: false, started: false };
+    renderExcel();
+    if (page.jobs && page.jobs.current) say(`Die Excel-Übersicht für ${year} kommt, sobald ${JOBS[page.jobs.current].name} fertig ist.`, "ok");
+    writeExcel();
+  }
+}
+
+async function writeExcel() {
+  // Called with every news about the tasks: starts when nothing else runs, and opens the file when it is written.
+  const wanted = page.excel;
+  const { current, jobs } = page.jobs;
+  if (!wanted || (current && current !== "excel")) return;
+  if (current) {
+    wanted.started = true;
+    renderExcel();
+  } else if (!wanted.started) {
+    if (wanted.asked) return;
+    wanted.asked = true;
+    await startJob("excel");
+    wanted.asked = false;
+  } else {
+    const { ok, lines } = jobs.excel;
+    page.excel = null;
+    renderExcel();
+    if (ok || lines.at(-1) === "Es wurde keine Übersicht geschrieben.") open("bericht", wanted.year);
+    else say(`Die Excel-Übersicht ließ sich nicht schreiben. ${lines.at(-1) || ""}`, "warn");
+  }
 }
 
 function renderNumbers() {
@@ -264,6 +317,7 @@ function renderNumbers() {
 
   const table = $("table").firstElementChild;
   const cell = (text, ...before) => make("td", { className: "n" }, ...before, text);
+  const at = (node, property, category) => Object.assign(node.dataset, { property: property || "", category }) && node;
   const head = (text, className) => make("th", { scope: "col", className }, text);
   table.style.minWidth = `${Math.max(920, 150 + 128 * (columns.length + 1))}px`;
   table.tHead.replaceChildren(
@@ -274,15 +328,15 @@ function renderNumbers() {
     const sum = cell(euro(row.surplus));
     sum.classList.add("e");
     return make("tr", { className: row.property ? "" : "loose" }, make("th", { scope: "row" }, name),
-      ...columns.map((c) => cell(euro(row.amounts[c.name]), mark(row.open[c.name], `${name}, ${c.short}`))), sum);
+      ...columns.map((c) => at(cell(euro(row.amounts[c.name]), mark(row.open[c.name], `${name}, ${c.short}`)), row.property, c.name)), sum);
   }));
   table.tFoot.replaceChildren(make("tr", {}, make("th", { scope: "row" }, "Alle Immobilien"),
     ...columns.map((c) => cell(euro(total.amounts[c.name]))), cell(`${euro(total.surplus)} €`)));
   $("table").hidden = !properties.length;
 
-  const strip = (title, items, place) => items.length
+  const strip = (title, items, place, goes) => items.length
     ? make("section", { className: "more" }, make("h2", {}, title), ...items.map((item) => make("span", {}, `${item.name || "Noch ohne Immobilie"} `,
-      mark(item.open, place(item)), make("b", {}, `${euro(item.amount)} €`))))
+      mark(item.open, place(item)), at(make("b", {}, `${euro(item.amount)} €`), ...goes(item)))))
     : null;
   const several = elsewhere.length > 1;
   const rest = elsewhere.length
@@ -292,29 +346,51 @@ function renderNumbers() {
       several ? " gehören in ein anderes Jahr oder haben noch keine Kategorie." : " gehört in ein anderes Jahr oder hat noch keine Kategorie.")
     : null;
   $("strips").replaceChildren(...[
-    strip("Anschaffung, nicht im Überschuss", purchase, (item) => `${item.name || "Noch ohne Immobilie"}, Anschaffung`),
-    strip("Außerhalb der Vermietung", outside, (item) => item.name),
+    strip("Anschaffung, nicht im Überschuss", purchase, (item) => `${item.name || "Noch ohne Immobilie"}, Anschaffung`,
+      (item) => [item.name, "Vermietung Anschaffung"]),
+    strip("Außerhalb der Vermietung", outside, (item) => item.name, (item) => ["", item.name]),
     rest,
   ].filter(Boolean));
 }
 
-async function loadNumbers() {
+async function loadNumbers(arrived = []) {
   const change = page.change;
   const year = localStorage.getItem("jahr");
   const numbers = await api("GET", `/api/zahlen${year ? `?jahr=${year}` : ""}`);
-  if (change !== page.change) return;
+  if (change !== page.change || year !== localStorage.getItem("jahr")) return;
   page.numbers = numbers;
-  renderNumbers();
-  if (!page.info) return;
-  renderState();
-  renderStart();
+  for (const d of page.documents || []) write(listRow(d.id).querySelector("small"), label(d)); // names other years
+  if (page.info) {
+    renderState();
+    renderStart();
+  }
+  const counted = arrived.filter((item) => item.goes.category && item.goes.year === numbers.year);
+  await Promise.all(counted.slice(0, MOST_FLIGHTS).map((item) => fly(item, placeOf(item.goes))));
+  renderNumbers(); // meanwhile there may be newer ones
+  if (page.numbers.year === numbers.year) showGrowth(counted);
 }
 
-async function refresh() {
+async function refresh(arrived = []) {
+  // One after the other: the numbers of a large archive take some seconds, and documents can arrive faster than that.
+  page.arrived.push(...arrived);
+  page.stale = true;
+  if (page.refreshing) return;
+  page.refreshing = true;
+  try {
+    while (page.stale) {
+      page.stale = false;
+      await refreshOnce(page.arrived.splice(0));
+    }
+  } finally {
+    page.refreshing = false;
+  }
+}
+
+async function refreshOnce(arrived) {
   // Numbers and documents as they are now. The form keeps what is in it.
   page.loaded = Date.now();
   try {
-    await Promise.all([loadNumbers(), loadDocuments()]);
+    await Promise.all([loadNumbers(arrived), loadDocuments(arrived)]);
     if (!page.archive) quiet(loadState(true)); // it answers again, so the last checks are old
     page.archive = true;
   } catch (error) {
@@ -325,6 +401,378 @@ async function refresh() {
   if (page.info) {
     renderState();
     renderStart();
+  }
+}
+
+// start: documents on their way ---------------------------------------------------
+
+// Icon, name, what is done there in a few words, and what happens there.
+const STATIONS = {
+  eingang: ["in", "Eingang", "Datei ist da", "Hier landet alles, was Sie hochladen oder in den Ordner Eingang legen, "
+    + "und jede Rechnung aus Ihren Postfächern. Nach ein paar Sekunden holt das Archiv die Datei ab."],
+  archiv: ["archive", "Archiv", "Text wird erkannt", "Das Archiv legt den Beleg sicher ab und macht aus Fotos und Scans lesbaren Text."],
+  ki: ["eye", "KI liest", "Absender, Betrag, Art", "Das Sprachmodell auf diesem PC liest Absender, Datum, Betrag und Art "
+    + "des Belegs. Es nimmt immer einen nach dem anderen."],
+  pruefung: ["rule", "Prüfung", "Regeln und Immobilie", "Feste Regeln ohne KI: Passt der Betrag, gibt es den Beleg schon, "
+    + "und zu welcher Immobilie gehört er?"],
+  fertig: ["ok", "Fertig", "zählt mit oder wartet", "Der Beleg zählt in den Zahlen mit, ist nur abgelegt oder braucht kurz Ihren Blick."],
+};
+const SHORT = { archiv: "Text wird erkannt", ki: "liest gerade", pruefung: "prüft gerade" };
+// What the person can do when something is stuck, by the word of the server.
+const WAYS_OUT = {
+  neustart: ["Neu starten", () => open("start")],
+  eingang: ["Eingang öffnen", () => open("eingang")],
+  schliessen: ["Schließen", (reason) => closeReason(reason)],
+};
+const SOON = "liegt im Eingang und wird gleich übernommen";
+const MOST_SHEETS = 6; // at one station
+const MOST_FLIGHTS = 5; // at the same moment
+
+const way = {
+  answer: null, // of /api/unterwegs
+  now: null, // what is drawn: the answer, the files of this browser, without what was closed
+  sending: [], // files this browser sends, until the server knows them
+  closed: JSON.parse(localStorage.getItem("geschlossen") || "[]"), // failures the person has seen
+  sheets: new Map(), // the drawn sheets, by key
+  known: new Set(), // keys of the last answer
+  moving: new Set(), // keys this page has shown at a station before "Fertig"
+  landed: new Set(), // documents that were at "Fertig". They come back when somebody changes them, but count only once
+  finished: new Set(), // what is already in list and numbers
+  station: null, // the one whose documents are listed
+  calm: false, // whether the page was hidden meanwhile
+  turn: 0,
+  timer: 0,
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const several = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
+const total = (reasons) => reasons.reduce((sum, reason) => sum + reason.count, 0);
+
+function write(node, text) {
+  if (node.textContent !== text) node.textContent = text; // the same text again would be read out again
+}
+
+function draw(box, state, parts) {
+  // Only what has changed: a button that is replaced every two seconds cannot be clicked.
+  const shown = JSON.stringify(state);
+  if (box.dataset.shown === shown) return;
+  box.dataset.shown = shown;
+  box.replaceChildren(...parts().filter(Boolean));
+}
+
+async function watchWay() {
+  clearTimeout(way.timer);
+  if (document.hidden) return;
+  const turn = ++way.turn;
+  let answer = null;
+  try {
+    answer = await api("GET", "/api/unterwegs");
+  } catch (error) {
+    if (error.status === undefined) throw error;
+    if (error.status === 401) return;
+    if (!error.status) answer = way.answer; // the server is being renewed
+  }
+  if (turn !== way.turn) return;
+  takeWay(answer);
+  way.timer = setTimeout(watchWay, way.now.moving ? 2000 : 5000);
+}
+
+function takeWay(answer) {
+  const items = answer ? answer.items : [];
+  adopt(items);
+  way.answer = answer;
+  way.known = new Set(items.map((item) => item.key));
+  const arrived = [];
+  let news = false;
+  for (const item of items) {
+    if (item.station !== "fertig") {
+      way.moving.add(item.key);
+      continue;
+    }
+    const result = JSON.stringify([item.key, item.text, item.amount, item.goes]);
+    news = news || !way.finished.has(result);
+    way.finished.add(result);
+    const moved = way.moving.delete(item.key);
+    if (moved && !way.calm && !way.landed.has(item.document)) arrived.push(item);
+    if (item.document) way.landed.add(item.document);
+  }
+  way.calm = false;
+  renderWay();
+  if (answer && !answer.archive) page.archive = false;
+  if (page.info) {
+    renderState();
+    renderStart();
+  }
+  if (news || (answer && answer.archive && !page.archive)) refresh(arrived);
+}
+
+function adopt(items) {
+  // A file from this browser becomes the document of the server, with the same sheet.
+  for (const file of way.sending.filter((f) => f.sent)) {
+    const item = items.find(({ key }) => !way.known.has(key) && key.slice(0, key.lastIndexOf("#")) === file.name);
+    if (!item && Date.now() - file.sent < 10_000) continue;
+    way.sending.splice(way.sending.indexOf(file), 1);
+    if (!item) continue;
+    way.known.add(item.key);
+    way.moving.add(item.key);
+    const sheet = way.sheets.get(file.key);
+    way.sheets.delete(file.key);
+    if (sheet) way.sheets.set(item.key, sheet);
+  }
+}
+
+function onTheWay() {
+  const answer = way.answer || { items: [], stations: {}, stuck: [] };
+  const open = (id) => !way.closed.includes(id);
+  const stuck = [];
+  for (const reason of answer.stuck) {
+    const left = reason.items && reason.items.filter(([id]) => open(id));
+    if (!left) stuck.push(reason);
+    else if (left.length) stuck.push({ ...reason, items: left, name: left[0][1], count: left.length });
+  }
+  for (const file of way.sending.filter((f) => f.state === "stuck")) {
+    const same = stuck.find((reason) => reason.mine && reason.text === file.text);
+    if (same) same.count += 1;
+    else stuck.push({ mine: true, station: "eingang", text: file.text, action: "schliessen", name: file.name, count: 1 });
+  }
+  const at = Object.fromEntries(Object.keys(STATIONS).map((station) => [station, answer.stations[station] || 0]));
+  at.eingang += way.sending.length;
+  at.archiv -= answer.stuck.flatMap((reason) => reason.items || []).filter(([id]) => !open(id)).length;
+  const halted = total(stuck);
+  return {
+    items: [...way.sending, ...answer.items.filter((item) => open(item.goes.task))],
+    stuck, at, halted,
+    moving: Object.values(at).reduce((sum, n) => sum + n) - at.fertig - halted,
+  };
+}
+
+function closeReason(reason) {
+  if (reason.mine) way.sending = way.sending.filter((file) => file.state !== "stuck" || file.text !== reason.text);
+  else {
+    way.closed = [...way.closed, ...reason.items.map(([id]) => id)].slice(-500);
+    localStorage.setItem("geschlossen", JSON.stringify(way.closed));
+  }
+  renderWay();
+  renderStart();
+}
+
+function prepareWay() {
+  Object.entries(STATIONS).forEach(([station, [name, title]], place) => {
+    const stop = make("button", {
+      type: "button", className: "stop", id: `at-${station}`, "aria-expanded": "false", "aria-controls": "about",
+      onclick: () => {
+        way.station = way.station === station ? null : station;
+        renderWay();
+      },
+    }, make("span", { className: "dot" }, icon(name)), make("b", {}, title), make("small"));
+    stop.style.left = `${place * 20}%`;
+    $("track").append(stop);
+  });
+  const narrow = matchMedia("(max-width: 860px)");
+  narrow.onchange = renderWay;
+  way.narrow = () => narrow.matches;
+}
+
+function renderWay() {
+  way.now = onTheWay();
+  const { items, stuck, at, halted, moving } = way.now;
+  $("way").hidden = !items.length;
+  const [title, side] = $("way").firstElementChild.children;
+  write(title, halted ? several(halted, "Ein Beleg kommt nicht weiter", "Belege kommen nicht weiter")
+    : moving ? several(moving, "Ein Beleg ist unterwegs", "Belege sind unterwegs") : "Alles ist durch");
+  write(side, halted ? (moving ? "Alles andere läuft weiter." : "")
+    : moving && at.fertig ? several(at.fertig, "Einer ist schon fertig", "sind schon fertig") : "");
+  for (const node of $("track").querySelectorAll(".more-of")) node.remove();
+  const drawn = new Set(Object.keys(STATIONS).flatMap(renderStation));
+  for (const [key, sheet] of way.sheets) {
+    if (drawn.has(key)) continue;
+    way.sheets.delete(key);
+    sheet.style.opacity = 0;
+    setTimeout(() => sheet.remove(), 500);
+  }
+  draw($("halted"), stuck, () => stuck.map(stuckRow));
+  $("halted").hidden = !stuck.length;
+  $("now").hidden = way.station !== null;
+  $("about").hidden = way.station === null;
+  renderDoing();
+  renderEnded();
+  renderAbout();
+}
+
+function renderStation(station, place) {
+  // The document at work stands in the middle, the queue as a pile on its left, stuck and finished ones on its right.
+  const { items, stuck, at } = way.now;
+  const here = (state) => items.filter((item) => item.station === station && item.state === state);
+  const [work, wait, done] = ["work", "wait", "done"].map(here);
+  const count = at[station];
+  const bad = total(stuck.filter((reason) => reason.station === station));
+  const queue = count - bad - work.length;
+  const looks = done.filter((item) => item.action === "beleg").length;
+  const waiting = station === "fertig" && looks && done.length === count ? several(looks, "einer braucht Ihren Blick", "brauchen Ihren Blick") : "";
+
+  const stop = $(`at-${station}`);
+  stop.classList.toggle("on", work.length > 0 || (station === "eingang" && queue > 0));
+  stop.classList.toggle("halt", bad > 0 || (looks > 0 && looks === count));
+  stop.classList.toggle("has", station === "fertig" && count > 0);
+  stop.setAttribute("aria-expanded", way.station === station);
+  write(stop.querySelector("small"), !count ? STATIONS[station][2]
+    : station === "fertig" ? waiting || `${count} fertig`
+      : bad && !work.length ? several(bad, "einer hängt", "hängen")
+        : station === "eingang" ? several(count - bad, "eine Datei", "Dateien")
+          : queue ? several(queue, "einer wartet", "warten") : SHORT[station]);
+
+  const front = [...work, ...here("stuck"), ...done].slice(0, MOST_SHEETS);
+  const pile = wait.slice(0, MOST_SHEETS - front.length);
+  // On a phone the last station stands close to the edge of the panel.
+  const [first, gap, room] = !way.narrow() ? [40, 8, 42] : station === "fertig" ? [8, 3, 6] : [14, 3, 12];
+  const step = Math.min(station === "fertig" ? 14 : 40, room / Math.max(1, front.length - 2));
+  front.forEach((item, k) => placeSheet(item, place, k ? first + (k - 1) * step : 0, 20 - k, !k));
+  const start = front.length ? -first : (pile.length - 1) * gap / 2;
+  pile.forEach((item, k) => placeSheet(item, place, start - k * gap, 13 - k, pile.length === 1 && !front.length));
+  if (count > MOST_SHEETS) {
+    const more = make("span", { className: "more-of" }, `+${count - front.length - pile.length}`);
+    more.style.left = `calc(${place * 20 + 10}% + ${(pile.length ? -1 : 1) * (first + (way.narrow() ? 19 : 16))}px)`;
+    $("track").append(more);
+  }
+  return [...front, ...pile].map((item) => item.key);
+}
+
+function placeSheet(item, place, offset, level, named) {
+  let sheet = way.sheets.get(item.key);
+  const left = `calc(${place * 20 + 10}% + ${offset}px)`;
+  if (!sheet) {
+    sheet = make("div", { className: "leaf" }, make("i"), make("em"), make("span"));
+    sheet.style.left = place ? left : "17px";
+    sheet.style.opacity = 0;
+    $("track").append(sheet);
+    way.sheets.set(item.key, sheet);
+    sheet.getBoundingClientRect(); // so that the way from there is seen
+  } else if (sheet.dataset.station !== item.station && !still()) {
+    sheet.animate([{ transform: "none" }, { transform: "translateY(-13px)" }, { transform: "none" }], { duration: 950, easing: "ease-in-out" });
+  }
+  const kind = { work: "work", wait: "", stuck: "halt", done: item.action === "beleg" ? "look" : "good" }[item.state];
+  sheet.dataset.station = item.station;
+  sheet.className = `leaf ${kind}${/\.(jpe?g|png|heic|webp|tiff?|gif)#/i.test(item.key) ? " photo" : ""}`;
+  write(sheet.querySelector("em"), { halt: "!", look: "!", good: "✓" }[kind] || "");
+  write(sheet.querySelector("span"), named ? item.name : "");
+  sheet.style.left = left;
+  sheet.style.opacity = 1;
+  sheet.style.zIndex = level;
+}
+
+function stuckRow(reason) {
+  const { name, count, station, text, action } = reason;
+  const who = count === 1 ? name : `${name} und ${several(count - 1, "ein weiterer", "weitere")}`;
+  const waits = station === "ki" ? (count === 1 ? " wartet" : " warten") : "";
+  const [label, run] = WAYS_OUT[action];
+  return make("li", {}, icon("warn"), make("span", {}, make("b", {}, who), `${waits}: ${text}`),
+    make("button", { type: "button", className: "sec", onclick: () => run(reason) }, label));
+}
+
+function renderDoing() {
+  const { items, stuck, at } = way.now;
+  const item = ["ki", "pruefung", "archiv", "eingang"].map((s) => items.find((i) => i.station === s && i.state === "work")).find(Boolean);
+  const queue = at.ki - total(stuck.filter((reason) => reason.station === "ki")) - (item && item.station === "ki" ? 1 : 0);
+  const late = items.find((i) => i.station === "eingang" && i.state === "wait" && i.text !== SOON);
+  const state = item ? [item.name, item.text, queue] : [items.some((i) => i.state === "wait"), stuck.length, queue, late && late.name];
+  draw($("doing"), state, () => {
+    if (item) {
+      const after = queue > 0 ? `Danach ${queue === 1 ? "wartet noch ein Beleg" : `warten noch ${queue} Belege`} auf die KI.` : STATIONS[item.station][2];
+      return [make("b", {}, item.name), `${item.station === "archiv" ? ": " : " "}${item.text}.`, make("small", {}, after)];
+    }
+    if (queue > 0) return [queue === 1 ? "Ein Beleg wartet auf die KI." : `${queue} Belege warten auf die KI.`];
+    if (late) return [make("b", {}, late.name), ` ${late.text}.`];
+    if (state[0]) return ["Neue Belege sind da und werden gleich übernommen."];
+    return [stuck.length ? "Gerade geht es hier nicht weiter. Es ist nichts verloren." : "Gerade ist nichts unterwegs."];
+  });
+}
+
+function saidOf(item) {
+  const { year } = item.goes;
+  return year && page.numbers && year !== page.numbers.year ? `${item.text}, Steuerjahr ${year}` : item.text;
+}
+
+function renderEnded() {
+  const done = way.now.items.filter((item) => item.state === "done").slice(0, 3);
+  const before = way.ended || [];
+  way.ended = done.map((item) => item.key);
+  draw($("ended"), done.map((item) => [item.key, item.name, saidOf(item), item.amount]), () => (done.length ? done.map((item) => {
+    const look = item.action === "beleg";
+    return make("li", { className: `${look ? "ask" : ""} ${before.includes(item.key) ? "" : "new"}` }, icon(look ? "warn" : "ok"),
+      make("b", {}, item.name), make("span", { className: "n" }, item.amount ? `${euro(item.amount)} €` : ""),
+      make("span", {}, saidOf(item), look ? " " : null,
+        look ? make("button", { type: "button", className: "link", onclick: () => choose([item.goes.document]) }, "Ansehen") : null));
+  }) : [make("li", { className: "none" }, "Noch keiner")]));
+}
+
+function renderAbout() {
+  if (way.station === null) return;
+  const order = ["work", "stuck", "done", "wait"];
+  const here = way.now.items.filter((item) => item.station === way.station).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state)).slice(0, 8);
+  const more = way.now.at[way.station] - here.length;
+  draw($("about"), [way.station, here.map((item) => [item.name, saidOf(item)]), more], () => [
+    make("p", {}, STATIONS[way.station][3]),
+    make("button", { type: "button", className: "link", onclick: () => $(`at-${way.station}`).click() }, "Schließen"),
+    make("ul", {}, ...here.map((item) => make("li", {}, make("b", {}, item.name), make("span", {}, item.state === "stuck" ? "kommt nicht weiter" : saidOf(item)))),
+      more > 0 ? make("li", {}, make("span", {}, `und ${several(more, "ein weiterer", "weitere")}`)) : null,
+      here.length ? null : make("li", {}, make("span", {}, "Gerade ist hier kein Beleg."))),
+  ]);
+}
+
+// start: from "Fertig" to where a document counts ------------------------------------
+
+function settled(animations) {
+  // In a hidden window an animation may never end, and nothing on this page may wait for one.
+  return Promise.race([Promise.allSettled(animations.map((animation) => animation.finished)), sleep(1500)]);
+}
+
+async function fly(item, target, box = target) {
+  const sheet = way.sheets.get(item.key);
+  if (!sheet || !target || still() || document.hidden) return;
+  await settled(sheet.getAnimations()); // it may still be on its way to "Fertig"
+  const [from, to, inside] = [sheet, target, box].map((node) => node.getBoundingClientRect());
+  if (!to.width || to.top < Math.max(0, inside.top) || to.bottom > Math.min(innerHeight, inside.bottom)) return;
+  const copy = sheet.cloneNode(true);
+  copy.classList.add("flying");
+  copy.style.left = `${from.left}px`;
+  copy.style.top = `${from.top}px`;
+  copy.lastElementChild.remove(); // the name stays
+  document.body.append(copy);
+  const x = to.left + to.width / 2 - from.left - from.width / 2;
+  const y = to.top + to.height / 2 - from.top - from.height / 2;
+  await settled([copy.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${x * 0.35}px, ${y * 0.25 - 34}px) scale(1.08)`, opacity: 1, offset: 0.35 },
+    { transform: `translate(${x}px, ${y}px) scale(.45)`, opacity: 0.25 },
+  ], { duration: 1050, easing: "cubic-bezier(.45, 0, .3, 1)" })]);
+  copy.remove();
+}
+
+function placeOf({ property, category }) {
+  // Names are free text, so they are compared and never become part of a selector.
+  return [...document.querySelectorAll("[data-category]")]
+    .find((cell) => cell.dataset.category === category && cell.dataset.property === (property || ""));
+}
+
+function light(node, ...more) {
+  node.classList.add("fresh");
+  node.prepend(...more);
+  setTimeout(() => {
+    node.classList.remove("fresh");
+    for (const part of more) part.remove();
+  }, 4600);
+}
+
+function showGrowth(items) {
+  const grown = new Map();
+  for (const { goes, amount } of items) {
+    const cell = placeOf(goes);
+    if (cell && amount) grown.set(cell, (grown.get(cell) || 0) + Math.round(Number(amount) * 100));
+  }
+  for (const [cell, cents] of grown) {
+    const text = `${cents < 0 ? "" : "+"}${euro((cents / 100).toFixed(2))}`;
+    light(cell, make("span", { className: "plus", "aria-hidden": "true" }, text));
   }
 }
 
@@ -348,20 +796,24 @@ function typed() {
   return Object.fromEntries(NAMES.map((name) => [name, $("form")[name].value]));
 }
 
+function edited() {
+  const now = typed();
+  return NAMES.some((name) => now[name] !== page.current.values[name]);
+}
+
 function keepDraft() {
   if (!page.current) return;
-  const now = typed();
-  const { id, values } = page.current;
-  if (NAMES.some((name) => now[name] !== values[name])) page.drafts.set(id, { document: page.current, values: now });
-  else page.drafts.delete(id);
+  if (edited()) page.drafts.set(page.current.id, { document: page.current, values: typed() });
+  else page.drafts.delete(page.current.id);
 }
 
 function fill(select, names, value, empty) {
   const options = names.map((name) => make("option", { value: name, textContent: name }));
   if (value && !names.includes(value)) options.unshift(make("option", { value, textContent: value }));
   if (empty) options.unshift(make("option", { value: "", textContent: empty }));
-  select.replaceChildren(...options);
-  select.value = value;
+  const same = options.length === select.length && options.every((option, k) => option.isEqualNode(select.options[k]));
+  if (!same) select.replaceChildren(...options); // the person may have it open right now
+  if (select.value !== value) select.value = value;
 }
 
 function fillChoices(values) {
@@ -383,6 +835,7 @@ function select(document) {
   const values = draft ? draft.values : document.values;
   const form = $("form");
   $("reason").textContent = document.reason;
+  renderHit();
   fillChoices(values);
   for (const name of NAMES) form[name].value = values[name];
   $("link").href = document.link;
@@ -404,22 +857,36 @@ function label(document) {
 }
 
 function renderList() {
+  const focused = $("list").contains(document.activeElement) && document.activeElement.parentNode.dataset.id;
   $("list").replaceChildren(...page.documents.map((document) => {
     const item = make("li", {}, make("button", { type: "button", onclick: () => openDocument(document) },
       make("b", {}, document.sender || "Absender unbekannt"),
       make("b", { className: "n" }, document.values.gross || "ohne Betrag"), make("small", {}, label(document))));
+    item.dataset.id = document.id;
     if (page.current && page.current.id === document.id) item.setAttribute("aria-current", "true");
     return item;
   }));
+  if (focused && listRow(focused)) listRow(focused).firstElementChild.focus();
 }
 
-async function loadDocuments() {
+function listRow(id) {
+  return [...$("list").children].find((item) => item.dataset.id === String(id));
+}
+
+async function loadDocuments(arrived = []) {
   const change = page.change;
   const answer = await api("GET", "/api/belege/offen");
   if (change !== page.change) return; // asked before the last decision
   page.choices = answer;
   takeDocuments(answer.documents);
+  renderHit();
+  if (page.places) renderPlaces();
   if (page.info) renderStart(); // the numbers of a large archive take longer, the list does not wait for them
+  await Promise.all(arrived.filter((item) => item.goes.document).slice(0, MOST_FLIGHTS).map(async (item) => {
+    await fly(item, listRow(item.goes.document), $("list"));
+    const row = listRow(item.goes.document);
+    if (row) light(row);
+  }));
 }
 
 function takeDocuments(documents) {
@@ -428,9 +895,13 @@ function takeDocuments(documents) {
   for (const d of kept) fresh.delete(d.id);
   page.documents = [...kept, ...fresh.values()];
   for (const id of page.drafts.keys()) if (!page.documents.some((d) => d.id === id)) page.drafts.delete(id);
-  const still = page.current && page.documents.some((d) => d.id === page.current.id);
-  if (still) {
-    // The form stays as it is. Only the choices may have grown, for example by a new property.
+  const now = page.current && page.documents.find((d) => d.id === page.current.id);
+  const looks = (d) => JSON.stringify([d.values, d.reason]);
+  if (now && !edited() && looks(now) !== looks(page.current)) {
+    page.drafts.delete(now.id);
+    select(now); // it has got its property meanwhile, for example
+  } else if (now) {
+    // What somebody has typed stays. Only the choices may have grown, for example by a new property.
     fillChoices(typed());
     renderList();
   } else {
@@ -438,6 +909,86 @@ function takeDocuments(documents) {
     renderList();
     if (page.documents.length) select(page.documents[0]);
   }
+}
+
+// a house that is missing in the list -----------------------------------------------
+
+function renderHit() {
+  // Above the form, because without this house the document cannot be confirmed.
+  const { suggestions, homeless } = page.choices;
+  const id = page.current ? page.current.id : 0;
+  const hit = suggestions.find((s) => s.documents.includes(id));
+  const ask = homeless.includes(id);
+  const card = $("hit");
+  card.hidden = !hit && !ask;
+  $("reason").hidden = !card.hidden && page.choices.told.includes(id);
+  const shown = JSON.stringify(hit || ask);
+  if (card.hidden || card.dataset.shown === shown) return;
+  card.dataset.shown = shown; // a button that is replaced cannot be clicked
+  if (ask) {
+    card.replaceChildren(
+      make("p", {}, "Hier steht vielleicht eine Immobilie, die in Ihrer Liste noch fehlt. Damit nicht Ihr eigenes Zuhause vorgeschlagen wird: Wo wohnen Sie selbst?"),
+      make("div", { className: "row2" }, button("Eigene Adresse eintragen", async () => {
+        go("eigene");
+        if (await quiet(loadPlaces().then(() => true))) openOwn();
+      }, { kind: "pri" })));
+    return;
+  }
+  const many = hit.documents.length;
+  card.replaceChildren(
+    make("p", {}, "Diese Immobilie fehlt noch in Ihrer Liste. Gehört sie Ihnen und ist vermietet?"),
+    make("strong", {}, [hit.address, hit.place].filter(Boolean).join("\n")),
+    make("p", {}, "Im Beleg steht: ", make("q", {}, hit.line)),
+    ...(many > 1 ? [make("p", {}, `Steht auf ${many} Belegen.`)] : []),
+    make("div", { className: "row2" }, button("Als Immobilie anlegen", (event) => createPlace(hit, event.target), { kind: "pri" }),
+      button("Vorher ändern", () => editHit(hit)), button("Nicht meine", (event) => refuse(hit, event.target))));
+}
+
+async function createPlace(hit, pressed) {
+  if (!/\d/.test(hit.address) || !/^\d{5} \S/.test(hit.place)) {
+    editHit(hit);
+    return;
+  }
+  pressed.disabled = true;
+  try {
+    const entry = { name: hit.address, addresses: [hit.address], place: hit.place, numbers: [] };
+    takePlaces(await api("POST", "/api/immobilien", { seen: null, entry }));
+    say(`${hit.address} ist angelegt. ${hit.documents.length > 1 ? "Ihre Belege werden" : "Der Beleg wird"} jetzt zugeordnet.`, "ok");
+    watchJobs();
+  } catch (error) {
+    if (error.status === undefined) throw error;
+    if (error.data && error.data.fields) editHit(hit, error.data.fields); // for example a house with this name in another town
+    else say(error.message, "warn");
+  } finally {
+    pressed.disabled = false;
+  }
+}
+
+async function editHit(hit, fields = {}) {
+  go("immobilien");
+  if (!await quiet(loadPlaces().then(() => true))) return;
+  openPlace(null, { name: hit.address, addresses: [hit.address], place: hit.place, numbers: [], offered: hit.numbers });
+  showProblems(page.open.node.firstChild, fields);
+}
+
+async function refuse(hit, pressed) {
+  pressed.disabled = true;
+  try {
+    await api("POST", "/api/vorschlaege/ablehnen", { address: hit.address });
+    keepHits((other) => other !== hit);
+    watchJobs(); // what waited for nothing else counts now
+  } catch (error) {
+    if (error.status === undefined) throw error;
+    say(error.message, "warn");
+  } finally {
+    pressed.disabled = false;
+  }
+}
+
+function keepHits(wanted) {
+  page.choices.suggestions = page.choices.suggestions.filter(wanted);
+  renderHit();
+  if (page.places) renderPlaces();
 }
 
 async function showPicture(document) {
@@ -477,11 +1028,12 @@ async function showPicture(document) {
 
 function showProblems(form, fields) {
   // What is wrong stands below its field and is read out with it.
-  const known = [...form.elements].filter((field) => field.name && field.nextElementSibling);
+  const below = (field) => (field.closest(".chips") || field).nextElementSibling;
+  const known = [...form.elements].filter((field) => field.name && below(field));
   for (const field of known) {
     const { name } = field;
-    const text = field.nextElementSibling;
-    text.id = `${form.id}-${name}`;
+    const text = below(field);
+    text.id = `${form.id || "edit"}-${name}`;
     text.textContent = fields[name] || "";
     text.hidden = !fields[name];
     if (fields[name]) {
@@ -598,52 +1150,31 @@ async function undo() {
 
 // new documents -----------------------------------------------------------------
 
-function renderFiles() {
-  $("files").hidden = !page.files.length;
-  $("files").firstElementChild.replaceChildren(...page.files.map((file) => make("li", { className: file.ok === false ? "bad" : "" },
-    icon(file.ok === undefined ? "clock" : file.ok ? "ok" : "warn"), make("b", {}, file.name), make("span", {}, file.text))));
-}
+let sentFiles = 0;
 
 async function addFiles(files, folders = []) {
   location.hash = "#start";
-  const entries = files.map((file) => ({ name: file.name, text: "wird übertragen", file }));
-  page.files.push(...entries);
-  renderFiles();
+  const entries = files.map((file) => ({
+    key: `${file.name}#neu${++sentFiles}`, name: file.name, station: "eingang", state: "work", text: "wird übertragen", goes: {}, file,
+  }));
+  way.sending.push(...entries);
+  renderWay();
   for (const entry of entries) {
     try {
       if (folders.includes(entry.name)) throw new Error("Einen Ordner bitte unter Verwaltung einlesen.");
       if (entry.file.size > page.info.max_upload) throw new Error("Die Datei ist zu groß, möglich sind 200 MB.");
-      const answer = await api("POST", `/api/belege?name=${encodeURIComponent(entry.name)}`, entry.file);
-      entry.text = "wird ins Archiv aufgenommen";
-      follow(entry, answer.task);
+      const { name } = await api("POST", `/api/belege?name=${encodeURIComponent(entry.name)}`, entry.file);
+      Object.assign(entry, { name, state: "wait", text: SOON, sent: Date.now() });
     } catch (error) {
-      entry.ok = false;
-      entry.text = error.message;
+      if (error.status === undefined && error.constructor !== Error) throw error;
+      Object.assign(entry, { state: "stuck", text: error.message });
     }
     delete entry.file;
-    renderFiles();
+    renderWay();
+    renderStart();
+    if (entry === entries[0]) quiet(watchWay()); // from then on it asks often enough by itself
   }
-}
-
-async function follow(entry, task) {
-  // A long scan takes the archive minutes, so no request waits for it.
-  for (;;) {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    try {
-      const answer = await api("GET", `/api/belege/aufnahme/${task}`);
-      if (!answer.done) continue;
-      entry.ok = answer.ok;
-      entry.text = answer.text;
-      break;
-    } catch (error) {
-      if (!error.status || error.status === 503) continue;
-      entry.ok = false;
-      entry.text = error.message;
-      break;
-    }
-  }
-  renderFiles();
-  refresh();
+  quiet(watchWay());
 }
 
 function watchForFiles() {
@@ -670,10 +1201,6 @@ function watchForFiles() {
   $("chosen").onchange = () => {
     addFiles([...$("chosen").files]);
     $("chosen").value = "";
-  };
-  $("files").lastElementChild.onclick = () => {
-    page.files = page.files.filter((file) => file.ok === undefined);
-    renderFiles();
   };
 }
 
@@ -704,13 +1231,17 @@ const JOBS = {
     name: "die Prüfung", running: "Die offenen Belege werden noch einmal geprüft",
     ok: "Die offenen Belege sind noch einmal geprüft.", failed: "Die Prüfung hat nicht geklappt.",
   },
+  excel: { name: "die Excel-Übersicht" },
   uebernehmen: {
     name: "das Übernehmen",
-    running: "Gespeichert. Die neuen Angaben werden übernommen, das dauert etwa zwei Minuten.",
+    running: "Gespeichert. Ihre Belege werden neu zugeordnet.",
+    soon: "Gespeichert. Die neuen Angaben werden noch überall übernommen.",
+    late: "Ihre Belege sind neu zugeordnet. Der Belegleser wird noch angepasst, Sie können weiterarbeiten.",
     ok: "Gespeichert und übernommen. Die offenen Belege sind noch einmal geprüft.",
     failed: "Gespeichert, aber noch nicht überall übernommen.",
   },
 };
+const LAST = 3; // step of "uebernehmen", before it the documents have everything new
 const COUNT = /^(\d+) von (\d+) Dateien$/;
 
 function whatToShow(name, job) {
@@ -725,6 +1256,7 @@ function whatToShow(name, job) {
   const again = { text: "Weiter einlesen", run: () => startJob("import", job.folder) };
 
   if (job.running) {
+    if (name === "uebernehmen" && job.step >= LAST) return { title: job.failed ? texts.soon : texts.late };
     if (name !== "import") return { title: texts.running };
     return { title: counted ? `${counted} übernommen` : texts.running, count, buttons: [{ text: "Anhalten", run: stopJob }] };
   }
@@ -780,14 +1312,18 @@ function renderJobs() {
 
 function takeJobs(answer) {
   const before = page.jobs && page.jobs.current;
+  const applied = ({ jobs }) => (jobs.uebernehmen && jobs.uebernehmen.step >= LAST ? jobs.uebernehmen.started : 0);
+  const assigned = page.jobs && applied(answer) > applied(page.jobs);
   page.jobs = answer;
   renderJobs();
-  if (before && before !== answer.current) {
-    // Sums, documents, checks and choices may all be different now.
-    refresh();
-    quiet(loadState(true));
-    if (before === "uebernehmen") quiet(loadPlaces());
-  }
+  writeExcel();
+  const ended = before && before !== answer.current;
+  if (!ended && !assigned) return;
+  // Sums, documents and choices may all be different now, and at the end the checks too.
+  refresh();
+  quiet(watchWay());
+  if (ended) quiet(loadState(true));
+  if (page.places && (assigned || before === "uebernehmen")) quiet(loadPlaces());
 }
 
 async function watchJobs() {
@@ -817,21 +1353,224 @@ async function stopJob() {
 
 // Verwaltung: properties and mailboxes --------------------------------------------
 
-function row(title, text, button, run) {
-  return make("li", {}, make("span", {}, make("b", {}, title), make("small", {}, text)),
-    make("button", { type: "button", className: "sec", textContent: button, "aria-label": `${button}: ${title}`, onclick: run }));
+function button(text, run, { kind = "sec", about = "" } = {}) {
+  return make("button", { type: "button", className: kind, textContent: text, "aria-label": about ? `${text}: ${about}` : text, onclick: run });
+}
+
+function row(title, text, ...buttons) {
+  return make("li", {}, make("span", {}, make("b", {}, title), make("small", {}, text)), ...buttons);
+}
+
+function change(list, title, node) {
+  // Only one thing is changed at a time, in the place of its row.
+  const before = page.open;
+  const at = before && [...$(before.list).children].indexOf(before.node);
+  page.open = node && { list, title, node: make("li", { className: "open" }, node) };
+  if (page.places) renderPlaces();
+  if (page.boxes) renderBoxes();
+  if (node || !before) return;
+  // The keyboard goes on where the form was.
+  const there = $(before.list).children[at];
+  const next = there ? there.querySelector("button") : { places: $("new-place"), boxes: $("new-box") }[before.list];
+  if (next) next.focus();
+}
+
+function showRows(list, rows) {
+  // A form that is open is never taken out of the page, so that the cursor stays in it.
+  const open = page.open && page.open.list === list.id ? page.open : null;
+  const nodes = rows.map(([title, make]) => (open && open.title === title ? open.node : make()));
+  if (open && !nodes.includes(open.node)) nodes.push(open.node);
+  if (!open || !list.contains(open.node)) {
+    list.replaceChildren(...nodes);
+    return;
+  }
+  for (const child of [...list.children]) if (child !== open.node) child.remove();
+  const at = nodes.indexOf(open.node);
+  open.node.before(...nodes.slice(0, at));
+  open.node.after(...nodes.slice(at + 1));
+}
+
+function sure(text, yes, run, no) {
+  return make("div", { className: "sure", role: "group", "aria-label": yes },
+    make("p", {}, text), make("div", { className: "row2" }, button(yes, run, { kind: "pri" }), button("Doch nicht", no)));
 }
 
 async function loadPlaces() {
-  showPlaces((await api("GET", "/api/immobilien")).properties);
+  takePlaces(await api("GET", "/api/immobilien"));
 }
 
-function showPlaces(properties) {
-  $("places").replaceChildren(...properties.map((p) => {
-    const numbers = p.numbers === 1 ? "1 Nummer" : `${p.numbers || "noch keine"} Nummern`;
-    const about = [...p.addresses.filter((address) => address !== p.name), p.place, numbers];
-    return row(p.name, about.filter(Boolean).join(", "), "Nummer ergänzen", () => openPlace(p));
-  }));
+function takePlaces(answer) {
+  page.places = answer;
+  // The archive is asked again only after all steps, a house that is in the list by now is no suggestion before that.
+  const listed = new Set(answer.properties.flatMap((p) => [p.name, ...p.addresses]));
+  if (page.choices) keepHits((hit) => !listed.has(hit.address));
+  else renderPlaces();
+}
+
+function renderPlaces() {
+  const { properties, own } = page.places;
+  const creating = Boolean(page.open && page.open.list === "places" && page.open.title === null);
+  const missing = creating || !page.choices ? [] : page.choices.suggestions;
+  const where = ({ documents: [first, ...more] }) => {
+    if (more.length) return `${more.length + 1} Belegen`;
+    const { sender } = page.documents.find((d) => d.id === first) || {};
+    return sender ? `einem Beleg von ${sender}` : "einem Beleg";
+  };
+  const suggested = missing.map((hit) => [hit, () => {
+    const item = row([hit.address, hit.place].filter(Boolean).join(", "), `Steht auf ${where(hit)} und fehlt in Ihrer Liste.`,
+      button("Anlegen", (event) => createPlace(hit, event.target), { kind: "pri", about: hit.address }),
+      button("Nicht meine", (event) => refuse(hit, event.target), { about: hit.address }));
+    item.className = "sug";
+    return item;
+  }]);
+  showRows($("places"), [...suggested, ...properties.map((p) => [p.name, () => {
+    const about = [...p.addresses.filter((address) => address !== p.name), p.place,
+      p.numbers.length ? several(p.numbers.length, "1 Nummer", "Nummern") : "noch keine Nummern",
+      p.documents ? several(p.documents, "1 Beleg", "Belege") : p.documents === 0 ? "noch kein Beleg" : ""];
+    return row(p.name, about.filter(Boolean).join(", "), button("Bearbeiten", () => openPlace(p), { about: p.name }));
+  }])]);
+  $("new-place").hidden = creating;
+  showRows($("own"), [["own", () => (own.length
+    ? row(own.join(", "), "Nicht vermietet", button("Bearbeiten", openOwn, { about: "own" }))
+    : row("Wo wohnen Sie selbst?", "Noch nicht eingetragen", button("Eintragen", openOwn, { about: "own" })))]]);
+}
+
+function chips(name, texts, hint, label, separators) {
+  // A field for several short texts. Each stands there as a small card that can be taken away.
+  const input = make("input", { name, placeholder: hint, "aria-label": label });
+  const box = make("div", { className: "chips" }, input);
+  const parts = (text) => text.split(separators).map((part) => part.trim()).filter(Boolean);
+  const values = () => [...box.querySelectorAll("span")].map((chip) => chip.firstChild.data);
+  const add = (text) => {
+    if (values().includes(text)) return;
+    input.before(make("span", {}, text, make("button", {
+      type: "button", "aria-label": `${text} entfernen`, textContent: "×",
+      onclick: (event) => {
+        event.target.parentNode.remove();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      },
+    })));
+  };
+  texts.forEach(add);
+  input.addEventListener("keydown", (event) => {
+    if (!input.value.trim() || !["Enter", "Tab"].includes(event.key)) return;
+    event.preventDefault(); // otherwise Enter would save, and Tab would leave before the next one can be typed
+    parts(input.value).forEach(add);
+    input.value = "";
+  });
+  // What is still in the field counts too, nobody has to know about the Enter key.
+  return { box, add, values: () => [...new Set([...values(), ...parts(input.value)])] };
+}
+
+function field(text, control) {
+  // No <label> around several controls: a click on its text would press the first button in it.
+  const error = make("span", { className: "err", hidden: true });
+  return make(control.classList.contains("chips") ? "div" : "label", { className: "field" }, text, control, error);
+}
+
+function editor(parts, text, save, more = null) {
+  const bottom = make("div", { className: "bottom" }, make("button", { type: "submit", className: "pri", textContent: text }),
+    button("Abbrechen", () => change()), more);
+  const form = make("form", { className: "edit", noValidate: true, autocomplete: "off" }, ...parts, bottom);
+  let confirmed = false;
+  form.addEventListener("input", () => { confirmed = false; });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { path, data } = save();
+    confirmed = await send(form, path, { ...data, confirmed });
+  });
+  return form;
+}
+
+function openPlace(seen, found = { name: "", addresses: [], place: "", numbers: [] }) {
+  const old = seen || found;
+  const name = make("input", { name: "name", value: old.name, placeholder: "Lindenstraße 12" });
+  const place = make("input", { name: "place", value: old.place, placeholder: "12345 Musterstadt" });
+  const addresses = chips("addresses", old.addresses, old.addresses.length ? "weitere Anschrift" : "Lindenstraße 12", "Straße und Hausnummer", /[;\n]/);
+  const numbers = chips("numbers", old.numbers, "Darlehen, Zähler, Kassenzeichen", "Nummern auf Rechnungen", /[;,\n]/);
+  const parts = [field("Name", name), field("Straße und Hausnummer", addresses.box), field("Ort", place), field("Nummern auf Rechnungen", numbers.box)];
+  const save = () => ({
+    path: "/api/immobilien",
+    data: { seen, entry: { name: name.value, addresses: addresses.values(), place: place.value, numbers: numbers.values() } },
+  });
+  if (!seen) {
+    // Not chosen beforehand: a customer number stands on the documents of every house.
+    if (old.offered && old.offered.length) {
+      parts.push(make("div", { className: "offer" }, make("p", {}, "Im Beleg steht auch:"), ...old.offered.map(({ label, number }) =>
+        button(`+ ${label} ${number}`, (event) => {
+          numbers.add(number);
+          const offer = event.target.parentNode;
+          event.target.remove();
+          offer.hidden = !offer.querySelector("button");
+        }))));
+    }
+    change("places", null, editor(parts, "Anlegen", save));
+  } else {
+    const count = seen.documents;
+    if (count) {
+      parts.push(make("p", {}, count === 1 ? "Ein Beleg gehört zu dieser Immobilie. Er behält sie auch unter einem neuen Namen."
+        : `${several(count, "", "Belege")} gehören zu dieser Immobilie. Sie behalten sie auch unter einem neuen Namen.`));
+    }
+    const keep = count === 0 ? "" : count === 1 ? " Ihr Beleg behält sie und zählt weiter."
+      : ` Ihre ${count ? `${several(count, "", "Belege")} ` : "Belege "}behalten sie und zählen weiter.`;
+    const ask = (on) => {
+      question.hidden = !on;
+      form.querySelector(".bottom").hidden = on;
+      (on ? question.querySelector(".sec") : remove).focus();
+    };
+    const remove = button("Immobilie löschen", () => ask(true), { kind: "sec del" });
+    const question = sure(`Neue Belege werden ihr nicht mehr zugeordnet.${keep}`, "Ja, löschen",
+      () => send(form, "/api/immobilien/loeschen", { seen }), () => ask(false));
+    question.hidden = true;
+    const form = editor([...parts, question], "Speichern", save, remove);
+    change("places", seen.name, form);
+  }
+  name.focus();
+}
+
+function openOwn() {
+  const { own } = page.places;
+  const addresses = chips("own", own, own.length ? "weitere Adresse" : "Musterweg 1", "Straße und Hausnummer, wo Sie selbst wohnen", /[;\n]/);
+  change("own", "own", editor([field("Straße und Hausnummer", addresses.box)], "Speichern",
+    () => ({ path: "/api/eigene-adresse", data: { seen: own, own: addresses.values() } })));
+  addresses.box.querySelector("input").focus();
+}
+
+async function send(form, path, data) {
+  // Saves and shows the new list, or what is wrong. Returns whether the same again would be saved after all.
+  const answer = await post(form, path, data);
+  if (answer && answer.properties) {
+    page.places = answer;
+    change();
+    watchJobs();
+  }
+  return answer === CONFIRM;
+}
+
+const CONFIRM = "confirm";
+
+async function post(form, path, data) {
+  // The answer, or null after showing what is wrong.
+  const buttons = [...form.querySelectorAll(".pri, .del")];
+  for (const b of buttons) b.disabled = true;
+  $("note").hidden = true;
+  try {
+    return await api("POST", path, data);
+  } catch (error) {
+    if (error.status === undefined) throw error;
+    const { fields = {}, confirm, properties } = error.data || {};
+    showProblems(form, fields);
+    if (confirm) return CONFIRM;
+    if (properties) { // somebody else was faster, these are the new ones
+      page.places = error.data;
+      change();
+    }
+    if (!Object.keys(fields).length) say(error.message, "warn");
+    return null;
+  } finally {
+    for (const b of buttons) b.disabled = false;
+  }
 }
 
 function openForm(form, title, isOpen = true) {
@@ -840,46 +1579,6 @@ function openForm(form, title, isOpen = true) {
   form.reset();
   showProblems(form, {});
   form.querySelector("h3").textContent = title;
-}
-
-function openPlace(place) {
-  const form = $("place");
-  page.place = place;
-  page.confirm = false;
-  openForm(form, place ? `Ergänzen: ${place.name}` : "Neue Immobilie");
-  for (const label of form.querySelectorAll("[data-new]")) label.hidden = Boolean(place);
-  form.elements.addresses.previousElementSibling.textContent = place ? "Weitere Anschrift" : "Straße und Hausnummer";
-  form.elements[place ? "numbers" : "name"].focus();
-}
-
-async function send(form, path, data) {
-  // The answer, or null after showing what is wrong.
-  const button = form.querySelector(".pri");
-  button.disabled = true;
-  $("note").hidden = true;
-  try {
-    const answer = await api("POST", path, { ...Object.fromEntries(new FormData(form)), ...data });
-    openForm(form, "", false);
-    return answer;
-  } catch (error) {
-    if (error.status === undefined) throw error;
-    const fields = (error.data && error.data.fields) || {};
-    showProblems(form, fields);
-    page.confirm = Boolean(error.data && error.data.confirm);
-    if (!Object.keys(fields).length) say(error.message, "warn");
-    return null;
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function savePlace(event) {
-  event.preventDefault();
-  const old = page.place ? { name: page.place.name, existing: true } : {};
-  const answer = await send($("place"), "/api/immobilien", { ...old, confirmed: page.confirm });
-  if (!answer) return;
-  showPlaces(answer.properties);
-  watchJobs();
 }
 
 async function loadBoxes() {
@@ -891,17 +1590,50 @@ async function loadBoxes() {
     text.textContent = error.status === 503 ? "Die Liste ist wieder da, wenn das Archiv läuft." : error.message;
     return;
   }
-  const { accounts, providers } = page.boxes;
-  text.textContent = "Noch ist kein Postfach verbunden.";
-  text.hidden = accounts.length > 0;
-  $("boxes").replaceChildren(...accounts.map((box) => row(box.address,
-    providers.some((p) => p.name === box.provider && !p.own_server) ? box.provider : box.host, "Passwort erneuern", () => openBox(box))));
+  const { providers } = page.boxes;
+  renderBoxes();
   $("new-box").hidden = !$("box").hidden;
   fill($("box").elements.provider, providers.map((p) => p.name), providers[0].name, "");
 }
 
+function renderBoxes() {
+  const { accounts, providers } = page.boxes;
+  const text = $("no-boxes");
+  text.textContent = "Noch ist kein Postfach verbunden.";
+  text.hidden = accounts.length > 0;
+  showRows($("boxes"), accounts.map((box) => [box.address, () => row(box.address,
+    providers.some((p) => p.name === box.provider && !p.own_server) ? box.provider : box.host,
+    button("Passwort erneuern", () => openBox(box), { about: box.address }),
+    button("Trennen", () => askToLeave(box.address), { about: box.address }))]));
+}
+
+function askToLeave(address) {
+  const question = sure(`Neue Rechnungen aus ${address} kommen dann nicht mehr. Ihre Belege bleiben.`, "Ja, trennen",
+    () => leaveBox(question, address), () => change());
+  change("boxes", address, question);
+  question.querySelector(".sec").focus();
+}
+
+async function leaveBox(question, address) {
+  const yes = question.querySelector(".pri");
+  yes.disabled = true;
+  try {
+    const { accounts, message } = await api("POST", "/api/postfaecher/trennen", { address });
+    page.boxes.accounts = accounts;
+    change();
+    $("box-result").replaceChildren(make("b", {}, message));
+    $("box-result").hidden = false;
+  } catch (error) {
+    if (error.status === undefined) throw error;
+    if (error.data && error.data.accounts) page.boxes.accounts = error.data.accounts;
+    change();
+    say(error.message, "warn");
+  }
+}
+
 function openBox(box) {
   const form = $("box");
+  change();
   openForm(form, box ? `Neues Passwort: ${box.address}` : "Neues Postfach");
   $("box-result").hidden = true;
   for (const name of ["provider", "address", "host", "port", "user"]) if (box) form.elements[name].value = box[name];
@@ -923,11 +1655,12 @@ async function saveBox(event) {
   const result = $("box-result");
   result.hidden = false;
   result.replaceChildren(make("b", {}, "Die Verbindung wird geprüft."));
-  const sending = send(form, "/api/postfaecher", {});
+  const sending = post(form, "/api/postfaecher", Object.fromEntries(new FormData(form)));
   form.elements.password.value = ""; // it is needed once and must not stay on the screen's page
   const answer = await sending;
   result.hidden = !answer;
   if (!answer) return;
+  openForm(form, "", false);
   result.replaceChildren(make("b", {}, answer.message));
   loadBoxes();
 }
@@ -935,11 +1668,9 @@ async function saveBox(event) {
 function prepareForms() {
   $("new-place").onclick = () => openPlace(null);
   $("new-box").onclick = () => openBox(null);
-  $("place").addEventListener("submit", savePlace);
-  $("place").addEventListener("input", () => { page.confirm = false; });
   $("box").addEventListener("submit", saveBox);
   $("box").elements.provider.onchange = showProvider;
-  for (const form of [$("place"), $("box")]) form.querySelector(".row2 .sec").onclick = () => openForm(form, "", false);
+  $("box").querySelector(".row2 .sec").onclick = () => openForm($("box"), "", false);
   $("folder").addEventListener("submit", (event) => {
     event.preventDefault();
     const folder = $("folder").elements.folder.value.trim();
@@ -972,7 +1703,8 @@ function show() {
 }
 
 function go(section) {
-  // A part of Verwaltung, from a link in the side bar.
+  // A part of Verwaltung. The browser tells later that the address has changed, and must not scroll back to the top.
+  page.goal = location.hash === "#verwaltung" ? null : section;
   location.hash = "#verwaltung";
   show();
   $(section).scrollIntoView();
@@ -988,6 +1720,8 @@ function start() {
   show();
   watchForFiles();
   prepareForms();
+  prepareWay();
+  renderWay();
   $("form").addEventListener("submit", (event) => {
     event.preventDefault();
     decide("von Hand geprüft");
@@ -1002,9 +1736,9 @@ function start() {
   };
   $("year").onchange = () => {
     localStorage.setItem("jahr", $("year").value);
-    loadNumbers().then(renderList).catch((error) => say(error.message, "warn"));
+    loadNumbers().catch((error) => say(error.message, "warn"));
   };
-  $("excel").onclick = () => (excelYear() > 0 ? open("bericht", excelYear()) : open("berichte"));
+  $("excel").onclick = openExcel;
   $("again").onclick = () => {
     quiet(loadState(true));
     refresh();
@@ -1012,16 +1746,21 @@ function start() {
   for (const button of document.querySelectorAll("[data-open]")) button.onclick = () => open(button.dataset.open);
   addEventListener("hashchange", () => {
     show();
-    scrollTo(0, 0);
+    if (page.goal) $(page.goal).scrollIntoView();
+    else scrollTo(0, 0);
+    page.goal = null;
   });
   quiet(loadState(true));
   refresh();
   watchJobs();
+  quiet(watchWay());
+  addEventListener("visibilitychange", () => {
+    if (document.hidden) way.calm = true;
+    else quiet(watchWay());
+  });
   const look = () => {
     if (document.hidden) return;
-    const age = Date.now() - page.loaded;
-    const waiting = page.numbers && page.numbers.reading;
-    if (age > ((page.info && isOff()) ? 10_000 : waiting ? 60_000 : 300_000)) refresh();
+    if (Date.now() - page.loaded > (page.info && isOff() ? 10_000 : 300_000)) refresh();
   };
   setInterval(look, 5000);
   addEventListener("focus", () => {

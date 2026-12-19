@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Mapping
 from datetime import date
 from pathlib import Path
 
@@ -65,12 +65,12 @@ def run(settings: config.Settings) -> None:
 
 def setup(paperless: Paperless, categories: dict[str, model.Category], properties: model.Properties) -> dict[str, int]:
     """Everything inside Paperless. Returns the user ids by name."""
-    options = {
-        model.KATEGORIE: list(categories),
-        model.OBJEKT: [p.name for p in properties.items] or [NO_PROPERTY],
-        model.STATUS: list(model.STATES),
+    choices = {
+        model.KATEGORIE: dict.fromkeys(categories, ""),
+        model.OBJEKT: properties.remembered,
+        model.STATUS: dict.fromkeys(model.STATES, ""),
     }
-    fields = ensure_fields(paperless, options)
+    fields = ensure_fields(paperless, choices)
 
     # An object without owner is visible to every account; otherwise it would belong to the admin only.
     shared = {"owner": None, "matching_algorithm": 0}
@@ -137,41 +137,62 @@ def same(current, wanted) -> bool:
 # fields ----------------------------------------------------------------------
 
 
-def ensure_fields(paperless: Paperless, options: dict[str, list[str]]) -> dict[str, dict]:
+def ensure_fields(paperless: Paperless, choices: dict[str, dict[str, str]]) -> dict[str, dict]:
     existing = paperless.by_name("custom_fields/")
-    result = {}
-    for name, kind in model.FIELDS.items():
-        wanted: dict = {"data_type": kind}
-        if kind == "monetary":
-            wanted["extra_data"] = {"default_currency": "EUR"}
-        elif kind == "select":
-            wanted["extra_data"] = {"select_options": select_options(paperless, existing.get(name), options[name])}
-        result[name] = ensure(paperless, "custom_fields/", existing, name, wanted)
-    return result
+    return {name: ensure_field(paperless, existing, name, choices.get(name, {})) for name in model.FIELDS}
 
 
-def select_options(paperless: Paperless, field: dict | None, labels: list[str]) -> list[dict]:
+def ensure_field(paperless: Paperless, existing: dict[str, dict], name: str, choices: Mapping[str, str]) -> dict:
+    """`choices` are the labels of a select field, each with the id the list remembers for it."""
+    kind = model.FIELDS[name]
+    wanted: dict = {"data_type": kind}
+    if kind == "monetary":
+        wanted["extra_data"] = {"default_currency": "EUR"}
+    elif kind == "select":
+        options = select_options(paperless, existing.get(name), choices or {NO_PROPERTY: ""})
+        wanted["extra_data"] = {"select_options": options}
+    return ensure(paperless, "custom_fields/", existing, name, wanted)
+
+
+def sync_properties(paperless: Paperless, properties: model.Properties) -> None:
+    """Only the field "Objekt", so a changed list reaches the documents within seconds. `setup` does the same later."""
+    ensure_field(paperless, paperless.by_name("custom_fields/"), model.OBJEKT, properties.remembered)
+
+
+def select_options(paperless: Paperless, field: dict | None, choices: Mapping[str, str]) -> list[dict]:
     if field is None:
-        return merge_options([], labels, lambda _: False)
+        return merge_options([], choices, lambda _: False)
     return merge_options(
-        field["extra_data"]["select_options"], labels, lambda option: option_in_use(paperless, field["id"], option)
+        field["extra_data"]["select_options"], choices, lambda option: option_in_use(paperless, field["id"], option)
     )
 
 
-def merge_options(current: list[dict], labels: Iterable[str], in_use: Callable[[str], bool]) -> list[dict]:
-    """Documents store the id of an option. Known labels keep it, and used options stay even if the file drops them."""
-    labels = list(dict.fromkeys(labels))
-    ids = {o["label"]: o["id"] for o in current}
-    options = [{"label": label, "id": ids[label]} if label in ids else {"label": label} for label in labels]
-    return options + [o for o in current if o["label"] not in labels and in_use(o["id"])]
+def merge_options(current: list[dict], wanted: Mapping[str, str], in_use: Callable[[str], bool]) -> list[dict]:
+    """Documents store the id of an option. `wanted` are the labels with the id each remembers: it keeps that one, also
+    under a new label. The others keep the id of their label. Used options stay even if the file drops them."""
+    own = model.own_choices(wanted, {o["label"]: o["id"] for o in current})
+    options = [{"label": label, "id": own[label]} if label in own else {"label": label} for label in wanted]
+    labels = set(wanted)
+    for option in current:
+        if option["id"] in own.values() or not in_use(option["id"]):
+            continue
+        label = option["label"]
+        while label in labels:  # two options with one label could not be told apart any more
+            label += " (früher)"
+        labels.add(label)
+        options.append({**option, "label": label})
+    return options
 
 
 def option_in_use(paperless: Paperless, field_id: int, option: str) -> bool:
-    query = json.dumps([field_id, "exact", option])
-    if paperless.get("documents/", custom_field_query=query, page_size=1)["count"]:
-        return True
     # Documents in the trash can be restored, and the trash does not tell their values.
-    return paperless.get("trash/", page_size=1)["count"] > 0
+    return bool(documents_with(paperless, field_id, option) or paperless.get("trash/", page_size=1)["count"])
+
+
+def documents_with(paperless: Paperless, field: int | str, option: str) -> int:
+    """How many documents have this option of a field, given by number or name."""
+    query = json.dumps([field, "exact", option])
+    return paperless.get("documents/", custom_field_query=query, page_size=1)["count"]
 
 
 # users -----------------------------------------------------------------------

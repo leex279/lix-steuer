@@ -24,6 +24,7 @@ SECRET_KEYS = frozenset(
         "AI_JWT_SECRET",
         "BACKUP_PASSPHRASE",
         "START_KEY",
+        "LESER_KEY",
     ]
 )
 DEFAULTS = {

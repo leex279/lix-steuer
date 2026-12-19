@@ -6,6 +6,7 @@ import json
 import subprocess
 import time
 from dataclasses import replace
+from functools import partial
 
 import openpyxl
 import pytest
@@ -76,6 +77,15 @@ def drop(settings, admin, name: str, content: bytes) -> int:
             return new[0]
         time.sleep(1)
     raise AssertionError(f"{name} did not arrive")
+
+
+def wait_for_file(settings, admin, document: int, expected: str) -> None:
+    """Paperless moves it in the background."""
+    end = time.monotonic() + 20
+    while (name := admin.get(f"documents/{document}/metadata/")["media_filename"]) != expected:
+        assert time.monotonic() < end, f"{name} != {expected}"
+        time.sleep(0.5)
+    assert (settings.dir("ARCHIVE_DIR") / "documents" / "originals" / expected).is_file()
 
 
 def refused(call) -> bool:
@@ -176,14 +186,7 @@ def test_drop_folder(settings, admin, accounts, tmp_path):
 def test_folders_and_file_names_on_windows(settings, admin, upload):
     document = upload(title="Nichts gesetzt", created="2025-03-14")
     sender = admin.post("correspondents/", {"name": "Müßig & Söhne GmbH", "owner": None, "matching_algorithm": 0})["id"]
-    originals = settings.dir("ARCHIVE_DIR") / "documents" / "originals"
-
-    def stored(expected: str) -> None:
-        end = time.monotonic() + 20
-        while (name := admin.get(f"documents/{document}/metadata/")["media_filename"]) != expected:
-            assert time.monotonic() < end, f"{name} != {expected}"
-            time.sleep(0.5)
-        assert (originals / expected).is_file()
+    stored = partial(wait_for_file, settings, admin, document)
 
     try:
         stored("Unsortiert/Unsortiert/2025-03-14 Nichts gesetzt.txt")
@@ -231,6 +234,60 @@ def test_changed_categories_and_properties_keep_values(admin, archive, upload):
     admin.post("trash/", {"action": "empty", "documents": [document]})
     provision.setup(admin, base, PROPERTIES)
     assert options(admin, model.KATEGORIE) == {name: ids[name] for name in base}
+
+
+def test_documents_and_files_follow_a_new_name(settings, admin, accounts, upload):
+    documents = {title: upload(f"{title}.txt", title=title, created="2025-03-14") for title in ("Eins", "Zwei")}
+    ids = options(admin, model.OBJEKT)
+    for document, house in zip(documents.values(), (HOUSE, SLASH), strict=True):
+        admin.set_values(document, {model.JAHR: 2025, model.KATEGORIE: "Krankheitskosten", model.OBJEKT: house})
+
+    with pytest.raises(PaperlessError) as e:
+        provision.sync_properties(accounts["worker"], named("Haus am Park", SLASH, ids))
+    assert e.value.status == 403, "only the person may change a field"
+    try:
+        for names in (("Haus am Park", "Haus Süd"), ("Haus Süd", "Haus am Park")):  # and then swapped
+            provision.sync_properties(admin, named(*names, ids))
+            admin.refresh()
+            for (title, document), name in zip(documents.items(), names, strict=True):
+                assert admin.values(admin.get(f"documents/{document}/"))[model.OBJEKT] == name
+                wait_for_file(settings, admin, document, f"2025/Krankheitskosten/{name}/2025-03-14 {title}.txt")
+    finally:
+        provision.sync_properties(admin, named(HOUSE, SLASH, ids))
+    assert options(admin, model.OBJEKT) == ids
+
+
+def named(first: str, second: str, ids: dict[str, str]) -> model.Properties:
+    """The made-up properties, the first two with these names and the ids they had from the start."""
+    house, slash, *others = PROPERTIES.items
+    items = (replace(house, name=first, option=ids[HOUSE]), replace(slash, name=second, option=ids[SLASH]), *others)
+    return replace(PROPERTIES, items=items)
+
+
+def test_deleted_property_keeps_its_documents_and_gets_them_back(admin, accounts, upload):
+    document = upload()
+    ids = options(admin, model.OBJEKT)
+    admin.set_values(document, {model.OBJEKT: HOUSE})
+
+    def house() -> str | None:
+        time.sleep(3)  # Paperless clears values of removed options in the background
+        admin.refresh()
+        return admin.values(admin.get(f"documents/{document}/"))[model.OBJEKT]
+
+    provision.sync_properties(admin, replace(PROPERTIES, items=PROPERTIES.items[1:]))
+    assert house() == HOUSE
+    assert provision.documents_with(accounts["worker"], model.OBJEKT, ids[HOUSE]) >= 1, "the start page may ask this"
+    try:
+        # Another one gets its name. The page refuses that, but the archive must not mix them up in any case.
+        left = named("x", HOUSE, ids)
+        provision.sync_properties(admin, replace(left, items=left.items[1:]))
+        assert house() == f"{HOUSE} (früher)"
+        assert options(admin, model.OBJEKT)[HOUSE] == ids[SLASH]
+    finally:
+        provision.sync_properties(admin, named(HOUSE, SLASH, ids))
+    provision.sync_properties(admin, replace(PROPERTIES, items=PROPERTIES.items[1:]))
+    provision.sync_properties(admin, PROPERTIES)  # created again under the same name
+    assert house() == HOUSE and options(admin, model.OBJEKT) == ids
 
 
 def test_no_properties_still_gives_a_field(admin, archive):

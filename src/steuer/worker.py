@@ -1,7 +1,7 @@
 """The recurring work: judge what the reader has read, keep workbooks in the archive current, write the Excel files.
 
 The reader (Paperless-AI) removes the tag `ki-lesen` in the same request that writes its values. So a document without
-this tag is ready. If reading fails, the tag stays forever and nobody is told; `_waiting` finds those documents.
+this tag is ready. If reading fails, the tag stays forever; `_waiting` finds those documents.
 """
 
 from __future__ import annotations
@@ -21,21 +21,27 @@ from typing import Any
 
 import httpx
 
-from . import checks, model, records
+from . import checks, model, reader, records, suggest
 from . import settings as config
 from .paperless import Paperless, PaperlessError
 from .settings import Settings
 
 STATE_FILE = "worker.json"
 NOTE = "Bitte prüfen: "  # also marks a document that the worker, not a person, put on the list
-NO_TEXT = "Im Dokument ist kein lesbarer Text. Bitte die Werte von Hand eintragen."
+NO_TEXT = (
+    "Im Dokument ist kein lesbarer Text. Vielleicht ist die Datei mit einem Passwort geschützt. "
+    "Bitte die Werte von Hand eintragen."
+)
+# Other documents, such as offers and letters, name houses of other people and are only filed anyway.
+ABOUT_A_HOUSE = model.INVOICE_TYPES | set(checks.STATEMENTS)
 NOT_READ = "Das Dokument konnte nicht automatisch gelesen werden. Bitte die Werte von Hand eintragen."
 
-# How long a document may wait for the reader, counted only while the worker runs. The reader takes documents in the
-# order they arrived: if it already did a later one, it failed on this one. The first in line may just have to wait
-# for Ollama.
+LOOK = 20  # seconds between two looks whether anything has changed
+
+# The reader tells which documents it has given up. If it does not answer, time decides: how long a document may wait,
+# counted only while the worker runs. The reader takes documents in the order they arrived: if it already did a later
+# one, it failed on this one. The first in line may just have to wait for Ollama.
 OVERTAKEN, FIRST_IN_LINE = timedelta(hours=2).total_seconds(), timedelta(hours=24).total_seconds()
-JUST_ADDED = timedelta(hours=1)
 MIN_TEXT = 10  # the reader skips documents with fewer characters
 
 LOCK_FILE = "laeuft"
@@ -64,11 +70,12 @@ def run(args) -> int:
         return 1 if cycle(paperless, settings)["fehler"] else 0
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: STOP.set())
+    rounds = Rounds(paperless, settings)
     while not STOP.is_set():
         if _wait_until_ready(paperless):
             with suppress(KeyboardInterrupt):  # stopped while another run was still busy
-                cycle(paperless, settings)
-        STOP.wait(_interval(settings))
+                rounds.look()
+        STOP.wait(LOOK)
     log("Beendet.")
     return 0
 
@@ -188,13 +195,68 @@ def _wait_until_ready(paperless: Paperless) -> bool:
 # one round -------------------------------------------------------------------
 
 
-def cycle(paperless: Paperless, settings: Settings) -> dict[str, Any]:
-    """Everything once. A step that fails does not stop the others. Returns the state that was saved."""
+JUDGE, EXCEL = ("Belege",), ("Tabellen", "Übersicht", "Verbundene Excel-Dateien")
+
+
+class Rounds:
+    """When to do what. New documents are judged at the next look, Excel follows as soon as nothing changes any more.
+
+    The full round after WORKER_SECONDS covers what a look cannot see, such as a changed workbook, and an import so
+    large that it never gets quiet.
+    """
+
+    def __init__(self, paperless: Paperless, settings: Settings):
+        self.paperless, self.settings = paperless, settings
+        self.mark: tuple | None = None
+        self.behind = False  # something has changed since Excel was written
+        self.full = float("-inf")
+
+    def look(self) -> None:
+        try:
+            # Before the work, so that nothing that happens meanwhile is missed.
+            mark = _mark(self.paperless, self.settings)
+        except (httpx.HTTPError, PaperlessError, OSError) as e:
+            log(f"Das Archiv antwortet nicht richtig: {describe(e)}")
+            return
+        if time.monotonic() - self.full >= _interval(self.settings):
+            cycle(self.paperless, self.settings)
+            self.full, self.behind = time.monotonic(), False
+        elif mark != self.mark:
+            cycle(self.paperless, self.settings, JUDGE)
+            self.behind = True
+        elif self.behind:
+            cycle(self.paperless, self.settings, EXCEL)
+            self.behind = False
+        self.mark = mark
+
+
+def _mark(paperless: Paperless, settings: Settings) -> tuple:
+    """Different as soon as there is something to do. Every edit in the archive moves `modified` of its document.
+
+    A renamed property changes no document, and Excel needs its new name in the file and in the archive, which follow
+    one after the other.
+    """
+    newest = paperless.get("documents/", ordering="-modified", page_size=1, fields="id,modified")
+    paperless.refresh()
+    path = config.config_dir() / "objekte.yaml"
+    return (
+        newest["count"],
+        [d["modified"] for d in newest["results"]],
+        reader.of(settings).problems(),
+        path.read_bytes() if path.exists() else None,
+        paperless.options(model.OBJEKT),
+    )
+
+
+def cycle(paperless: Paperless, settings: Settings, only: tuple[str, ...] = JUDGE + EXCEL) -> dict[str, Any]:
+    """These steps once. One that fails does not stop the others. Returns the state that was saved."""
     with alone(settings):
-        return _cycle(paperless, settings)
+        return _cycle(paperless, settings, only)
 
 
-def _cycle(paperless: Paperless, settings: Settings) -> dict[str, Any]:
+def _cycle(paperless: Paperless, settings: Settings, only: tuple[str, ...]) -> dict[str, Any]:
+    paperless.refresh()  # categories and properties may have changed since the last round
+    model.categories.cache_clear()
     state = _load(settings)
     failed: list[str] = []
     outcome: dict[str, Any] = {}
@@ -213,22 +275,23 @@ def _cycle(paperless: Paperless, settings: Settings) -> dict[str, Any]:
         "Übersicht": lambda: _module("report").write_reports(paperless, settings),
         "Verbundene Excel-Dateien": lambda: _module("workbook").sync_rows(paperless, settings),
     }
-    for name, step in steps.items():
+    for name in only:
         if STOP.is_set():
             break
         try:
-            outcome[name] = step()
+            outcome[name] = steps[name]()
         except Exception as e:  # the next steps and the next round must go on; the state file shows it
             failed.append(name)
             log(f"Schritt „{name}“ ist fehlgeschlagen: {describe(e)}")
-    state |= {
-        "zeit": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "belege": dict(outcome.get("Belege") or {}),
-        "tabellen": outcome.get("Tabellen") or {},
-        "fehler": list(dict.fromkeys(failed)),
-    }
+    # A step that was not part of this round keeps its last result.
+    state |= {"zeit": datetime.now().astimezone().isoformat(timespec="seconds")}
+    state |= {"belege": dict(outcome.get("Belege") or {})} if "Belege" in only else {}
+    state |= {"tabellen": outcome.get("Tabellen") or {}} if "Tabellen" in only else {}
+    before = [name for name in state["fehler"] if name not in only]
+    state["fehler"] = [name for name in steps if name in (*before, *failed)]
     _save(settings, state)
-    log(_summary(state["belege"], state["wartend"]))
+    if "Belege" in only:
+        log(_summary(state["belege"], state["wartend"]))
     return state
 
 
@@ -246,10 +309,15 @@ def _summary(counts: dict[str, int], waiting: int) -> str:
     return f"Belege: {done}" + (f" ({waiting} warten noch auf das Lesen)" if waiting else "")
 
 
+def failed_steps(settings: Settings) -> list[str]:
+    """What did not work in the last round, by the names the steps have here."""
+    return _load(settings)["fehler"]
+
+
 def _load(settings: Settings) -> dict[str, Any]:
     """`geduld`: seconds that stuck documents have waited. `gelesen_bis`: highest id the reader has done."""
     path = records.state_dir(settings) / STATE_FILE
-    empty = {"zeit": None, "wartend": 0, "geduld": {}, "gelesen_bis": 0}
+    empty = {"zeit": None, "wartend": 0, "geduld": {}, "gelesen_bis": 0, "fehler": []}
     try:
         return empty | json.loads(path.read_text("utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
@@ -277,21 +345,21 @@ def judge_documents(paperless: Paperless, settings: Settings, state: dict[str, A
     properties = model.properties()
 
     counts: Counter = Counter()
-    given_up, failed = _waiting(paperless, read, excel, state, _interval(settings))
+    failed = _waiting(paperless, read, excel, state, _interval(settings), reader.of(settings).problems() or {})
 
     def judge(row: dict) -> None:
-        if _is_table(row):
+        if is_table(row):
             _set_tags(paperless, row, add=excel)
-        elif status := _judge_one(paperless, row, types, properties, row["id"] in given_up, state):
+        elif status := _judge_one(paperless, row, types, properties, state):
             counts[status] += 1
 
     # Without `content`, and as a list first: judging takes documents out of this very query.
     ready = list(
         paperless.all(
             "documents/",
-            custom_field_query=_no_state(),
+            custom_field_query=no_state(),
             tags__id__none=f"{read},{excel}",
-            fields="id,added,tags,original_file_name",
+            fields="id,tags,original_file_name",
             ordering="id",
         )
     )
@@ -314,12 +382,12 @@ def _each(rows: list[dict], handle: Callable[[dict], None]) -> int:
     return failed
 
 
-def _no_state() -> str:
+def no_state() -> str:
     # An emptied field stays at the document without a value, so both cases count.
     return json.dumps(["OR", [[model.STATUS, "exists", False], [model.STATUS, "isnull", True]]])
 
 
-def _is_table(row: dict) -> bool:
+def is_table(row: dict) -> bool:
     return (row["original_file_name"] or "").lower().endswith(model.SPREADSHEETS)
 
 
@@ -333,7 +401,6 @@ def _judge_one(
     row: dict,
     types: dict[int, str],
     properties: model.Properties,
-    given_up: bool,
     state: dict[str, Any],
 ) -> str | None:
     document = paperless.get(f"documents/{row['id']}/")
@@ -345,15 +412,19 @@ def _judge_one(
     reasons, place = list(verdict.reasons), verdict.property
 
     if _untouched(document, values):
-        # Never tagged, untagged by hand, or the reader found nothing at all.
-        if not given_up and datetime.now().astimezone() - datetime.fromisoformat(row["added"]) < JUST_ADDED:
-            return None
+        # Given up, never tagged, untagged by hand, or the reader found nothing at all. A new document is not among
+        # them: the archive shows it only with the tag, both belong to one transaction.
         reasons = [NO_TEXT if len((document["content"] or "").strip()) < MIN_TEXT else NOT_READ]
     else:
         state["gelesen_bis"] = max(state["gelesen_bis"], document["id"])
+    # The reader knows only the houses in the list and may take a bill for another one for a private one.
+    homeless = not reasons and not place and document["document_type"] in ABOUT_A_HOUSE
+    if homeless and (house := suggest.missing_house(document["content"] or "", properties)):
+        reasons.append(missing(house.address, properties))
     if document["document_type"] in model.INVOICE_TYPES and (twin := find_twin(paperless, document, values, types)):
         reasons.append(f"Sieht aus wie Dokument {twin}: gleiche Rechnungsnummer und gleicher Betrag.")
-    if place and place not in paperless.options(model.OBJEKT):
+    # One that the document has already is known there, also if it was deleted from the list meanwhile.
+    if place and values[model.OBJEKT] is None and place not in properties.settled(paperless.options(model.OBJEKT)):
         reasons.append("Die Immobilie ist im Archiv noch nicht bekannt. Bitte start.cmd ausführen.")
         place = None
 
@@ -366,6 +437,13 @@ def _judge_one(
     if reasons:  # first, so that no document is on the list without a reason
         add_note(paperless, document, NOTE + " ".join(reasons))
     return status if paperless.set_values(document["id"], changes, expected={model.STATUS: None}) else None
+
+
+def missing(address: str, properties: model.Properties) -> str:
+    """Why a document waits that names a house which is not in the list."""
+    if properties.own_addresses:
+        return f"Im Text steht {address}. Diese Immobilie fehlt in Ihrer Liste."
+    return f"Im Text steht {address}. Tragen Sie Ihre eigene Adresse ein, damit klar ist, ob das Ihr Zuhause ist."
 
 
 def _untouched(document: dict, values: dict) -> bool:
@@ -415,20 +493,22 @@ def _plain(number: str | None) -> str:
 # documents the reader does not finish ----------------------------------------
 
 
-def _waiting(paperless: Paperless, read: int, excel: int, state: dict[str, Any], interval: int) -> tuple[set[int], int]:
-    """Tidy up the documents that still have the tag of the reader.
+def _waiting(
+    paperless: Paperless, read: int, excel: int, state: dict[str, Any], interval: int, problems: dict[int, datetime]
+) -> int:
+    """Tidy up the documents that still have the tag of the reader, and take from it what it will not finish.
 
-    Returns the ids the reader has failed on, and the number of documents that could not be handled.
+    `problems` are the documents it has given up. Returns the number of documents that could not be handled.
     """
     rows = list(
         paperless.all(
-            "documents/", tags__id__all=read, fields="id,tags,original_file_name,custom_fields", ordering="id"
+            "documents/", tags__id__all=read, fields="id,tags,original_file_name,custom_fields,modified", ordering="id"
         )
     )
     queue: list[dict] = []
 
     def sort_out(row: dict) -> None:
-        if excel in row["tags"] or _is_table(row):
+        if excel in row["tags"] or is_table(row):
             _set_tags(paperless, row, add=excel, remove=read)
         elif paperless.values(row)[model.STATUS]:
             # A person has finished it. The reader would still overwrite their values.
@@ -443,23 +523,33 @@ def _waiting(paperless: Paperless, read: int, excel: int, state: dict[str, Any],
     patience: dict[str, float] = {}
     given_up: set[int] = set()
 
+    def is_problem(row: dict) -> bool:
+        """Not if the document has changed since: the reader tries a changed one again, as after `judge_again`."""
+        return row["id"] in problems and problems[row["id"]] >= datetime.fromisoformat(row["modified"])
+
+    def give_up(row: dict) -> None:
+        # Without the tag the reader cannot come back later and overwrite what the person has typed in.
+        _set_tags(paperless, row, remove=read)
+        given_up.add(row["id"])
+
     def lose_patience(row: dict) -> None:
         key, limit = str(row["id"]), OVERTAKEN if row["id"] < state["gelesen_bis"] else FIRST_IN_LINE
         waited = state["geduld"][key] + passed if key in state["geduld"] else 0
         text = paperless.get(f"documents/{row['id']}/", fields="content")["content"] or ""
         if waited < limit and len(text.strip()) >= MIN_TEXT:
             patience[key] = waited
-            return
-        # Without the tag the reader cannot come back later and overwrite what the person has typed in.
-        _set_tags(paperless, row, remove=read)
-        given_up.add(row["id"])
+        else:
+            give_up(row)
 
     failed = _each(rows, sort_out)
+    failed += _each([row for row in queue if is_problem(row)], give_up)
+    queue = [row for row in queue if row["id"] not in given_up]
     overtaken = [row for row in queue if row["id"] < state["gelesen_bis"]]
     # Behind the first in line there is just a queue. After a large import it may take days.
     failed += _each(overtaken + queue[len(overtaken) :][:1], lose_patience)
-    state |= {"geduld": patience, "wartend": len(queue) - len(given_up), "zeit": now.isoformat(timespec="seconds")}
-    return given_up, failed
+    waiting = sum(row["id"] not in given_up for row in queue)
+    state |= {"geduld": patience, "wartend": waiting, "zeit": now.isoformat(timespec="seconds")}
+    return failed
 
 
 def judge_again(paperless: Paperless) -> int:

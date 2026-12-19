@@ -1,0 +1,1829 @@
+# Briefe an Erika Beispiel, erster Teil
+# Alles ist erfunden. So liest das Archiv die Texte aus PDF-Dateien, nur lange Linien sind gekürzt. `adresse` ist die
+# vermietete Immobilie, wie sie im Text steht, oder null, wenn der Text keine oder mehrere nennt. `kennungen` gehören zu
+# dieser Immobilie.
+
+eigene_adresse: Heideweg 14
+belege:
+  - nr: b01
+    kategorie: Vermietung Instandhaltung
+    adresse: "An der Stadtmauer 7-9"
+    ort: "Neustadt a. d. Probe"
+    kennungen: []
+    text: |
+      DACHMUSTER BEDACHUNGEN
+      Meisterbetrieb seit 1974
+      Inh. Dachdeckermeister Jost Dachmuster
+      Ziegeleiweg 31 · 98765 Neustadt an der Probe
+
+      Dachmuster Bedachungen · Ziegeleiweg 31 · 98765 Neustadt an der Probe
+
+      Frau Rechnung Nr. 2026-0417
+      Erika Beispiel Datum 22.04.2026
+      c/o Hausverwaltung Vorlage KG Kunden-Nr. 10882
+      Salzgasse 12 Bearbeiter J. Dachmuster
+      98765 Neustadt an der Probe Telefon 01256 / 77 41-0
+
+
+      R E C H N U N G
+
+
+      Sehr geehrte Damen und Herren,
+
+      für die in der Zeit vom 07.04. bis 10.04.2026 ausgeführte Beseitigung der Sturmschäden am Dach des
+      Mietshauses An der Stadtmauer 7-9 in Neustadt a. d. Probe erlauben wir uns, wie folgt zu berechnen:
+
+      Pos. Menge Bezeichnung Einzelpreis Gesamt
+      ----------
+      1 1 psch. Gerüst Straßenseite stellen, vorhalten, abbauen 640,00 640,00
+      2 38 Stck. Falzziegel naturrot, schadhafte aufnehmen und
+      erneuern einschl. Lattung nachnageln 14,50 551,00
+      3 11,50 m Firstziegel abnehmen, neu verlegen, Trockenfirst 46,00 529,00
+      4 9,00 m Hängerinne Titanzink 6-tlg., einschl. Halter 38,50 346,50
+      5 14,00 Std. Facharbeiterstunden lt. Rapport vom 10.04. 62,00 868,00
+      ----------
+      Nettobetrag 2.934,50
+      19 % Mehrwertsteuer 557,56
+      ----------
+      Rechnungsbetrag EUR 3.492,06
+      ==========
+
+      Zahlbar innerhalb von 14 Tagen ohne Abzug. Auf Wunsch stellen wir Ihnen eine Bestätigung zur
+      Vorlage bei der Gebäudeversicherung aus.
+
+      Die Gewährleistung richtet sich nach VOB/B. Das Altmaterial wurde fachgerecht entsorgt.
+
+      Mit freundlichen Grüßen
+
+      J. Dachmuster
+
+
+      ----------
+      Dachmuster Bedachungen Probebank Neustadt eG Steuer-Nr. 41/218/00733
+      Ziegeleiweg 31 IBAN DE00 9870 0011 0004 4170 08 Handwerksrolle Nr. 5518
+      98765 Neustadt an der Probe BIC PROBDE00NEU www.dach-dachmuster.example
+  - nr: b02
+    kategorie: Vermietung Betriebskosten
+    adresse: "BREITE STR. 56"
+    ort: null
+    kennungen: ["5.0120.004471.8", "218/512-3-00457.0"]
+    text: |
+      STADT BEISPIELHAUSEN
+      Der Bürgermeister
+      Fachbereich Finanzen - Steueramt
+      Rathausplatz 1, 54321 Beispielhausen
+
+      Stadt Beispielhausen, Postfach 11 20, 54311 Beispielhausen
+
+      Auskunft erteilt: Frau Amtmuster, Zi. 114
+      FRAU Telefon: 01245/830-214
+      ERIKA BEISPIEL Telefax: 01245/830-299
+      HEIDEWEG 14 E-Mail: steueramt@beispielhausen.example
+      23456 MUSTERDORF Bescheiddatum: 12.01.2026
+      Kassenzeichen: 5.0120.004471.8
+      (bei Zahlung bitte immer angeben)
+
+
+      B E S C H E I D Ü B E R G R U N D B E S I T Z A B G A B E N 2 0 2 6
+
+      Abgabepflichtige(r): BEISPIEL, ERIKA
+      Objekt: BREITE STR. 56
+      Aktenzeichen FA: 218/512-3-00457.0
+
+      Abgabenart Bemessungsgrundlage Hebesatz/Satz Zeitraum Betrag EUR
+      ----------
+      GRUNDSTEUER B Messbetrag 72,86 EUR 620,00 % 01.01.-31.12. 451,73
+      STRASSENREINIGUNG Frontmeter 14,00 3,84 EUR/m 01.01.-31.12. 53,76
+      ----------
+      Jahresbetrag 2026 505,49
+
+      Der Jahresbetrag wird fällig in folgenden Teilbeträgen:
+
+      15.02.2026 15.05.2026 15.08.2026 15.11.2026
+      126,37 126,37 126,37 126,38
+
+      Dieser Bescheid gilt auch für die Folgejahre, solange sich die Bemessungsgrundlagen nicht ändern
+      und kein neuer Bescheid ergeht (Dauerbescheid).
+
+      Ein SEPA-Lastschriftmandat liegt nicht vor. Bitte überweisen Sie die Beträge termingerecht unter
+      Angabe des Kassenzeichens auf eines der unten genannten Konten der Stadtkasse.
+
+      Rechtsbehelfsbelehrung
+      Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden. Der
+      Widerspruch ist bei der Stadt Beispielhausen, Rathausplatz 1, 54321 Beispielhausen, schriftlich
+      oder zur Niederschrift einzulegen. Durch die Einlegung des Widerspruchs wird die Verpflichtung zur
+      Zahlung nicht aufgehoben.
+
+      Dieser Bescheid wurde maschinell erstellt und ist ohne Unterschrift gültig.
+
+      Konten der Stadtkasse: Öffnungszeiten:
+      Stadtsparkasse Beispielhausen Mo, Di, Do 8.30 - 12.00 Uhr
+      IBAN DE00 5430 0000 0000 1001 01 Do 14.00 - 17.30 Uhr
+      Gläubiger-ID DE00ZZZ00000054321 Mi und Fr geschlossen
+  - nr: b03
+    kategorie: Krankheitskosten
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      PÄV Probeland Ärztliche Verrechnungsstelle GmbH
+      Postfach 40 11 · 12340 Musterstadt
+
+
+      PÄV Probeland · Postfach 40 11 · 12340 Musterstadt
+
+      Frau Rechnungsnummer: 7741-260318-02
+      Erika Beispiel Rechnungsdatum: 18.03.2026
+      Heideweg 14 Patient: Erika Beispiel
+      23456 Musterdorf geboren am: 11.06.1961
+      Seite: 1 von 1
+
+
+      Privatärztliche Liquidation
+
+      Praxis: Dr. med. Hannelore Musterarzt
+      Fachärztin für Innere Medizin und Kardiologie
+      Marktstraße 18, 23456 Musterdorf
+
+      Diagnosen: Arterielle Hypertonie (I10.90 G), Z. n. Palpitationen (R00.2 G)
+
+      Für ärztliche Leistungen nach der Gebührenordnung für Ärzte (GOÄ) berechnen wir im Auftrag und für
+      Rechnung der oben genannten Praxis:
+
+      Datum GOÄ-Nr. Leistung Faktor Betrag EUR
+      ----------
+      02.03.2026 1 Beratung, auch telefonisch 2,300 10,72
+      7 Untersuchung Brust- und Bauchorgane 2,300 21,45
+      651 EKG in Ruhe und nach Belastung, mind. 9 Abl. 1,800 26,54
+      250 Blutentnahme mittels Spritze, Kanüle o. Katheter 1,800 4,20
+      09.03.2026 3 Eingehende Beratung, mind. 10 Minuten 2,300 20,11
+      ----------
+      Rechnungsbetrag 83,02
+
+      Nach § 4 Nr. 14 UStG umsatzsteuerfrei.
+
+      Bitte überweisen Sie den Betrag bis zum 17.04.2026 ausschließlich auf das unten angegebene Konto.
+      Reichen Sie das Original oder eine Kopie dieser Rechnung bei Ihrer Krankenversicherung oder
+      Beihilfestelle ein. Fragen zur Behandlung beantwortet Ihnen gern die Praxis.
+
+      Für Ihre Unterlagen: [ ] eingereicht am __________ [ ] bezahlt am __________
+
+
+      PÄV Probeland GmbH Servicezeiten Bankverbindung
+      Am Stadtgraben 70 Mo - Fr 8.00 - 17.00 Uhr Hypothekenbank Musterland AG
+      12345 Musterstadt Tel. 01234 / 90 44-100 IBAN DE00 1230 0500 0077 4100 00
+      HRB 4417 AG Musterstadt info@paev-probeland.example Verwendungszweck: Rechnungsnummer
+  - nr: b04
+    kategorie: Vermietung Instandhaltung
+    adresse: "Fährweg 19"
+    ort: "24680 Probenhafen"
+    kennungen: []
+    text: |
+      ROHR & MUSTER
+      Ihr Onlinehandel für Bad, Heizung, Installation RECHNUNG
+      www.rohr-und-muster.example
+
+      Rohr & Muster Versand GmbH, Logistikring 5, 45670 Beispielsee
+
+
+      Rechnungsadresse Lieferadresse
+
+      Erika Beispiel Familie Mustermieter
+      Heideweg 14 EG links
+      23456 Musterdorf Fährweg 19
+      Deutschland 24680 Probenhafen
+      Deutschland
+
+      Rechnungsnummer RH-26-0098312 Bestelldatum 03.02.2026
+      Kundennummer K551 902 Versanddatum 04.02.2026
+      Bestellnummer 4418-77120-A Rechnungsdatum 04.02.2026
+      Zahlungsart Vorkasse / Überweisung Versandart Spedition bis Bordstein
+
+
+      Artikel-Nr. Bezeichnung Menge Einzelpreis Summe
+      ----------
+      DE-2104-21 Durchlauferhitzer elektronisch 21 kW, 400 V, 1 389,00 € 389,00 €
+      Übertischmontage, weiß
+      Energieeffizienzklasse A
+      ZB-0077 Anschluss-Set Aufputz 1/2", verchromt 1 24,90 € 24,90 €
+      VK-SPERR Versand Sperrgut 1 12,90 € 12,90 €
+      ----------
+      Gesamtbetrag 426,80 €
+
+      enthaltene MwSt. 19 % 68,14 €
+      Nettobetrag 358,66 €
+
+      Der Betrag wurde am 03.02.2026 dankend erhalten. Bitte nicht mehr überweisen.
+
+      Hinweis: Der Anschluss von Geräten mit 400 V darf nur durch einen eingetragenen Elektrofachbetrieb
+      erfolgen. Die Inbetriebnahme ist dem Netzbetreiber anzuzeigen.
+
+      Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.
+      Die vollständige Widerrufsbelehrung finden Sie auf unserer Internetseite.
+
+      Vielen Dank für Ihren Einkauf!
+
+
+      Rohr & Muster Versand GmbH Geschäftsführer: T. Vorlage Bankhaus Probeland
+      Logistikring 5 Amtsgericht Beispielsee IBAN DE00 4560 0100 0551 9020 00
+      45670 Beispielsee HRB 20771 USt-IdNr. DE 000 417 712
+  - nr: b05
+    kategorie: Vermietung Betriebskosten
+    adresse: "Karl-Friedrich-Gauß-Str. 118"
+    ort: "Musterstadt"
+    kennungen: ["231 / 014"]
+    text: |
+      EXEMPEL
+      IMMOBILIENVERWALTUNG GMBH Verwaltung von Wohnungseigentum
+      Mietverwaltung · Gutachten
+
+      Exempel Immobilienverwaltung GmbH · Wallstr. 40 · 12345 Musterstadt
+
+      Frau Objekt / Einheit: 231 / 014
+      Erika Beispiel Sachbearbeitung: Herr Probe
+      Heideweg 14 Durchwahl: 01234/61 20-17
+      23456 Musterdorf Datum: 27.04.2026
+
+
+      Wohnungseigentümergemeinschaft Karl-Friedrich-Gauß-Str. 118, Musterstadt
+      Einzelabrechnung für das Wirtschaftsjahr 01.01.2025 - 31.12.2025
+
+      Eigentümerin: Erika Beispiel Wohnung 3. OG rechts Miteigentumsanteil: 62 / 1.000
+
+      Gesamtkosten Verteilung nach Ihr Anteil
+      A. Umlagefähige Kosten EUR EUR
+      Wasser / Entwässerung 8.412,00 Verbrauch 487,20
+      Heizung / Warmwasser 21.640,30 lt. Einzelabrechnung 1.204,55
+      Müllabfuhr 3.180,00 MEA 197,16
+      Versicherungen 4.950,00 MEA 306,90
+      Hausmeister, Reinigung 6.000,00 MEA 372,00
+      Allgemeinstrom 1.150,00 MEA 71,30
+      ----------
+      Zwischensumme A 2.639,11
+
+      B. Nicht umlagefähige Kosten
+      Verwaltervergütung 5.712,00 16 Einheiten 357,00
+      Laufende Instandhaltung 2.340,00 MEA 145,08
+      Bankgebühren 180,00 MEA 11,16
+      ----------
+      Zwischensumme B 513,24
+
+      C. Zuführung zur Erhaltungsrücklage 9.600,00 MEA 595,20
+      ----------
+      Gesamtkosten Ihrer Einheit 3.747,55
+      abzüglich geleistete Hausgeldzahlungen (12 x 320,00) 3.840,00
+      ----------
+      Guthaben zu Ihren Gunsten 92,45
+      ==========
+
+      Stand der Erhaltungsrücklage zum 31.12.2025 (gesamt): 58.114,72
+      davon rechnerischer Anteil Ihrer Einheit: 3.603,11
+
+      Im Rechnungsbetrag enthaltene Aufwendungen nach § 35a EStG entnehmen Sie bitte der Anlage 2.
+      Das Guthaben wird nach Beschlussfassung in der Eigentümerversammlung am 21.05.2026 ausgezahlt.
+
+      Diese Abrechnung wurde maschinell erstellt.
+
+
+      Exempel Immobilienverwaltung GmbH Geschäftsführung: Sprechzeiten:
+      Wallstr. 40, 12345 Musterstadt Dipl.-Kfm. Axel Exempel Di 9 - 12 Uhr
+      Tel. 01234/61 20-0, Fax 61 20-99 AG Musterstadt HRB 3302 Do 14 - 18 Uhr
+  - nr: b06
+    kategorie: Vermietung Zinsen
+    adresse: "Breite Straße 56"
+    ort: "54321 Beispielhausen"
+    kennungen: ["600 418 2277"]
+    text: |
+      Hypothekenbank Musterland AG
+      Kreditservice Privatkunden
+
+
+      Hypothekenbank Musterland AG, 12301 Musterstadt
+
+      Ihr Ansprechpartner
+      Frau Team Kreditservice 3
+      Erika Beispiel Telefon 01234 5500-330
+      Heideweg 14 Telefax 01234 5500-399
+      23456 Musterdorf
+      Musterstadt, 16. Januar 2026
+
+
+      Zins- und Saldenbescheinigung für das Jahr 2025
+      Darlehen Nr. 600 418 2277
+
+
+      Sehr geehrte Frau Beispiel,
+
+      für das oben genannte Darlehen, das der Finanzierung Ihres Wohn- und Geschäftshauses Breite
+      Straße 56, 54321 Beispielhausen dient, bescheinigen wir Ihnen zur Vorlage beim Finanzamt die
+      folgenden Beträge:
+
+
+      Darlehensstand am 31.12.2024 148.220,40 EUR
+      Darlehensstand am 31.12.2025 141.902,24 EUR
+
+      Im Jahr 2025 gezahlte Raten (12 x 810,00 EUR) 9.720,00 EUR
+      davon Tilgung 6.318,16 EUR
+      davon Zinsen 3.401,84 EUR
+
+      Bereitstellungszinsen 0,00 EUR
+      Sonstige Kosten und Gebühren 0,00 EUR
+
+      Sollzinssatz, gebunden bis 30.09.2031 2,32 % p. a.
+
+
+      Bitte bewahren Sie diese Bescheinigung sorgfältig auf. Für die Ausstellung einer Zweitschrift
+      berechnen wir ein Entgelt nach unserem Preis- und Leistungsverzeichnis.
+
+      Freundliche Grüße
+
+      Hypothekenbank Musterland AG
+
+      Dieses Schreiben wurde maschinell erstellt und trägt keine Unterschrift.
+
+
+      Vorstand: Aufsichtsrat: Sitz der Gesellschaft:
+      Dr. Renate Muster (Vors.) Prof. Dr. Emil Beispiel Schlossallee 200
+      Jens-Uwe Vorlage (Vorsitzender) 12345 Musterstadt
+      HRB 108 AG Musterstadt www.hypobank-musterland.example
+  - nr: b07
+    kategorie: Vermietung Instandhaltung
+    adresse: "OBERE GASSE 4 1/2"
+    ort: null
+    kennungen: []
+    text: |
+      WERKMARKT VORLAGE
+      BAUEN - WOHNEN - GARTEN
+      INDUSTRIESTR. 77, 12345 MUSTERSTADT
+      TEL. 01234/7799-0
+      MO-SA 7.00 - 20.00 UHR GEOEFFNET
+
+      ----------
+      KUNDENKARTE ****4412 E. BEISPIEL
+      KOMMISSION OBERE GASSE 4 1/2
+      ----------
+      EUR
+
+      2017700218831
+      LAMINAT EICHE NATUR 2,22QM
+      9 X 26,95 242,55 A
+      2017700218909
+      TRITTSCHALLDAEMMUNG 15QM
+      2 X 18,99 37,98 A
+      2017700561120
+      SOCKELLEISTE EICHE 2,40M
+      12 X 7,49 89,88 A
+      2009900017735
+      MALERACRYL WEISS 310ML
+      3 X 3,49 10,47 A
+      2009900018824
+      SANITAERSILIKON GRAU 310ML 8,99 A
+
+      ----------
+      SUMME EUR 389,87
+      ----------
+      GEGEBEN GIROCARD 389,87
+
+      MWST-SATZ NETTO MWST BRUTTO
+      A 19,00 % 327,62 62,25 389,87
+
+      BON-NR. 3317 KASSE 08 BED. 214
+      28.08.2025 16:42 UHR
+
+      TSE-SIGNATURZAEHLER 2290417
+      TSE-START 2025-08-28T16:38:51
+      TSE-STOP 2025-08-28T16:42:09
+
+      UMTAUSCH NUR MIT BON INNERHALB 30 TAGEN
+      ANGEBROCHENE PAKETE AUSGESCHLOSSEN
+
+      VIELEN DANK FUER IHREN EINKAUF
+  - nr: b08
+    kategorie: Vermietung Instandhaltung
+    adresse: "Lessingstr. 27 a"
+    ort: null
+    kennungen: ["WV 20-1187"]
+    text: |
+      Platzhalter Haustechnik GmbH
+      Heizung · Sanitär · Solar · Kundendienst
+
+
+      Platzhalter Haustechnik GmbH, Gewerbepark Süd 14, 12345 Musterstadt
+
+      Beispiel Vermietung Rechnungs-Nr. R 25 11482
+      Erika Beispiel Rechnungsdatum 06.11.2025
+      Heideweg 14 Kunden-Nr. 33 170
+      23456 Musterdorf Wartungsvertrag WV 20-1187
+      Leistungsort Lessingstr. 27 a, Heizraum UG
+      Ausgeführt am 29.10.2025
+      Monteur S. Testmann
+
+
+      Rechnung
+
+      Sehr geehrte Frau Beispiel,
+
+      vielen Dank für Ihren Auftrag. Wir berechnen Ihnen für die jährliche Wartung der Gas-Brennwertanlage
+      und den dabei festgestellten Austausch des Ausdehnungsgefäßes:
+
+      Pos Bezeichnung Menge Einh. E-Preis G-Preis
+      ----------
+      001 Wartung Gas-Brennwertkessel 45 kW lt. Vertrag 1,00 psch 168,00 168,00
+      002 Verschleißteilsatz (Elektroden, Dichtungen) 1,00 Satz 47,80 47,80
+      003 Membran-Ausdehnungsgefäß 50 Liter, 3 bar 1,00 Stk 96,40 96,40
+      004 Arbeitszeit Kundendiensttechniker 2,75 Std 68,00 187,00
+      005 Kleinmaterial, Dichtmittel 1,00 psch 12,50 12,50
+      006 Fahrtkosten Zone 1 1,00 psch 29,00 29,00
+      ----------
+      Summe netto 540,70
+      zzgl. 19,00 % MwSt. 102,73
+      Endbetrag EUR 643,43
+
+      Das Messprotokoll liegt dieser Rechnung bei. Der Abgasverlust liegt innerhalb der Grenzwerte.
+
+      Zahlungsbedingungen: innerhalb von 8 Tagen 2 % Skonto auf den Materialanteil, 30 Tage netto.
+
+      Im Rechnungsbetrag sind Lohn- und Fahrtkosten von 456,96 EUR inkl. MwSt. enthalten.
+
+      Mit freundlichem Gruß
+      Platzhalter Haustechnik GmbH
+
+
+      Platzhalter Haustechnik GmbH Geschäftsführer Bankverbindung
+      Gewerbepark Süd 14 Bernd Platzhalter Hypothekenbank Musterland AG
+      12345 Musterstadt Amtsgericht Musterstadt IBAN DE00 1230 0500 0331 7000 11
+      Notdienst 01234 / 55 60 112 HRB 2915 St.-Nr. 12/118/40771
+  - nr: b09
+    kategorie: Spenden
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Förderverein Tierhof Probetal e. V.
+      Mühlenpfad 3
+      23456 Musterdorf
+
+
+      Frau
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf Musterdorf, den 14.01.2026
+
+
+      Bestätigung über Geldzuwendungen / Mitgliedsbeitrag
+
+      im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des
+      Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen
+
+
+      Name und Anschrift des Zuwendenden: Erika Beispiel, Heideweg 14, 23456 Musterdorf
+
+      Betrag der Zuwendung in Ziffern: 150,00 EUR
+      Betrag der Zuwendung in Buchstaben: einhundertfünfzig
+      Tag der Zuwendung: 02.12.2025
+
+
+      Es handelt sich um den Verzicht auf Erstattung von Aufwendungen: Ja [ ] Nein [X]
+
+      [X] Wir sind wegen Förderung des Tierschutzes nach dem Freistellungsbescheid des Finanzamtes
+      Musterstadt, StNr. 12/290/10558, vom 03.06.2024 für den letzten Veranlagungszeitraum 2023
+      nach § 5 Abs. 1 Nr. 9 KStG von der Körperschaftsteuer und nach § 3 Nr. 6 GewStG von der
+      Gewerbesteuer befreit.
+
+      Es wird bestätigt, dass die Zuwendung nur zur Förderung des Tierschutzes verwendet wird.
+
+
+      Musterdorf, 14.01.2026 gez. Waltraud Musterfrau, Kassenwartin
+      ----------
+      (Ort, Datum und Unterschrift des Zuwendungsempfängers)
+
+
+      Hinweis:
+      Wer vorsätzlich oder grob fahrlässig eine unrichtige Zuwendungsbestätigung erstellt oder
+      veranlasst, dass Zuwendungen nicht zu den in der Zuwendungsbestätigung angegebenen steuer-
+      begünstigten Zwecken verwendet werden, haftet für die entgangene Steuer (§ 10b Abs. 4 EStG,
+      § 9 Abs. 3 KStG, § 9 Nr. 5 GewStG).
+
+      Liebe Frau Beispiel, herzlichen Dank! Von Ihrer Spende haben wir das neue Stalldach für unsere
+      drei Esel mitfinanziert. Kommen Sie gern einmal am Sonntag zu Kaffee und Kuchen vorbei.
+  - nr: b10
+    kategorie: Vermietung Einnahmen
+    adresse: "Karl-Friedrich-Gauß-Straße 118"
+    ort: "12345 Musterstadt"
+    kennungen: ["14"]
+    text: |
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+      Tel. 01239 / 40 77
+
+
+      Erika Beispiel, Heideweg 14, 23456 Musterdorf
+
+      Frau Jelena Mustermieter
+      Herrn Tobias Probemieter
+      Karl-Friedrich-Gauß-Straße 118
+      12345 Musterstadt
+
+
+      Musterdorf, 24. März 2026
+
+
+      Mieterhöhung bis zur ortsüblichen Vergleichsmiete gemäß § 558 BGB
+      Ihre Wohnung Nr. 14, 3. Obergeschoss rechts, Mietvertrag vom 15.08.2019
+
+
+      Sehr geehrte Frau Mustermieter, sehr geehrter Herr Probemieter,
+
+      die Nettokaltmiete für Ihre Wohnung ist seit dem 01.07.2022 unverändert. Sie beträgt zurzeit
+      612,00 Euro im Monat, das sind bei 71,40 m² Wohnfläche 8,57 Euro je m².
+
+      Nach dem Mietspiegel der Stadt Musterstadt 2025 liegt die ortsübliche Vergleichsmiete für Wohnungen
+      vergleichbarer Art, Größe, Ausstattung, Beschaffenheit und Lage (Feld F 4, Baujahr 1972 bis 1984,
+      60 bis unter 90 m², mittlere Lage) zwischen 8,40 und 10,30 Euro je m², im Mittel bei 9,35 Euro.
+
+      Ich bitte Sie daher um Ihre Zustimmung zu folgender Änderung ab dem 1. Juni 2026:
+
+      Nettokaltmiete bisher 612,00 Euro
+      Erhöhung 52,00 Euro
+      Nettokaltmiete neu (9,30 Euro/m²) 664,00 Euro
+      Vorauszahlung Betriebskosten 215,00 Euro (unverändert)
+      ----------
+      Gesamtmiete ab 01.06.2026 879,00 Euro
+
+      Die Kappungsgrenze von 20 % innerhalb von drei Jahren ist eingehalten.
+
+      Bitte senden Sie mir die beigefügte Zustimmungserklärung bis zum 31. Mai 2026 unterschrieben
+      zurück. Auf Ihr Sonderkündigungsrecht nach § 561 BGB weise ich hin.
+
+      Für Fragen können Sie mich gern abends anrufen.
+
+      Mit freundlichen Grüßen
+
+
+      Erika Beispiel
+
+
+      Anlagen
+      Auszug aus dem Mietspiegel
+      Zustimmungserklärung (2-fach)
+  - nr: b11
+    kategorie: Vermietung Zinsen
+    adresse: null
+    ort: null
+    kennungen: ["600 418 2277"]
+    text: |
+      Hypothekenbank Musterland AG
+      Seite 1 von 1
+
+      Hypothekenbank Musterland AG, 12301 Musterstadt
+
+      Frau KONTOAUSZUG DARLEHEN
+      Erika Beispiel Darlehensnummer 600 418 2277
+      Heideweg 14 Auszug 1 / 2026
+      23456 Musterdorf Zeitraum 01.01.2026 - 31.03.2026
+      Erstellt am 01.04.2026
+
+
+      Darlehensart: Annuitätendarlehen, fester Sollzins bis 30.09.2031
+      Verwendungszweck: Finanzierung vermieteter Grundbesitz
+      Sollzinssatz: 2,32 % p. a.
+      Monatliche Rate: 810,00 EUR
+
+
+      Buchung Vorgang Zinsen Tilgung Darlehensstand
+      EUR EUR EUR
+      ----------
+      Stand am 31.12.2025 141.902,24
+      30.01.2026 Rate 01/2026 274,34 535,66 141.366,58
+      27.02.2026 Rate 02/2026 273,31 536,69 140.829,89
+      31.03.2026 Rate 03/2026 272,27 537,73 140.292,16
+      ----------
+      Summe im Zeitraum 819,92 1.610,08
+      Stand am 31.03.2026 140.292,16
+
+
+      Die Raten werden von Ihrem Konto IBAN DE00 2340 xxxx xxxx xxxx 18 eingezogen.
+
+      Sondertilgungen sind einmal im Kalenderjahr bis zu 5 % der ursprünglichen Darlehenssumme möglich.
+      Bitte teilen Sie uns eine Sondertilgung mindestens zehn Bankarbeitstage vorher schriftlich mit.
+
+      Einwendungen gegen diesen Kontoauszug sind innerhalb von sechs Wochen nach Zugang zu erheben. Das
+      Unterlassen rechtzeitiger Einwendungen gilt als Genehmigung.
+
+      Haben sich Ihre Anschrift oder Ihre Einkommensverhältnisse geändert? Bitte informieren Sie uns.
+
+
+      ----------
+      Hypothekenbank Musterland AG Kreditservice Privatkunden Telefon 01234 5500-330
+      Schlossallee 200 HRB 108 AG Musterstadt Telefax 01234 5500-399
+      12345 Musterstadt USt-IdNr. DE 000 110 822 Mo - Fr 8.30 - 18.00 Uhr
+  - nr: b12
+    kategorie: Vermietung Betriebskosten
+    adresse: "Goethestraße 8"
+    ort: "Groß Mustern"
+    kennungen: ["0417-008"]
+    text: |
+      Volkmar Kehrmuster
+      Schornsteinfegermeister · Gebäudeenergieberater (HWK)
+      bevollmächtigter Bezirksschornsteinfeger Kehrbezirk Probeland 17
+
+      Amselgrund 6 · 13579 Groß Mustern · Tel. 01278 / 2 14 16 · Mobil 01200 / 55 01 77
+
+
+      V. Kehrmuster · Amselgrund 6 · 13579 Groß Mustern
+
+      Beispiel Vermietung
+      Heideweg 14
+      23456 Musterdorf
+
+
+      Rechnung 2025/1183 Groß Mustern, 14.10.2025
+
+
+      Kehr- und Überprüfungsarbeiten im Anwesen Goethestraße 8, Groß Mustern
+      Objekt 0417-008, ausgeführt am 13.10.2025
+
+
+      Nr. Anzahl Leistung Einzel Gesamt
+      EUR EUR
+      1 2 Abgaswegeüberprüfung raumluftunabhängige Gasfeuerstätte 38,20 76,40
+      (EG und 1. OG)
+      2 1 Kehrung Schornstein Kachelofen 2. OG 24,90 24,90
+      3 1 Ausstellung Feuerstättenbescheid nach § 14 SchfHwG 17,30 17,30
+      4 1 Anfahrt anteilig 9,80 9,80
+
+      Summe 128,40
+      Umsatzsteuer 19 % 24,40
+      --------
+      Zu zahlen 152,80
+
+
+      Bitte überweisen Sie den Betrag innerhalb von 10 Tagen auf das Konto bei der Probebank Neustadt eG,
+      IBAN DE00 9870 0011 0021 4160 00.
+
+      Die CO-Werte beider Geräte liegen unter 100 ppm. Die Reinigungsöffnung im Dachgeschoss ist von den
+      Mietern zugestellt, bitte für die nächste Kehrung freiräumen lassen.
+
+      Nächster Termin voraussichtlich: Oktober 2026 (Ankündigung durch Aushang im Treppenhaus)
+
+      Mit freundlichen Grüßen und viel Glück!
+
+
+      Kehrmuster
+
+
+      Steuernummer 37/204/11860 Aufsichtsbehörde: Landkreis Probeland
+  - nr: b13
+    kategorie: Vermietung Anschaffung
+    adresse: "Ringstraße 102/104"
+    ort: "12345 Musterstadt"
+    kennungen: ["6604"]
+    text: |
+      NOTARIN
+
+      DR. CORNELIA SIEGEL-MUSTER
+      Domplatz 4 · 12345 Musterstadt
+      Telefon 01234 / 30 08-0 · Fax 01234 / 30 08-22
+
+
+      Notarin Dr. Siegel-Muster, Domplatz 4, 12345 Musterstadt
+
+      Frau
+      Erika Beispiel Rechnungsnummer: 26/0744
+      Heideweg 14 Datum: 25.03.2026
+      23456 Musterdorf UR-Nr.: 388/2026 W
+      Sachbearbeiterin: Frau Vorlage
+
+
+      Kaufvertrag vom 12.03.2026, Mehrfamilienhaus Ringstraße 102/104 in 12345 Musterstadt
+      Grundbuch von Musterstadt Blatt 6604
+
+
+      Sehr geehrte Frau Beispiel,
+
+      für meine Tätigkeit in der vorbezeichneten Angelegenheit erlaube ich mir, gemäß dem Gerichts- und
+      Notarkostengesetz (GNotKG) die nachstehende Kostenberechnung zu übersenden.
+
+      Geschäftswert nach §§ 97, 47 GNotKG: 285.000,00 EUR
+
+      KV-Nr. Gegenstand Satz EUR
+      ----------
+      21100 Beurkundungsverfahren 2,0 1.170,00
+      22110 Vollzugsgebühr 0,5 292,50
+      22200 Betreuungsgebühr 0,5 292,50
+      32001 Dokumentenpauschale, 48 Seiten 7,20
+      32005 Auslagenpauschale Post und Telekommunikation 20,00
+      32011 Abruf Grundbuch, 2 x 8,00 EUR 16,00
+      ----------
+      Zwischensumme 1.798,20
+      32014 Umsatzsteuer 19 % 341,66
+      ----------
+      Gesamtbetrag 2.139,86
+
+
+      Den Betrag bitte ich binnen 14 Tagen unter Angabe der Rechnungsnummer zu überweisen.
+
+      Rechtsbehelfsbelehrung: Gegen diese Kostenberechnung kann die Entscheidung des Landgerichts
+      Musterstadt, Justizring 1, 12345 Musterstadt, beantragt werden (§ 127 GNotKG). Der Antrag ist an
+      keine Form und Frist gebunden.
+
+      Mit freundlichen Grüßen
+
+
+      Dr. Siegel-Muster
+      Notarin
+
+
+      Hypothekenbank Musterland AG · IBAN DE00 1230 0500 0300 8000 44 · Steuer-Nr. 12/405/20913
+  - nr: b14
+    kategorie: Handwerker und Haushalt
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      FLIESEN VORLAGE & TOCHTER Meisterbetrieb der Innung
+      Fliesen - Platten - Mosaik - Naturstein Ausstellung nach Vereinbarung
+
+      Fliesen Vorlage & Tochter · Bahnhofstr. 21 a · 23456 Musterdorf
+
+
+      Frau
+      Erika Beispiel Rechnung 260211
+      Heideweg 14 vom 19.02.2026
+      23456 Musterdorf Auftrag vom 07.01.2026
+      Baustelle wie Anschrift
+
+
+      Guten Tag Frau Beispiel,
+
+      für die Fliesenarbeiten in Ihrem Gäste-WC berechnen wir wie besprochen:
+
+      1. Wandfliesen 30 x 60 cm weiß matt, 14 m² 285,60 EUR
+      2. Bodenfliesen Feinsteinzeug anthrazit, 2,5 m² 74,50 EUR
+      3. Kleber, Fugenmasse, Abdichtung 52,50 EUR
+      4. Alte Fliesen abstemmen, verputzen, verlegen, verfugen
+      19,5 Std. x 56,00 EUR 1.092,00 EUR
+      5. An- und Abfahrt, 2 x 25,00 EUR 50,00 EUR
+      ----------
+      Summe netto 1.554,60 EUR
+      + 19 % MwSt. 295,37 EUR
+      ----------
+      Rechnungsbetrag 1.849,97 EUR
+
+
+      Hinweis für Ihre Steuererklärung (§ 35a EStG):
+      Der Arbeits- und Fahrtkostenanteil beträgt 1.142,00 EUR netto, einschließlich MwSt. 1.358,98 EUR.
+      Bitte zahlen Sie nur per Überweisung, Barzahlungen erkennt das Finanzamt nicht an.
+
+      Zahlbar sofort nach Erhalt. Als Privatperson sind Sie verpflichtet, die Rechnung zwei Jahre lang
+      aufzubewahren (§ 14b Abs. 1 UStG).
+
+      Wir bedanken uns für das Vertrauen und wünschen viel Freude mit dem neuen Bad!
+
+      Ihre Marlene Vorlage
+
+
+      Bahnhofstr. 21 a Tel. 01239 / 18 80 Probebank Neustadt eG
+      23456 Musterdorf fliesen-vorlage.example IBAN DE00 9870 0011 0026 0211 00
+      USt-IdNr. DE 000 318 440 St.-Nr. 23/161/08125
+  - nr: b15
+    kategorie: Vermietung Betriebskosten
+    adresse: "Lessingstraße 27A"
+    ort: "12345 Musterstadt"
+    kennungen: ["2004 7718 03", "51238719462", "40 118 227"]
+    text: |
+      Stadtwerke Musterstadt
+      Strom · Gas · Wasser · Wärme
+
+
+      Stadtwerke Musterstadt GmbH, Postfach 22 00, 12322 Musterstadt
+
+      Frau Kundenservice 01234 820-820
+      Erika Beispiel Mo - Fr 8 bis 18 Uhr
+      Heideweg 14
+      23456 Musterdorf Rechnungsnr. 701 884 5512
+      Datum 19.01.2026
+      Vertragskonto 2004 7718 03
+
+
+      Ihre Stromrechnung für das Jahr 2025
+
+      Sehr geehrte Frau Beispiel,
+
+      hier ist Ihre Jahresrechnung. Sie haben vom 01.01.2025 bis 31.12.2025 insgesamt 1.184 kWh
+      verbraucht.
+
+      Rechnungsbetrag (brutto) 575,26 €
+      abzüglich gezahlte Abschläge (11 x 50,00 €) -550,00 €
+      ----------
+      Noch zu zahlen bis 05.02.2026 25,26 €
+
+      Ihr neuer Abschlag ab Februar 2026, monatlich 52,00 €
+
+
+      Verbrauchsstelle und Zähler
+
+      Lessingstraße 27A Marktlokation 51238719462
+      Allgemeinstrom Treppenhaus Zählernummer 40 118 227
+      12345 Musterstadt Produkt Musterstrom Basis
+
+      Zählerstand 31.12.2024 Zählerstand 31.12.2025 Differenz Ableseart
+      18.406 kWh 19.590 kWh 1.184 kWh durch Kunden
+
+
+      So berechnet sich Ihr Betrag
+
+      Arbeitspreis 1.184 kWh x 31,20 ct/kWh 369,41 €
+      Grundpreis 12 Monate x 9,50 €/Monat 114,00 €
+      Summe netto 483,41 €
+      Umsatzsteuer 19 % 91,85 €
+      Summe brutto 575,26 €
+
+      Ihr Verbrauch im Vorjahr: 1.142 kWh (365 Tage)
+
+      Strommix 2024 unseres Unternehmens: erneuerbare Energien 61,8 %, Kohle 21,4 %, Erdgas 15,9 %,
+      sonstige 0,9 %. CO2-Emissionen 271 g/kWh, kein radioaktiver Abfall.
+
+      Bei Beschwerden wenden Sie sich bitte zuerst an unseren Kundenservice. Verträge können mit einer
+      Frist von zwei Wochen gekündigt werden.
+
+
+      Stadtwerke Musterstadt GmbH Aufsichtsratsvorsitz: Hypothekenbank Musterland AG
+      Am Gaswerk 2 OB Friederike Musterfrau IBAN DE00 1230 0500 0820 8200 00
+      12345 Musterstadt HRB 77 AG Musterstadt Gläubiger-ID DE00SWM00000000820
+  - nr: b16
+    kategorie: Vermietung Verwaltung
+    adresse: "Alter Markt 1"
+    ort: "Bad Beispiel"
+    kennungen: []
+    text: |
+      MUSTER · PROBE · VORLAGE
+      Rechtsanwälte Partnerschaft mbB
+
+      Edda Muster
+      Fachanwältin für Mietrecht
+      Claas Probe
+      Fachanwalt für Baurecht
+      Leyla Vorlage
+      Rechtsanwältin
+
+      Rechtsanwälte MPV, Gerberstraße 60, 34567 Bad Beispiel
+
+      Beispiel Vermietung Bad Beispiel, 09.07.2026
+      z. Hd. Frau Erika Beispiel Unser Zeichen: 412/26 EV/mk
+      Heideweg 14 Sekretariat: Frau Testfrau
+      23456 Musterdorf Tel. 01267 / 94 13-11
+
+
+      Beispiel ./. Modehaus Vorlage UG (haftungsbeschränkt)
+      wegen Mietrückstand und Räumung
+
+
+      Sehr geehrte Frau Beispiel,
+
+      in der vorbezeichneten Angelegenheit teile ich mit, dass die Gegenseite den Rückstand für die Monate
+      April bis Juni 2026 in Höhe von 7.200,00 EUR inzwischen vollständig ausgeglichen hat. Die von uns am
+      18.06.2026 ausgesprochene fristlose Kündigung des Ladenlokals Alter Markt 1 in Bad Beispiel ist
+      damit nicht automatisch erledigt. Ich rate jedoch dazu, das Mietverhältnis fortzusetzen und die
+      Mieterin für den Wiederholungsfall schriftlich abzumahnen. Einen Entwurf füge ich bei.
+
+      Gemäß der Vergütungsvereinbarung vom 11.06.2026 erlaube ich mir abzurechnen:
+
+      Tätigkeit vom 11.06. bis 08.07.2026
+      3,25 Stunden zu je 220,00 EUR 715,00 EUR
+      Pauschale für Post und Telekommunikation, Nr. 7002 VV RVG 20,00 EUR
+      ----------
+      Zwischensumme 735,00 EUR
+      19 % Umsatzsteuer, Nr. 7008 VV RVG 139,65 EUR
+      ----------
+      Gesamtbetrag, Rechnung Nr. 26-0931 874,65 EUR
+
+      Ich bitte um Ausgleich bis zum 30.07.2026. Die Kosten können als Verzugsschaden bei der Mieterin
+      geltend gemacht werden. Bitte teilen Sie mir mit, ob ich dies veranlassen soll.
+
+      Mit freundlichen Grüßen
+
+
+      Edda Muster
+      Rechtsanwältin
+
+
+      Gerberstraße 60 Partnerschaftsregister Geschäftskonto
+      34567 Bad Beispiel AG Bad Beispiel PR 219 IBAN DE00 3450 0000 0941 3000 01
+      www.mpv-anwaelte.example St.-Nr. 55/310/40027 Anderkonto auf Anfrage
+  - nr: b17
+    kategorie: Nicht steuerrelevant
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      S O L A R M U S T E R P R O B E L A N D
+      Photovoltaik · Speicher · Wallbox
+
+
+      Solarmuster Probeland GmbH, Solarstraße 1, 54321 Beispielhausen
+
+      Persönlich für
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+      im Mai 2026
+
+
+      IHR DACH KANN MEHR, FRAU BEISPIEL!
+
+
+      Liebe Hauseigentümerin,
+
+      wussten Sie, dass in Musterdorf schon jedes fünfte Dach eigenen Strom erzeugt? Auch Ihr Haus im
+      Heideweg liegt ideal: Die Sonne scheint hier an rund 1.640 Stunden im Jahr.
+
+      Nur bis zum 30. Juni 2026 bieten wir Ihnen unser Frühjahrspaket:
+
+      * 10 kWp Photovoltaikanlage mit 24 Modulen
+      * Batteriespeicher 9,6 kWh
+      * Montage, Anmeldung und Inbetriebnahme inklusive
+
+      statt 18.990 EUR JETZT NUR 15.990 EUR *
+
+      Oder bequem mieten ab 129 EUR im Monat, ganz ohne Anzahlung.
+
+      Und so einfach geht es:
+
+      1. Antwortkarte ausfüllen oder anrufen: 01245 / 70 70 70 (kostenfrei)
+      2. Unser Solarberater kommt zu Ihnen nach Hause, unverbindlich und ohne Kosten
+      3. Schon nach sechs Wochen sparen Sie bares Geld
+
+      Als Dankeschön für jeden Beratungstermin erhalten Sie einen Gutschein über 25 EUR.
+
+      Sonnige Grüße
+
+      Ihr Malte Vorlage
+      Verkaufsleiter
+
+      PS: Sie vermieten? Fragen Sie nach unserem Mieterstrom-Modell!
+
+
+      * Gilt für Einfamilienhäuser mit Ziegeldach, Dachneigung 25 bis 45 Grad, zzgl. eventuell nötiger
+      Arbeiten am Zählerschrank. Angebot freibleibend, solange der Vorrat reicht. Wenn Sie keine Werbung
+      mehr von uns wünschen, genügt eine kurze Nachricht an keine-werbung@solarmuster-probeland.example.
+  - nr: b18
+    kategorie: Vermietung Betriebskosten
+    adresse: "An der Stadtmauer 7 - 9"
+    ort: "98765 Neustadt"
+    kennungen: ["4-0817-223", "TZ-40817223"]
+    text: |
+      THERMOMUSTER Messdienste GmbH & Co. KG
+      Niederlassung Probeland
+
+      THERMOMUSTER Messdienste · Postfach 90 30 · 12355 Musterstadt
+
+      RECHNUNG
+      Erika Beispiel ----------
+      c/o Hausverwaltung Vorlage KG Rechnungsnummer 9026 118 334
+      Salzgasse 12 Rechnungsdatum 11.03.2026
+      98765 Neustadt an der Probe Liegenschaftsnummer 4-0817-223
+      Abrechnungszeitraum 01.01.2025 - 31.12.2025
+      Bitte bei Zahlung und Rückfragen angeben
+
+
+      Liegenschaft: An der Stadtmauer 7 - 9, 98765 Neustadt
+      8 Nutzeinheiten, Zentralheizung Erdgas mit Warmwasserbereitung
+
+
+      Sehr geehrte Kundin, sehr geehrter Kunde,
+
+      die Heiz- und Warmwasserkostenabrechnung für die oben genannte Liegenschaft ist erstellt. Sie finden
+      die Gesamtabrechnung und die Einzelabrechnungen für Ihre Mieter in der Anlage. Für unsere
+      Dienstleistungen berechnen wir Ihnen:
+
+      Art.-Nr. Leistung Menge Einzelpreis Betrag
+      EUR EUR
+      1001 Grundpreis je Liegenschaft 1 38,00 38,00
+      1010 Abrechnung je Nutzeinheit 8 21,40 171,20
+      2205 Gerätemiete Heizkostenverteiler Funk 26 4,10 106,60
+      2310 Gerätemiete Warm-/Kaltwasserzähler Funk 16 9,85 157,60
+      ----------
+      Summe netto 473,40
+      Umsatzsteuer 19,00 % 89,95
+      Rechnungsbetrag 563,35
+
+      Der Betrag wird am 25.03.2026 mit der Mandatsreferenz TZ-40817223 von Ihrem Konto abgebucht.
+
+      Die Kosten der Verbrauchserfassung und Abrechnung sind nach § 7 Abs. 2 HeizkostenV auf die Mieter
+      umlegbar und wurden in der Abrechnung bereits berücksichtigt.
+
+      Bitte prüfen Sie die Nutzerliste. Mieterwechsel melden Sie uns am schnellsten über das Kundenportal
+      www.thermomuster.example/portal oder mit dem beiliegenden Formular.
+
+
+      Mit freundlichen Grüßen
+      THERMOMUSTER Messdienste
+
+
+      Kundenservice 01234 / 66 800 Komplementärin: THERMOMUSTER Probebank Neustadt eG
+      Fax 01234 / 66 80 99 Verwaltungs-GmbH, Musterstadt IBAN DE00 9870 0011 0090 2600 18
+      Ablesedienst 01234 / 66 80 50 HRA 1870, HRB 4022 AG Musterst. USt-IdNr. DE 000 226 903
+  - nr: b19
+    kategorie: Vermietung Instandhaltung
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Malerbetrieb Enno Farbmuster
+      Am Wasserturm 9
+      12345 Musterstadt
+      Tel. 01234 / 48 81 20
+      maler@farbmuster.example
+
+
+      Malerbetrieb Farbmuster, Am Wasserturm 9, 12345 Musterstadt
+
+      Beispiel Vermietung
+      Frau Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+      Musterstadt, 21.09.2026
+
+      Rechnung Nr. 118-2026
+      Ihr Auftrag vom 10.08.2026
+
+      Sehr geehrte Frau Beispiel,
+
+      wir haben die Malerarbeiten in Ihren beiden Häusern abgeschlossen und rechnen wie folgt ab:
+
+
+      Lessingstraße 27a, Wohnung EG links (Mieterwechsel)
+
+      Wände und Decken spachteln, zweimal streichen 62 m² 8,90 551,80
+      Innentüren schleifen und lackieren, weiß 4 Stk 65,00 260,00
+      ----------
+      811,80
+
+      Ringstraße 102/104, Treppenhaus
+
+      Wandflächen Latexfarbe bis 1,50 m, darüber Dispersion
+      148 m² 9,20 1.361,60
+      Holzgeländer anschleifen, zweimal lackieren psch. 380,00
+      ----------
+      1.741,60
+
+
+      Gesamt netto 2.553,40
+      Mehrwertsteuer 19 % 485,15
+      ----------
+      Rechnungsbetrag EUR 3.038,55
+      ==========
+
+      Leistungszeitraum: 24.08. bis 16.09.2026. Das Aufmaß liegt bei.
+
+      Bitte überweisen Sie den Betrag bis zum 05.10.2026. Falls Sie für jedes Haus eine eigene Rechnung
+      brauchen, geben Sie mir bitte kurz Bescheid.
+
+      Vielen Dank für die gute Zusammenarbeit!
+
+      Enno Farbmuster
+
+
+      Hypothekenbank Musterland AG, IBAN DE00 1230 0500 0488 1200 02
+      Steuernummer 12/172/50046 · Mitglied der Maler- und Lackiererinnung
+  - nr: b20
+    kategorie: Vermietung Anschaffung
+    adresse: "Straße des Friedens 41"
+    ort: "98765 Neustadt an der Probe"
+    kennungen: ["6"]
+    text: |
+      M U S T E R & V O R L A G E
+      Immobilien seit 1991
+
+
+      Muster & Vorlage Immobilien OHG | Promenade 3 | 98765 Neustadt an der Probe
+
+
+      Erika Beispiel
+      Heideweg 14 Neustadt, 30.01.2026
+      23456 Musterdorf Rechnungs-Nr. 2026/014
+      Es betreut Sie: Ina Vorlage
+
+
+      Courtagerechnung
+
+
+      Sehr geehrte Frau Beispiel,
+
+      zum Erwerb Ihrer neuen Kapitalanlage gratulieren wir Ihnen herzlich.
+
+      Für den Nachweis und die Vermittlung der vermieteten Eigentumswohnung in der Straße des Friedens 41,
+      98765 Neustadt an der Probe, 2. Obergeschoss links, im Aufteilungsplan bezeichnet mit Nr. 6, stellen
+      wir Ihnen auf der Grundlage des Maklervertrages vom 20.10.2025 und des am 22.01.2026 vor Notar Dr.
+      Heribert Siegelmuster beurkundeten Kaufvertrages die vereinbarte Käufercourtage in Rechnung:
+
+
+      Kaufpreis der Wohnung 189.000,00 EUR
+
+      Courtage 3,00 % vom Kaufpreis 5.670,00 EUR
+      zuzüglich 19 % Umsatzsteuer 1.077,30 EUR
+      ----------
+      Rechnungsbetrag 6.747,30 EUR
+      ==========
+
+
+      Die Courtage ist mit Abschluss des Kaufvertrages verdient und fällig. Wir bitten um Überweisung
+      innerhalb von zehn Tagen.
+
+      Die Unterlagen der bisherigen Mietverwaltung, den Mietvertrag und die Schlüssel erhalten Sie bei der
+      Übergabe am 01.03.2026 direkt vom Verkäufer.
+
+      Wir danken für Ihr Vertrauen und würden uns freuen, wenn Sie uns weiterempfehlen.
+
+      Mit freundlichen Grüßen
+
+
+      Ina Vorlage
+      Immobilienkauffrau (IHK)
+
+
+      ----------
+      Promenade 3 Tel. 01256 / 31 31 0 Probebank Neustadt eG
+      98765 Neustadt an der Probe info@muster-vorlage.example IBAN DE00 9870 0011 0031 3100 07
+      HRA 884 AG Neustadt Erlaubnis nach § 34c GewO USt-IdNr. DE 000 550 163
+  - nr: b21
+    kategorie: Vermietung Betriebskosten
+    adresse: "Alter Markt 1"
+    ort: "34567 Bad Beispiel"
+    kennungen: ["GG 07-448 812-3"]
+    text: |
+      Nordprobe
+      Versicherung AG
+
+
+      Nordprobe Versicherung AG, 45600 Beispielsee
+
+      Versicherungsschein-Nr.
+      Frau GG 07-448 812-3
+      Erika Beispiel (bei Schriftwechsel bitte angeben)
+      Heideweg 14
+      23456 Musterdorf Es betreut Sie
+      Agentur Wiebke Probe
+      Lange Reihe 12, 23456 Musterdorf
+      Tel. 01239 / 66 10
+
+      Beispielsee, 28.11.2025
+
+
+      Beitragsrechnung zur Wohn- und Geschäftsgebäudeversicherung
+
+
+      Sehr geehrte Frau Beispiel,
+
+      für Ihren Vertrag wird der folgende Beitrag fällig:
+
+      Versicherungszeitraum 01.01.2026, 0 Uhr, bis 01.01.2027, 0 Uhr
+      Versicherungsort Alter Markt 1, 34567 Bad Beispiel
+      Versicherte Gefahren Feuer, Leitungswasser, Sturm/Hagel, Elementar
+      Wert 1914 24.800 Mark
+      Selbstbeteiligung 500 EUR je Schadenfall, Elementar 1.000 EUR
+
+      Beitrag 1.286,40 EUR
+      Versicherungsteuer 16,34 % 210,20 EUR
+      ----------
+      Zu zahlen bis 01.01.2026 1.496,60 EUR
+
+
+      Der Beitrag hat sich gegenüber dem Vorjahr geändert, weil der Anpassungsfaktor gestiegen ist. Er
+      beträgt jetzt 22,79 (Vorjahr 21,66). Aufgrund der Anpassung können Sie den Vertrag innerhalb eines
+      Monats nach Zugang dieser Mitteilung kündigen, wenn sich der Beitrag erhöht, ohne dass sich der
+      Umfang der Versicherung ändert.
+
+      Bitte überweisen Sie den Beitrag rechtzeitig. Bei verspäteter Zahlung ist Ihr Versicherungsschutz
+      gefährdet (§§ 37, 38 VVG).
+
+      Diese Rechnung dient zugleich als Nachweis für das Finanzamt.
+
+      Mit freundlichen Grüßen
+      Ihre Nordprobe Versicherung AG
+
+      Dr. Hjalmar Muster ppa. Sieglinde Beispiel
+
+
+      Nordprobe Versicherung AG Vorstand: Dr. Hjalmar Muster (Vors.), Bankhaus Probeland
+      Deichstraße 100-104 Anke Vorlage, Paul Testmann IBAN DE00 4560 0100 0007 4488 12
+      45670 Beispielsee HRB 1204 AG Beispielsee VersSt-Nr. 900/V00000000417
+  - nr: b22
+    kategorie: Vermietung Instandhaltung
+    adresse: "Im Winkel 21"
+    ort: "54321 Beispielhausen"
+    kennungen: []
+    text: |
+      ELEKTRO KABELMUSTER Elektroinstallation · Antennen · E-Check
+      Inhaber Ole Kabelmuster Eingetragen beim Netzbetreiber Nr. 2281
+
+
+      Elektro Kabelmuster, Kirchstr. 112, 54321 Beispielhausen
+
+      Herrn RECHNUNG 26-388
+      Murat Mustermieter Datum: 02.06.2026
+      Im Winkel 21 Auftragsannahme: telefonisch, 27.05.2026
+      54321 Beispielhausen Ausführung: 28.05.2026
+
+
+      KOPIE an die Vermieterin: Erika Beispiel, Heideweg 14, 23456 Musterdorf
+
+
+      Sehr geehrter Herr Mustermieter,
+
+      wie mit Ihnen und Ihrer Vermieterin abgesprochen, haben wir den Fehler an der Unterverteilung
+      beseitigt. Der FI-Schutzschalter war defekt und löste ohne Grund aus. Die Kosten trägt laut
+      Telefonat vom 27.05. die Vermieterin, sie erhält diese Rechnung als Durchschrift zur Zahlung.
+
+
+      Menge Einheit Beschreibung Preis/Einh. Gesamt
+      ----------
+      1,0 Stück FI-Schutzschalter 4-polig 40 A / 30 mA 62,40 62,40
+      1,5 Std. Elektromeister 64,00 96,00
+      1,5 Std. Auszubildender 3. Lehrjahr 38,00 57,00
+      1,0 psch. Messung und Protokoll nach DIN VDE 0100-600 45,00 45,00
+      1,0 psch. Anfahrt Stadtgebiet 32,50 32,50
+      ----------
+      Netto EUR 292,90
+      MwSt. 19 % 55,65
+      Gesamt EUR 348,55
+
+
+      Bitte zahlen Sie innerhalb von 14 Tagen nach Rechnungserhalt ohne Abzug.
+
+      Empfehlung: Die Verteilung stammt aus dem Jahr 1981. Wir raten, sie in den nächsten Jahren zu
+      erneuern, und erstellen dafür gern ein Angebot.
+
+      Freundliche Grüße aus der Kirchstraße
+
+      Ole Kabelmuster
+
+
+      Kirchstr. 112 Tel. 01245 / 21 99 0 IBAN DE00 5430 0000 0021 9900 38
+      54321 Beispielhausen Notdienst 01200 / 21 99 21 Steuernr. 54/371/01956
+  - nr: b23
+    kategorie: Vorsorge und Versicherungen
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      MUSTERBUND ZU PROBENHAFEN
+      Versicherungsverein auf Gegenseitigkeit
+
+
+      Musterbund VVaG · 24677 Probenhafen
+
+      Erika Beispiel Mitgliedsnummer 0 884 120 3
+      Heideweg 14 Vertrag PHV 884120-01
+      23456 Musterdorf Datum 03.12.2025
+      Telefon 01289 880-0
+
+
+      Ihre Privat-Haftpflichtversicherung
+      Beitragsrechnung für das Versicherungsjahr 2026
+
+
+      Sehr geehrte Frau Beispiel,
+
+      wir danken Ihnen für Ihre Treue. Ihr Jahresbeitrag wird am 02.01.2026 von Ihrem Konto mit den
+      Endziffern 18 eingezogen.
+
+      Tarif Single Plus, Versicherungssumme 20 Mio. EUR
+      Versicherte Person Erika Beispiel, geb. 11.06.1961
+      Selbstbeteiligung keine
+
+      Beitrag netto 75,30 EUR
+      Versicherungsteuer 19 % 14,31 EUR
+      Jahresbeitrag 89,61 EUR
+
+      Als Mitglied sind Sie auch versichert, wenn Sie
+      - als Fußgängerin oder Radfahrerin einen Schaden verursachen,
+      - Ihren Haustürschlüssel oder fremde Schlüssel verlieren,
+      - Ihr selbst bewohntes Einfamilienhaus besitzen.
+
+      Nicht versichert sind Schäden, die Sie als Halterin eines Kraftfahrzeugs verursachen.
+
+      Bescheinigung für das Finanzamt: Beiträge zur Haftpflichtversicherung können als sonstige
+      Vorsorgeaufwendungen im Rahmen der Höchstbeträge geltend gemacht werden.
+
+      Haben Sie Fragen? Rufen Sie uns an, wir sind montags bis freitags von 8 bis 20 Uhr für Sie da.
+
+      Mit freundlichen Grüßen
+
+      Ihr Musterbund
+
+
+      Musterbund zu Probenhafen VVaG Vorstand: Gesine Vorlage, AG Probenhafen HRB 61
+      Am Leuchtfeuer 8 Dr. Thies Probe USt-IdNr. DE 000 880 121
+      24680 Probenhafen www.musterbund.example IBAN DE00 2460 0000 0088 0000 00
+  - nr: b24
+    kategorie: Vermietung Einnahmen
+    adresse: "Unterm Kirchberg 2b"
+    ort: "23456 Musterdorf"
+    kennungen: ["8813-0472", "77 041 563"]
+    text: |
+      M I E T V E R T R A G
+      über Wohnraum
+
+      Zwischen
+
+      Erika Beispiel, Heideweg 14, 23456 Musterdorf
+      - Vermieterin -
+      und
+      Svenja Mustermieter, geb. 04.09.1990, und Paul Mustermieter, geb. 17.01.1988,
+      bisher wohnhaft Ostring 5, 54321 Beispielhausen
+      - Mieter -
+
+      wird folgender Mietvertrag geschlossen:
+
+
+      § 1 Mieträume
+
+      (1) Vermietet wird zu Wohnzwecken die rechte Doppelhaushälfte Unterm Kirchberg 2b, 23456
+      Musterdorf, bestehend aus 4 Zimmern, Küche, Bad, Gäste-WC, Keller, Terrasse und Garten.
+      Die Wohnfläche beträgt 112 m².
+      (2) Zur Mietsache gehört der Carport neben dem Haus.
+      (3) Die Mieter erhalten 4 Haustürschlüssel und 2 Schlüssel für den Briefkasten.
+
+      § 2 Mietzeit
+
+      Das Mietverhältnis beginnt am 01.08.2025. Es läuft auf unbestimmte Zeit. Eine ordentliche
+      Kündigung ist für beide Seiten frühestens zum 31.07.2027 möglich.
+
+      § 3 Miete und Nebenkosten
+
+      Grundmiete monatlich 980,00 EUR
+      Vorauszahlung auf die Betriebskosten (§ 2 BetrKV) 190,00 EUR
+      ----------
+      Gesamtmiete monatlich 1.170,00 EUR
+
+      Die Miete ist spätestens am dritten Werktag eines Monats auf das Konto der Vermieterin
+      IBAN DE00 2340 0000 0004 0770 18 zu zahlen. Heizung und Strom beziehen die Mieter selbst.
+
+      § 4 Kaution
+
+      Die Mieter leisten eine Sicherheit von drei Grundmieten, das sind 2.940,00 EUR. Sie kann in
+      drei gleichen Raten gezahlt werden, die erste zu Beginn des Mietverhältnisses.
+
+      § 5 Schönheitsreparaturen
+
+      Die Mieter übernehmen die laufenden Schönheitsreparaturen nach Bedarf.
+
+      § 6 Garten, Winterdienst
+
+      Die Pflege des Gartens sowie Schneeräumen und Streuen vor dem Grundstück obliegen den Mietern.
+
+      § 7 Übergabe, Zählerstände bei Einzug
+
+      Wasser Zähler-Nr. 8813-0472 366 m³
+      Strom Zähler-Nr. 77 041 563 21.908 kWh
+
+      § 8 Sonstiges
+
+      Mündliche Nebenabreden bestehen nicht. Änderungen bedürfen der Textform.
+
+
+      Musterdorf, den 11.07.2025
+
+
+      __________ __________
+      Vermieterin Mieter
+  - nr: b25
+    kategorie: Vermietung Betriebskosten
+    adresse: null
+    ort: null
+    kennungen: ["231 / 014"]
+    text: |
+      EXEMPEL
+      IMMOBILIENVERWALTUNG GMBH Verwaltung von Wohnungseigentum
+      Mietverwaltung · Gutachten
+
+      Exempel Immobilienverwaltung GmbH · Wallstr. 40 · 12345 Musterstadt
+
+      Frau Objekt / Einheit: 231 / 014
+      Erika Beispiel Sachbearbeitung: Herr Probe
+      Heideweg 14 Durchwahl: 01234/61 20-17
+      23456 Musterdorf Datum: 08.06.2026
+
+
+      Neues Hausgeld ab 01.07.2026
+
+
+      Sehr geehrte Frau Beispiel,
+
+      die Eigentümerversammlung hat am 21.05.2026 unter TOP 5 den Wirtschaftsplan 2026 beschlossen. Danach
+      ändert sich das monatliche Hausgeld für Ihre Einheit wie folgt:
+
+
+      bisher EUR neu EUR
+      Betriebskosten (umlagefähig) 231,00 241,50
+      Verwaltung, sonstige Kosten 31,00 32,50
+      Zuführung zur Erhaltungsrücklage 58,00 61,00
+      ---------- ----------
+      Hausgeld monatlich 320,00 335,00
+
+
+      Wir bitten Sie, Ihren Dauerauftrag rechtzeitig anzupassen. Haben Sie uns ein SEPA-Lastschriftmandat
+      erteilt, buchen wir den neuen Betrag erstmals am 03.07.2026 ab und Sie brauchen nichts zu tun.
+
+      Da Ihre Einheit vermietet ist, empfehlen wir, die Vorauszahlungen Ihres Mieters zu überprüfen.
+
+      Das Protokoll der Versammlung haben Sie bereits mit Schreiben vom 29.05.2026 erhalten. Die nächste
+      Versammlung findet voraussichtlich im Mai 2027 statt.
+
+      Mit freundlichen Grüßen
+
+      Exempel Immobilienverwaltung GmbH
+      i. A. Probe
+
+
+      Exempel Immobilienverwaltung GmbH Geschäftsführung: Sprechzeiten:
+      Wallstr. 40, 12345 Musterstadt Dipl.-Kfm. Axel Exempel Di 9 - 12 Uhr
+      Tel. 01234/61 20-0, Fax 61 20-99 AG Musterstadt HRB 3302 Do 14 - 18 Uhr
+  - nr: b26
+    kategorie: Vermietung Betriebskosten
+    adresse: "Ringstr. 102/104"
+    ort: null
+    kennungen: []
+    text: |
+      Grigori Besenmuster * Hausmeisterservice rund ums Haus * Reinigung - Garten - Winterdienst
+      Eschenstr. 45, 12345 Musterstadt, Tel. 01234 / 9 07 36
+
+
+      Beispiel Vermietung
+      Heideweg 14
+      23456 Musterdorf
+
+
+      Rechnung Nr.: 11/2026-07
+      Datum: 01.12.2026
+
+
+      Rechnung für November 2026
+
+
+      Guten Tag,
+
+      für meine Arbeiten im Monat November berechne ich:
+
+
+      Haus Leistung Anzahl Preis Summe
+      ----------
+      Ringstr. 102/104 Treppenhausreinigung, wöchentlich 4x 37,00 148,00
+      Mülltonnen raus- und reinstellen 4x 9,50 38,00
+      Laub beseitigen, Hof fegen 2,5 Std 29,00 72,50
+      Leuchtmittel LED ersetzt (Keller) 3x 4,20 12,60
+      ----------
+      netto 271,10
+      19% MwSt 51,51
+      GESAMT EUR 322,61
+
+
+      Bitte überweisen auf mein Konto IBAN DE00 1230 0500 0090 7360 00 bis zum 15.12.2026.
+
+      Info: Im Keller beim rechten Eingang steht wieder Sperrmüll. Wenn ich den wegbringen soll, kostet
+      das ca. 60 Euro plus Deponie. Bitte Bescheid geben.
+
+      Ab Dezember Winterdienst wie letztes Jahr, Abrechnung nach Einsätzen.
+
+      Danke für den Auftrag!
+
+      G. Besenmuster
+
+
+      Steuernummer 12/266/71309 Betriebshaftpflicht vorhanden
+  - nr: b27
+    kategorie: Vermietung Betriebskosten
+    adresse: "Unterm Kirchberg 2 b"
+    ort: null
+    kennungen: ["7130-03372-4", "8813-0472"]
+    text: |
+      GEMEINDEWERKE MUSTERDORF
+      Eigenbetrieb der Gemeinde Musterdorf
+      Wasserversorgung und Abwasserbeseitigung
+
+      Gemeindewerke Musterdorf · Am Klärwerk 1 · 23456 Musterdorf
+
+      Frau Bescheid vom 05.02.2026
+      Erika Beispiel Kassenzeichen 7130-03372-4
+      Heideweg 14 Es berät Sie Herr Amtmuster
+      23456 Musterdorf Zimmer / Telefon 04 / 01239 500-41
+
+
+      Gebührenbescheid Wasser und Abwasser
+      Abrechnungszeitraum 01.01.2025 bis 31.12.2025
+
+      Abnahmestelle: Unterm Kirchberg 2 b
+      Eigentümerin: Beispiel, Erika
+
+      Zähler-Nr. Stand alt Stand neu Verbrauch Ablesung am
+      8813-0472 312 430 118 m³ 30.12.2025
+
+
+      Gebührenart Menge Satz EUR Betrag EUR
+      ----------
+      Wasser Verbrauchsgebühr 118 m³ 1,92 226,56
+      Wasser Grundgebühr 12 Monate 6,50 78,00
+      zzgl. 7 % Umsatzsteuer 21,32
+      Schmutzwassergebühr 118 m³ 3,15 371,70
+      Niederschlagswassergebühr 96 m² 0,62 59,52
+      ----------
+      Gebühren 2025 757,10
+      abzüglich Vorauszahlungen 6 x 120,00 720,00
+      ----------
+      Nachzahlung, fällig am 09.03.2026 37,10
+
+      Vorauszahlungen 2026: je 126,00 EUR zum 01.04., 01.06., 01.08., 01.10., 01.12. und 01.02.2027
+
+      Rechtsgrundlagen sind die Wasserabgabensatzung und die Entwässerungssatzung der Gemeinde Musterdorf
+      in der jeweils gültigen Fassung.
+
+      Rechtsbehelfsbelehrung: Gegen diesen Bescheid können Sie binnen eines Monats nach Bekanntgabe
+      Widerspruch bei den Gemeindewerken Musterdorf, Am Klärwerk 1, 23456 Musterdorf, einlegen. Der
+      Widerspruch hat keine aufschiebende Wirkung.
+
+      Im Auftrag
+
+      Amtmuster
+
+      (Dieses Schreiben ist ohne Unterschrift gültig.)
+
+
+      Gemeindekasse Musterdorf Probebank Neustadt eG Sprechzeiten
+      Störungsdienst 01239 500-99 IBAN DE00 9870 0011 0071 3000 00 Mo - Fr 8 - 12 Uhr
+  - nr: b28
+    kategorie: Vermietung Verwaltung
+    adresse: "Bgm.-Schröder-Allee 33"
+    ort: "Beispielhausen"
+    kennungen: ["SEV-0339"]
+    text: |
+      Hausverwaltung Vorlage e. K.
+      Miet- und Sondereigentumsverwaltung
+
+
+      Hausverwaltung Vorlage e. K., Neuer Wall 17, 54321 Beispielhausen
+
+      Frau Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+
+      Beispielhausen, 5. Januar 2026
+
+
+      Verwaltung Ihrer vermieteten Wohnung im Jahr 2026
+      Vertrag SEV-0339
+
+
+      Sehr geehrte Frau Beispiel,
+
+      zunächst wünsche ich Ihnen ein gutes und gesundes neues Jahr.
+
+      In Ihrer Wohnung in der Bgm.-Schröder-Allee 33 hier in Beispielhausen ist alles in Ordnung. Die
+      Miete kommt pünktlich, offene Posten gibt es nicht. Die Mieterin, Frau Mustermieter, hat im Dezember
+      einen tropfenden Wasserhahn gemeldet. Der Hausmeister hat die Dichtung gewechselt, Kosten sind
+      dafür nicht angefallen. Im Frühjahr sollten wir über die alten Balkonmöbel des Vormieters sprechen,
+      die noch im Kellerabteil stehen.
+
+      Für die Verwaltung Ihres Sondereigentums stelle ich Ihnen vertragsgemäß für das ganze Jahr im Voraus
+      in Rechnung:
+
+      Verwaltervergütung 01.01. - 31.12.2026
+      12 Monate x 24,00 EUR 288,00 EUR
+      19 % Umsatzsteuer 54,72 EUR
+      ----------
+      Rechnung Nr. 2026-SE-021 342,72 EUR
+
+      Den Betrag verrechne ich mit der Mietüberweisung für Januar, Sie müssen nichts veranlassen. Die
+      Jahresabrechnung 2025 erhalten Sie wie immer bis Ende März.
+
+      Mit besten Grüßen
+
+
+      Konstantin Vorlage
+
+
+      Hausverwaltung Vorlage e. K. · Neuer Wall 17 · 54321 Beispielhausen · Tel. 01245 / 5 60 33
+      HRA 590 AG Beispielhausen · Steuer-Nr. 54/102/33871 · post@hv-vorlage.example
+  - nr: b29
+    kategorie: Nicht steuerrelevant
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      RADHAUS SPEICHENMUSTER
+      Fahrräder · E-Bikes · Zubehör · Werkstatt
+      Uferstraße 28 · 12345 Musterstadt · Tel. 01234 / 36 36 3
+
+
+      Frau
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+
+      RECHNUNG / LIEFERSCHEIN Nr. 20260509-03 Datum: 09.05.2026
+      Verkäufer: Timo Abholung im Laden
+
+
+      Artikel Menge Preis Gesamt
+      ----------
+      Damen-Trekkingrad "Probeland Tour 8", 28 Zoll, RH 50, 1 899,00 899,00
+      Farbe petrol, Rahmen-Nr. PT8M260417733
+      Fahrradhelm "Citywind", Gr. M 1 64,95 64,95
+      Faltschloss 90 cm 1 39,90 39,90
+      ----------
+      Summe EUR 1.003,85
+      darin 19 % MwSt. 160,28
+      Nettowert 843,57
+
+      Betrag per Girocard dankend erhalten.
+
+
+      Zu Ihrem neuen Rad gehört eine kostenlose Erstinspektion nach etwa 200 km, spätestens aber nach drei
+      Monaten. Bitte vereinbaren Sie dafür rechtzeitig einen Termin.
+
+      Die gesetzliche Gewährleistung beträgt zwei Jahre. Bewahren Sie diese Rechnung bitte als Nachweis
+      für Ihre Hausratversicherung auf.
+
+      Allzeit gute Fahrt wünscht das Team vom Radhaus!
+
+
+      Radhaus Speichenmuster GmbH GF: Nadja Speichenmuster Hypothekenbank Musterland AG
+      Uferstraße 28 HRB 5120 AG Musterstadt IBAN DE00 1230 0500 0363 6300 05
+      12345 Musterstadt USt-IdNr. DE 000 733 019 Di - Fr 10 - 18, Sa 9 - 14 Uhr
+  - nr: b30
+    kategorie: Vermietung Einnahmen
+    adresse: "Goethestr. 8"
+    ort: "13579 Groß Mustern"
+    kennungen: ["3"]
+    text: |
+      Erika Beispiel, Heideweg 14, 23456 Musterdorf
+
+
+      Herrn
+      Karl-Heinz Mustermieter
+      Goethestr. 8
+      13579 Groß Mustern
+
+
+      8. Mai 2026
+
+
+      Betriebskostenabrechnung für die Zeit vom 1. Januar bis 31. Dezember 2025
+
+
+      Sehr geehrter Herr Mustermieter,
+
+      anbei erhalten Sie die Abrechnung der Nebenkosten für Ihre Wohnung Nr. 3 im 2. OG.
+
+      Wohnfläche Ihrer Wohnung: 68 m² Wohnfläche des ganzen Hauses: 240 m²
+      Personen in Ihrem Haushalt: 2 Personen im ganzen Haus: 7
+
+
+      Kostenart Gesamtkosten Umlage nach Ihr Anteil
+
+      Grundsteuer 540,00 € 68 / 240 m² 153,00 €
+      Wasser und Abwasser 1.120,00 € 2 / 7 Personen 320,00 €
+      Müllabfuhr 336,00 € 2 / 7 Personen 96,00 €
+      Gebäudeversicherung 720,00 € 68 / 240 m² 204,00 €
+      Schornsteinfeger 152,80 € 1 / 3 Wohnungen 50,93 €
+      Strom Treppenhaus 180,00 € 68 / 240 m² 51,00 €
+      Gartenpflege 420,00 € 68 / 240 m² 119,00 €
+      ---------- ----------
+      Summe 3.468,80 € 993,93 €
+
+      Ihre Vorauszahlungen 12 x 80,00 € 960,00 €
+      ----------
+      Nachzahlung 33,93 €
+      ==========
+
+
+      Bitte überweisen Sie den Betrag bis zum 15. Juni 2026 auf das Konto, auf das Sie auch die Miete
+      zahlen. Die monatliche Vorauszahlung bleibt bei 80 Euro.
+
+      Die Belege können Sie nach Absprache gern bei mir einsehen. Einwendungen gegen die Abrechnung müssen
+      Sie mir innerhalb von zwölf Monaten mitteilen.
+
+      Den Anteil für haushaltsnahe Dienstleistungen (Gartenpflege, Schornsteinfeger) von zusammen 169,93 €
+      können Sie in Ihrer Steuererklärung angeben.
+
+      Viele Grüße, auch an Ihre Frau
+
+
+      Erika Beispiel
+  - nr: b31
+    kategorie: Vermietung Anschaffung
+    adresse: null
+    ort: null
+    kennungen: ["2217"]
+    text: |
+      JUSTIZKASSE PROBELAND
+      Zentrale Zahlstelle der Justiz
+
+
+      Justizkasse Probeland, 12399 Musterstadt
+
+      Kassenzeichen JK 2604 118 733 902
+      FRAU Bei allen Zahlungen unbedingt angeben!
+      ERIKA BEISPIEL
+      HEIDEWEG 14 Datum 29.04.2026
+      23456 MUSTERDORF Telefon 01234 / 700-510
+      Auskunft Mo - Do 9.00 - 12.00 Uhr
+
+
+      KOSTENRECHNUNG
+
+      Amtsgericht Neustadt an der Probe - Grundbuchamt -
+      Geschäftszeichen: Neustadt Blatt 2217-9
+      Sache: Grundbuch von Neustadt Blatt 2217
+      Wohnungs- und Teileigentumsgrundbuch
+      Eigentümerin: Beispiel, Erika
+
+      KV-Nr. Gegenstand des Kostenansatzes Wert EUR Betrag EUR
+      (GNotKG)
+      ----------
+      14110 Eintragung als Eigentümerin 189.000,00 435,00
+      14121 Eintragung einer Grundschuld ohne Brief 150.000,00 354,00
+      14150 Eintragung einer Vormerkung 189.000,00 217,50
+      14152 Löschung der Vormerkung 25,00
+      ----------
+      Summe 1.031,50
+      bereits gezahlt 0,00
+      noch zu zahlen 1.031,50
+
+      Zahlbar binnen zwei Wochen nach Zugang dieser Rechnung. Bei nicht rechtzeitiger Zahlung können
+      Mahngebühren und Kosten der Zwangsvollstreckung entstehen.
+
+      Einwendungen gegen den Kostenansatz (Erinnerung nach § 81 GNotKG) sind an das oben bezeichnete
+      Amtsgericht zu richten. Sie entbinden nicht von der vorläufigen Zahlungspflicht.
+
+      Warnung: Nach Eintragungen im Grundbuch versenden private Firmen Angebote, die amtlichen Rechnungen
+      ähneln. Zahlen Sie Gerichtskosten nur an die Justizkasse Probeland.
+
+      Diese Rechnung wurde mit Hilfe automatischer Einrichtungen erstellt und ist ohne Unterschrift
+      gültig.
+
+
+      Justizkasse Probeland Landesbank Musterland Zahlungen aus dem Ausland:
+      Justizring 1 a IBAN DE00 1200 0000 0000 7005 10 BIC LBMUDE00XXX
+      12345 Musterstadt Gläubiger-ID DE00JKP00000007005
+  - nr: b32
+    kategorie: Vermietung Verwaltung
+    adresse: "Obere Gasse 4½"
+    ort: "34567 Bad Beispiel"
+    kennungen: []
+    text: |
+      ENERGIEAUSWEIS für Wohngebäude
+      gemäß den §§ 79 ff. Gebäudeenergiegesetz (GEG)
+
+      Gültig bis: 17.02.2036 Registriernummer: PL-2026-000417733
+      ----------
+      Seite 1
+      Gebäude
+
+      Gebäudetyp freistehendes Einfamilienhaus, Fachwerk
+      Adresse Obere Gasse 4½, 34567 Bad Beispiel
+      Gebäudeteil gesamtes Gebäude
+      Baujahr Gebäude 1898
+      Baujahr Wärmeerzeuger 2009
+      Anzahl der Wohnungen 1
+      Gebäudenutzfläche (AN) 134,4 m² [X] nach § 82 GEG aus der Wohnfläche ermittelt
+      Wesentliche Energieträger Erdgas
+      Erneuerbare Energien Art: keine Verwendung: entfällt
+      Art der Lüftung Fensterlüftung
+      Anlass der Ausstellung [ ] Neubau [X] Vermietung / Verkauf [ ] Modernisierung
+
+
+      Berechneter Energiebedarf des Gebäudes Seite 2
+
+      Treibhausgasemissionen 41,9 kg CO2-Äquivalent / (m²·a)
+
+      A+ | A | B | C | D | E | F | G | H
+      0 25 50 75 100 130 160 200 250 >250
+      ^
+      Endenergiebedarf dieses Gebäudes 168,4 kWh/(m²·a) Klasse F
+      Primärenergiebedarf dieses Gebäudes 187,0 kWh/(m²·a)
+
+
+      Empfehlungen zur kostengünstigen Modernisierung Seite 4
+
+      1. Dach / oberste Geschossdecke Dämmung der obersten Geschossdecke, 20 cm
+      2. Kellerdecke Dämmung von unten, 10 cm
+      3. Heizung hydraulischer Abgleich, Pumpe erneuern
+
+
+      Hinweise zu den Angaben und zur Verwendung
+      Der Energieausweis dient lediglich der Information. Die Angaben beziehen sich auf das gesamte
+      Wohngebäude. Bei Vermietung ist er den Interessenten spätestens bei der Besichtigung vorzulegen.
+
+      Aussteller Ausstellungsdatum: 18.02.2026
+
+      Dipl.-Ing. (FH) Roswitha Testfrau Unterschrift: gez. R. Testfrau
+      Energieberatung und Bauphysik
+      Schulgasse 11, 34567 Bad Beispiel
+
+      Für die Ausstellung wurden dem Eigentümer 285,00 EUR inkl. 19 % USt. berechnet (bar bezahlt).

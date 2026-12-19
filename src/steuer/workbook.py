@@ -455,6 +455,15 @@ def backup_dir(current: Settings) -> Path:
     return current.dir("EXCEL_BACKUP_DIR") if in_container() else current.dir("BACKUP_DIR") / "excel"
 
 
+def rename_property(current: Settings, old: str, new: str) -> None:
+    """Connections name their properties. No lock is needed, because only commands on the PC write this file."""
+    connections = _load_json(connections_file(current))
+    if any(old in connection["properties"] for connection in connections):
+        for connection in connections:
+            connection["properties"] = [new if name == old else name for name in connection["properties"]]
+        _save_json(connections_file(current), connections)
+
+
 def matches(record: Record, connection: dict) -> bool:
     """Checked documents that pass the filter of this connection. Empty filters let everything through."""
     categories, properties, year = connection["categories"], connection["properties"], connection["year"]
@@ -500,6 +509,13 @@ def sync_rows(paperless: Paperless, settings: Settings) -> int:
     """Add missing rows to every connected workbook. Returns the number of new rows."""
     connections = _load_json(connections_file(settings))
     if not connections or not settings.get("EXCEL_DIR"):
+        return 0
+    properties, options = model.properties(), paperless.options(model.OBJEKT)
+    settled = properties.settled(options)
+    # After two names were swapped, each belongs to the other house in the archive until that is brought up to date.
+    # Rows are never taken back, so they wait.
+    if any(p.name in options and p.name not in settled for p in properties.items):
+        print("Excel-Verbindungen warten, bis das Archiv die neuen Namen der Immobilien hat.")
         return 0
     everything = sorted(records.read(paperless, settings), key=lambda r: (r.date, r.id))
     total, results = 0, []
@@ -681,7 +697,7 @@ def _connect(args: argparse.Namespace) -> int:
     # One connection per sheet: connecting again replaces the old settings.
     others = [c for c in connections if (c["file"], c["sheet"]) != (new["file"], new["sheet"])]
     _save_json(file, [*others, new])
-    print("\nVerbunden. Geprüfte Belege kommen innerhalb von 15 Minuten von selbst in die Liste.")
+    print("\nVerbunden. Geprüfte Belege kommen nach ein bis zwei Minuten von selbst in die Liste.")
     print("Das geht nur, wenn die Datei in Excel geschlossen ist.")
     return 0
 

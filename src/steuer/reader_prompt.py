@@ -53,6 +53,8 @@ So entscheidest du zwischen vermieteter Immobilie und eigenem Zuhause:
 - Rechnungen gehen fast immer an die eigene Adresse des Vermieters. Diese Anschrift sagt nicht, wofür der Beleg ist.
 - Es zählt der Ort der Arbeit, der Lieferung oder der Verbrauchsstelle und jede Immobilie, die im Text genannt ist.
 - Ist es eine vermietete Immobilie aus der Liste, nimm eine Kategorie für vermietete Immobilien.
+- Ist es ein anderes Haus, das weder in der Liste steht noch das eigene Zuhause ist, fehlt es nur noch in der Liste. \
+Nimm auch dann eine Kategorie für vermietete Immobilien.
 - Ist nur das eigene Zuhause genannt, nimm eine andere Kategorie.
 - Geht es klar um eine Vermietung, etwa um eine Mietwohnung, nimm auch dann eine Kategorie für vermietete \
 Immobilien, wenn keine Immobilie aus der Liste genannt ist."""
@@ -66,11 +68,12 @@ def system_prompt(categories: dict[str, model.Category], properties: model.Prope
         parts.append(f"{model.KATEGORIE} für Belege zu einer vermieteten Immobilie:\n{_lines(rental)}")
     parts.append(f"{model.KATEGORIE} für alle anderen Belege:\n{_lines(other)}")
     parts.append(f"Nimm genau eine Kategorie. Im Zweifel immer {model.UNKLAR}.")
-    if properties.items:
-        parts.append("Vermietete Immobilien:\n" + "\n".join(f"- {_property(p)}" for p in properties.items))
-    if properties.own_addresses:
-        parts.append("Eigenes Zuhause, nicht vermietet: " + "; ".join(properties.own_addresses))
-    if properties.items:
+    if rental:
+        # Also with an empty list: on the first day every house is one that is missing in it.
+        houses = "\n".join(f"- {_property(p)}" for p in properties.items) or "Die Liste ist noch leer."
+        parts.append(f"Vermietete Immobilien:\n{houses}")
+        own = "; ".join(properties.own_addresses) or "nicht bekannt, meistens die Anschrift des Empfängers"
+        parts.append(f"Eigenes Zuhause, nicht vermietet: {own}")
         parts.append(RENTAL_RULES)
     parts.append(PRIVATE_RULES)
     parts.append(AMOUNTS)

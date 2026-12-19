@@ -25,12 +25,15 @@ HIGHEST_VAT = Decimal("0.27")  # in the EU
 STATEMENTS = ("Bescheinigung", "Abrechnung")
 # How to decide in the archive. The start page has buttons for it and leaves this part out.
 STATEMENT_HOW = f" Stimmt alles, auf „{model.HAND}“ stellen. Soll der Beleg nicht zählen, auf „{model.ABGELEGT}“."
+NO_HOUSE = "Keine Ihrer vermieteten Immobilien steht im Text. Für welche ist der Beleg?"
 STATEMENT_REASON = (
     "Abrechnung oder Bescheinigung zu einer vermieteten Immobilie: Bitte Betrag und Steuerjahr ansehen." + STATEMENT_HOW
 )
 
 
-SPELLING = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "\u00ad": ""} | dict.fromkeys("‐‑‒–—―−", "-"))
+FRACTIONS = str.maketrans({"½": " 1/2", "¼": " 1/4", "¾": " 3/4"})  # otherwise "4½" would become "41/2"
+DASHES = str.maketrans({"\u00ad": ""} | dict.fromkeys("‐‑‒–—―−", "-"))
+UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue"})
 
 
 @dataclass(frozen=True)
@@ -80,9 +83,14 @@ def judge(document: dict, values: dict, properties: model.Properties, today: dat
     return Verdict(status, year, place, tuple(reasons))
 
 
+def plain(text: str) -> str:
+    """The text as a person reads it, but with one kind of space, dash and fraction."""
+    return unicodedata.normalize("NFKC", text.translate(FRACTIONS)).translate(DASHES)
+
+
 def fold(text: str) -> str:
     """One spelling for comparing: lower case, ae/oe/ue/ss, plain spaces and plain dashes."""
-    return unicodedata.normalize("NFKC", text).casefold().translate(SPELLING)
+    return plain(text).casefold().translate(UMLAUTS)
 
 
 def _year_in_text(year: int, text: str) -> bool:
@@ -430,13 +438,14 @@ def _unreadable_total(text: str) -> bool:
 def _property_reasons(category: model.Category, chosen: str | None, found: list[str]) -> list[str]:
     others = [name for name in found if name != chosen]
     if not category.rental:
-        if found:
-            return [f"Im Text steht {_names(found)}, aber die Kategorie gehört nicht zu einer vermieteten Immobilie."]
+        # `chosen` counts as well: its house may have been deleted from the list meanwhile.
+        if named := found or [chosen] * bool(chosen):
+            return [f"Im Text steht {_names(named)}, aber die Kategorie gehört nicht zu einer vermieteten Immobilie."]
         return []
     if chosen:
         return [f"Im Text steht auch {_names(others)}."] if others else []
     if not found:
-        return ["Keine Ihrer vermieteten Immobilien steht im Text. Für welche ist der Beleg?"]
+        return [NO_HOUSE]
     if len(found) > 1:
         return [f"Im Text stehen mehrere Immobilien: {_names(found)}. Für welche ist der Beleg?"]
     return []
@@ -460,7 +469,7 @@ def find_properties(text: str, properties: model.Properties) -> list[str]:
             # The owner's own address is on every letter and says nothing about the property.
             if pattern in own:
                 continue
-            if any(_place_fits(text[m.end() :], item.place) for m in re.finditer(pattern, text)):
+            if any(_place_fits(text, m, item.place) for m in re.finditer(pattern, text)):
                 found.setdefault(pattern, []).append(item)
     for items in found.values():
         # The same street and number in two places: the place decides. If it does not, both stay.
@@ -469,10 +478,15 @@ def find_properties(text: str, properties: model.Properties) -> list[str]:
     return [item.name for item in properties.items if item.name in names]
 
 
+def same_address(one: str, other: str) -> bool:
+    """Two spellings of one street and number. The place does not count."""
+    return _address_pattern(one) == _address_pattern(other)
+
+
 def _address_pattern(address: str) -> str:
-    """Finds "Lindenstraße 12" also as "LINDEN-STR. 12", but neither "12a" nor "12-14" nor "112"."""
+    """Finds "Lindenstraße 12" also as "LINDEN-STR. 12", but neither "12a" nor "12-14" nor "12 1/2" nor "112"."""
     address = fold(address).split(",")[0].strip()
-    match = re.fullmatch(r"(.*?)\s*(\d+)\s*([a-z]?)(?:\s*-\s*(\d+)\s*([a-z]?))?", address)
+    match = re.fullmatch(r"(.*?)\s*(\d+)(?:\s+([13]/[24])|\s*([a-z]?)(?:\s*[-/+]\s*(\d+)\s*([a-z]?))?)", address)
     street, number = (match[1], match) if match else (address, None)
     letters = re.sub(r"[\W_]", "", street)
     letters = re.sub(r"(?:strasse|str)$", "", letters) if letters not in ("strasse", "str") else letters
@@ -485,12 +499,15 @@ def _address_pattern(address: str) -> str:
         return pattern + r"(?![a-z0-9])"
     pattern += gap + r"(?:nr\.?\s*)?" + number[2]
     if number[3]:
-        pattern += rf"\s?{number[3]}(?![a-z0-9])"
+        return pattern + rf"[ ]+{number[3]}(?!\d)"
+    if number[4]:
+        pattern += rf"\s?{number[4]}(?![a-z0-9])"
     else:
         pattern += r"(?!\d)(?![ ]?(?!d[ -]{1,2}\d{5})[a-z](?![a-z0-9]))"  # "12 a" is another house, "12 D-12345" is not
-    if number[4]:
-        return pattern + rf"\s?-\s?{number[4]}\s?{number[5]}(?![a-z0-9])"
-    return pattern + r"(?![ ]?[-/+][ ]?\d{1,3}[ ]?[a-z]?(?![\w.]))"  # "12-14" is another house as well
+    if number[5]:
+        return pattern + rf"\s?[-/+]\s?{number[5]}\s?{number[6]}(?![a-z0-9])"
+    pattern += r"(?![ ]?[-/+][ ]?\d{1,3}[ ]?[a-z]?(?![\w.]))"  # "12-14" is another house as well
+    return pattern + r"(?![ ]+[13]/[24](?!\d|[ ]?(?:zoll|[\"”])))"  # so is "12 1/2", but not in front of an inch
 
 
 def _reference_pattern(reference: str) -> str | None:
@@ -511,13 +528,20 @@ def _split_place(place: str) -> tuple[str, str]:
     return match[1] or "", match[2]
 
 
-def _place_fits(after: str, place: str) -> bool:
+def _place_fits(text: str, address: re.Match, place: str) -> bool:
     """A place right behind the address must be the one of the property. Many towns have a Hauptstraße 1."""
-    here = re.match(r"[\s,;|·-]*(?:d\s?-\s?)?(\d{5})(?!\d)([^\n]{0,60})", after)
+    here = re.match(r"([\s,;|·-]*)(?:d\s?-\s?)?(\d{5})(?!\d)([^\n]*)", text[address.end() :])
     if not here:
         return True
+    here_code, here_town = here[2], here[3][:60]
+    if "\n" in here[1]:
+        # Two columns, each with an address and its place below: the place of the second one is the second as well.
+        in_front = text[text.rfind("\n", 0, address.start()) + 1 : address.start()]
+        second = re.search(r"(?<!\d)(\d{5})(?!\d)([ ]+[a-z][^\n\d]*)", here[3])
+        if second and re.search(r"(?<!\d)\d{1,3}[ ]?[a-z]?[\s,;|·-]*$", in_front):
+            here_code, here_town = second[1], second[2]
     code, town = _split_place(place)
-    return here[1] == code if code else town in here[2]
+    return here_code == code if code else town in here_town
 
 
 def _place_in_text(place: str, text: str) -> bool:

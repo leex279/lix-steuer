@@ -159,6 +159,18 @@ def test_document_counts(install, monkeypatch):
     assert line.ok and "gelesen werden: 7" in line.text and "(„prüfen“): 3" in line.text
 
 
+def test_steps_that_failed_in_the_last_round(install):
+    """Without this a missing Excel overview had no reason that anybody could see."""
+    assert bad(doctor.check_last_round(install)) == []
+    folder = install.data_dir / "worker"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "worker.json").write_text('{"fehler": []}', "utf-8")
+    assert bad(doctor.check_last_round(install)) == []
+    (folder / "worker.json").write_text('{"fehler": ["Übersicht", "Tabellen"]}', "utf-8")
+    (text,) = bad(doctor.check_last_round(install))
+    assert "Übersicht, Tabellen" in text and "start.cmd" in text
+
+
 @pytest.mark.parametrize(("in_archive", "in_backup", "ok"), [(0, True, False), (0, False, True), (5, True, True)])
 def test_empty_archive_with_a_full_backup_points_to_restore(install, monkeypatch, in_archive, in_backup, ok):
     class Paperless:
@@ -214,5 +226,15 @@ def test_everything_fine_ends_with_0_and_every_line_has_its_name(install, monkey
     monkeypatch.setattr(doctor.hardware, "installed", lambda s: {"qwen3.5:9b": {}, hardware.STEUERLLM: {}})
     assert doctor.run(install) == 0
     found = {line.check for line in doctor.lines(install)}
-    assert found >= {"ordner", "eingang", "sicherung", "startseite", "modelle", "docker", "dienste", "netz"}
+    assert found >= {
+        "ordner",
+        "eingang",
+        "sicherung",
+        "startseite",
+        "modelle",
+        "docker",
+        "dienste",
+        "netz",
+        "durchgang",
+    }
     assert "" not in found

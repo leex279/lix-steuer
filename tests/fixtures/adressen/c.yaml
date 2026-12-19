@@ -1,0 +1,1008 @@
+# Briefe an Erika Beispiel, zweiter Teil
+# Alles ist erfunden. So liest das Archiv die Texte aus PDF-Dateien, nur lange Linien sind gekürzt. `adresse` ist die
+# vermietete Immobilie, wie sie im Text steht, oder null, wenn der Text keine oder mehrere nennt. `kennungen` gehören zu
+# dieser Immobilie.
+
+eigene_adresse: Heideweg 14
+belege:
+  - nr: c01
+    kategorie: Vermietung Einnahmen
+    adresse: "Königsberger Str. 72"
+    ort: "43210 Probstadt"
+    kennungen: []
+    text: |
+      Jobcenter Probstadt
+      Leistungsabteilung 432
+
+      Postanschrift: Jobcenter Probstadt, 43199 Probstadt
+
+      Mein Zeichen: 432 - BG 43204//0071186
+      Beispiel Vermietung (Bitte bei jeder Antwort angeben)
+      Heideweg 14
+      23456 Musterdorf Name: Frau Amtmuster
+      Durchwahl: 01361 600 - 4327
+      Datum: 17. März 2026
+
+
+      Zahlung der Miete direkt an Sie als Vermieterin
+
+
+      Sehr geehrte Damen und Herren,
+
+      Ihre Mieterin, Frau Nadine Mustermieter, erhält Leistungen nach dem Zweiten Buch Sozialgesetzbuch. Sie
+      hat beantragt, dass ihre Unterkunftskosten unmittelbar an Sie überwiesen werden (§ 22 Abs. 7
+      SGB II).
+
+      Ab dem 01.04.2026 überweise ich deshalb bis auf Weiteres für die Wohnung Königsberger Str. 72 in
+      43210 Probstadt jeden Monat im Voraus:
+
+      Grundmiete 418,00 Euro
+      Betriebskosten 96,00 Euro
+      Heizkosten 74,00 Euro
+      zusammen 588,00 Euro
+
+      Auf dem Kontoauszug erscheint als Verwendungszweck das oben genannte Zeichen.
+
+      Bitte beachten Sie: Durch die Zahlung entsteht zwischen Ihnen und dem Jobcenter kein Vertrag. Ihre
+      Ansprechpartnerin in allen Fragen des Mietverhältnisses bleibt Frau Mustermieter. Teilen Sie mir bitte
+      umgehend mit, wenn das Mietverhältnis endet, wenn sich die Miete ändert oder wenn ein Guthaben aus
+      der Betriebskostenabrechnung entsteht. Zu viel gezahlte Beträge sind zu erstatten.
+
+      Mit freundlichen Grüßen
+      Im Auftrag
+
+      Amtmuster
+
+
+      Besucheranschrift Öffnungszeiten Internet
+      Nordwall 50 Mo, Di, Fr 8:00 - 12:30 Uhr www.jobcenter-probstadt.example
+      43210 Probstadt Do 8:00 - 18:00 Uhr Servicenummer 01361 600 - 0
+  - nr: c02
+    kategorie: Vermietung Instandhaltung
+    adresse: "Bismarckstr. 19 b"
+    ort: "43210 Probstadt"
+    kennungen: []
+    text: |
+      ROHRMUSTER PLATZHALTER 24 h 01361 / 11 88 99
+      Rohr- und Kanalreinigung
+      Tannenstr. 7, 43210 Probstadt
+
+      +----------+
+      | EINSATZBERICHT UND RECHNUNG Nr. EB 60718 |
+      +----------+----------+
+      | Einsatzort | Rechnung an |
+      | Bismarckstr. 19 b | Frau E. Beispiel |
+      | 43210 Probstadt | Heideweg 14 |
+      | EG rechts, bei Mustermieter | 23456 Musterdorf |
+      +----------+----------+
+      | Datum Sa., 07.02.2026 | Ankunft 10:20 Uhr |
+      | Monteur Testmann | Ende 11:35 Uhr |
+      +----------+----------+
+
+      Festgestellt: Küchenabfluss läuft nicht ab, Rückstau in der Spüle. Fallleitung frei.
+
+      Ausgeführt: Siphon demontiert, Leitung DN 50 mit Spirale auf 6 m gereinigt, Fett und
+      Speisereste entfernt. Danach Kamerafahrt, Rohr ohne Schaden.
+
+      Anfahrt Stadt 39,00
+      Rohrreinigung elektromechanisch, 1,25 Std. zu 96,00 120,00
+      Zuschlag Samstag 50 % 60,00
+      Kamera-Inspektion pauschal 75,00
+      ---------
+      Netto 294,00
+      Mehrwertsteuer 19 % 55,86
+      ---------
+      Bitte zahlen Sie EUR 349,86
+
+      [ ] bar erhalten [ ] EC-Karte [X] Überweisung innerhalb 7 Tagen
+
+      Arbeit ordnungsgemäß ausgeführt, Anlage funktioniert:
+
+
+      gez. Mustermieter gez. Testmann
+      (Mieter / Auftraggeber vor Ort) (Monteur)
+
+
+      Bankverein Probstadt, IBAN DE00 4320 0007 0011 8899 00, St.-Nr. 43/155/20981
+      Inhaber: Rüdiger Platzhalter
+  - nr: c03
+    kategorie: Vorsorge und Versicherungen
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Altenmusterer Assekuranz a. G.
+      Direktion Kraftfahrt
+      31990 Altenmuster
+
+      Altenmusterer Assekuranz, 31990 Altenmuster
+      Frau Erika Beispiel, Heideweg 14, 23456 Musterdorf
+
+
+      21.11.2025
+
+
+      Beitragsrechnung 2026 für Ihre Kraftfahrtversicherung
+
+
+      Versicherungsnummer K 61-904 772 Amtl. Kennzeichen MUS-EB 614
+      Fahrzeug Kleinwagen, Benzin, 66 kW Erstzulassung 05/2018
+      Jahresfahrleistung bis 9.000 km Nutzung privat
+
+
+      Guten Tag, Frau Beispiel,
+
+      Ihr Beitrag für die Zeit vom 01.01.2026 bis zum 31.12.2026 steht fest:
+
+      Schadenfreiheitsklasse Beitragssatz Jahresbeitrag
+      Kfz-Haftpflicht SF 32 21 % 312,44 Euro
+      Teilkasko, 150 Euro Selbstbeteiligung 88,16 Euro
+      Gesamtbeitrag inkl. 19 % Versicherungsteuer 400,60 Euro
+
+      Wir buchen den Betrag am 02.01.2026 von Ihrem Konto ab.
+
+      Sie können den Vertrag nach einer Beitragserhöhung innerhalb eines Monats kündigen. Ihr Beitrag ist
+      gegenüber dem Vorjahr um 11,20 Euro gestiegen.
+
+      Für Ihre Steuererklärung: Der Beitragsanteil der Kfz-Haftpflicht gehört zu den sonstigen
+      Vorsorgeaufwendungen. Die Teilkasko ist nicht absetzbar.
+
+      Kommen Sie gut und sicher ans Ziel!
+
+      Ihre Altenmusterer Assekuranz
+
+
+      Altenmusterer Assekuranz auf Gegenseitigkeit, Sitz Altenmuster, HRB 212
+      Vorstand: Ottokar Muster, Dr. Mareike Probe. Schaden melden: 01353 / 24 24 24
+  - nr: c04
+    kategorie: Vermietung Anschaffung
+    adresse: "Neugasse 6"
+    ort: "76543 Musterheim"
+    kennungen: ["214/7"]
+    text: |
+      Finanzamt Musterheim 76543 Musterheim, 11.08.2026
+      - Grunderwerbsteuerstelle - Burgstraße 2
+      Telefon 01275 / 808-331
+      Steuernummer 76/900/04417 Zimmer 226
+      (Bitte bei Rückfragen angeben)
+
+
+      Finanzamt Musterheim, Postfach 1300, 76530 Musterheim
+
+      Frau
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+
+      B e s c h e i d
+      über Grunderwerbsteuer
+
+
+      Festsetzung
+
+      Die Steuer wird festgesetzt auf 8.400,00 EUR
+      Bitte zahlen Sie spätestens am 14.09.2026 8.400,00 EUR
+
+
+      Besteuerungsgrundlagen
+
+      Erwerbsvorgang: Kaufvertrag vom 02.07.2026, UR-Nr. 611/2026, Notar Siegmar Siegelmuster,
+      Musterheim
+      Veräußerer: Erbengemeinschaft Vorlage
+      Grundstück: Neugasse 6, 76543 Musterheim, Flurstück 214/7, bebaut mit einem
+      Zweifamilienhaus
+      Erworbener Anteil: 1/1
+
+      Kaufpreis 168.000,00 EUR
+      Gegenleistung insgesamt (§§ 8, 9 GrEStG) 168.000,00 EUR
+      Steuersatz 5,0 v. H., ergibt 8.400,00 EUR
+
+
+      Erläuterungen
+
+      Die Unbedenklichkeitsbescheinigung wird dem Notar nach Eingang der Zahlung übersandt. Erst danach
+      kann das Eigentum im Grundbuch umgeschrieben werden.
+
+
+      Rechtsbehelfsbelehrung
+
+      Die Festsetzung kann mit dem Einspruch angefochten werden. Der Einspruch ist beim oben bezeichneten
+      Finanzamt schriftlich einzureichen, diesem elektronisch zu übermitteln oder dort zur Niederschrift
+      zu erklären. Die Frist beträgt einen Monat. Auch bei Einspruch ist die Steuer fristgemäß zu zahlen.
+
+
+      Zahlung an: Finanzkasse Musterheim, Landeszentralkasse, IBAN DE00 7600 0000 0076 0015 01
+  - nr: c05
+    kategorie: Vermietung Betriebskosten
+    adresse: "Berliner Straße 205"
+    ort: "43210 Probstadt"
+    kennungen: ["W 3318/09", "A 40-2281"]
+    text: |
+      LIFTWERK TESTMANN Aufzüge | Fahrtreppen | Service
+
+      Liftwerk Testmann GmbH, Hafenstr. 150, 43210 Probstadt
+
+      Beispiel Vermietung
+      c/o Immobilienbüro Vorlage
+      Theaterplatz 8
+      43210 Probstadt
+
+
+      RECHNUNG 4500218806 Datum 02.07.2026
+      Kunde 20714 Seite 1/1
+
+
+      Leistungszeitraum 01.04.2026 bis 30.06.2026
+      Vertrag W 3318/09 Vollwartung Standard
+      Anlage A 40-2281, Personenaufzug 450 kg, 5 Haltestellen, Baujahr 1996
+      Standort der Anlage Berliner Straße 205, 43210 Probstadt
+
+
+      Pos Text Menge ME Preis EUR Wert EUR
+      10 Wartung gemäß Vertrag 3 Mon 86,50 259,50
+      20 Notrufaufschaltung 24/7 inkl. SIM-Karte 3 Mon 24,00 72,00
+
+      Nettowert 331,50
+      Umsatzsteuer 19 % 62,99
+      Rechnungsbetrag 394,49
+
+
+      Durchgeführte Wartungen: 14.04.2026, 19.05.2026, 16.06.2026 (Techniker: M. Probe)
+
+      Bemerkung des Technikers: Türantrieb im 3. OG läuft schwer, Rollen beim nächsten Termin tauschen.
+      Die Hauptprüfung durch die zugelassene Überwachungsstelle ist im November 2026 fällig.
+
+      Zahlbar ohne Abzug bis 01.08.2026.
+
+      Elektronisch erstellt, gültig ohne Unterschrift.
+
+
+      Liftwerk Testmann GmbH, Geschäftsführerin Carola Testmann, HRB 6118 AG Probstadt
+      Bankverein Probstadt, IBAN DE00 4320 0007 0020 7140 00, USt-IdNr. DE 000 611 804
+      Störungsannahme Tag und Nacht: 01361 / 77 40 40
+  - nr: c06
+    kategorie: Vermietung Anschaffung
+    adresse: "Zur Alten Mühle 11"
+    ort: "19876 Klein Probe"
+    kennungen: []
+    text: |
+      KÜCHENSTUDIO HERDMUSTER
+      Wir planen. Wir liefern. Wir bauen ein.
+
+      Poststraße 33 - 19880 Probenau - Tel. 01286 / 5 07 07
+
+
+      Rechnung an: Frau Erika Beispiel, Heideweg 14, 23456 Musterdorf
+      Lieferung und Montage: Zur Alten Mühle 11, 19876 Klein Probe (Ferienwohnung, 1. Stock)
+
+      Rechnung Nr.: 26/0339
+      Kaufvertrag: KV 1904 vom 12.02.2026
+      Liefer- und Montagetag: 08.04.2026
+      Rechnungsdatum: 09.04.2026
+      Beratung: Herr Vorlage
+
+
+      1 Küchenzeile "Linea", 280 cm, Front lichtgrau, Arbeitsplatte Eiche-Dekor 2.190,00 €
+      bestehend aus Spülenschrank, Herdumbau, 2 Unterschränken, 4 Hängeschränken
+      1 Geräte-Set: Einbauherd mit Glaskeramikfeld, Kühlschrank 122 cm, Haube 1.049,00 €
+      1 Montage einschließlich Wasseranschluss und Ausschnitten 420,00 €
+      1 Lieferung frei Verwendungsstelle 89,00 €
+
+      Summe 3.748,00 €
+      darin enthalten 19 % Mehrwertsteuer 598,42 €
+      entspricht netto 3.149,58 €
+
+      Ihre Anzahlung vom 16.02.2026 -1.000,00 €
+      Restbetrag 2.748,00 €
+
+
+      Den Restbetrag überweisen Sie bitte innerhalb einer Woche. Die Ware bleibt bis zur vollständigen
+      Bezahlung unser Eigentum.
+
+      Garantieurkunden und Bedienungsanleitungen liegen im Besteckkasten. Auf die Möbelteile geben wir
+      fünf Jahre Garantie.
+
+      Schön, dass Sie sich für uns entschieden haben!
+
+
+      Küchenstudio Herdmuster, Inh. Friedrun Herdmuster e. Kfr.
+      Kreisbank Probenau IBAN DE00 1980 0200 0026 0339 19 - Steuernummer 19/208/77410
+  - nr: c07
+    kategorie: Vermietung Instandhaltung
+    adresse: null
+    ort: null
+    kennungen: ["1107", "22"]
+    text: |
+      Von: Service WEG <service@exempel-hausverwaltung.example>
+      Gesendet: Donnerstag, 10. September 2026 09:14
+      An: Erika Beispiel
+      Betreff: Objekt 1107, WE 22 - Reparatur Wohnungstür, Kostenübernahme
+      Anlagen: Rechnung_Schlosserei_2609.pdf (84 KB)
+
+
+      Guten Morgen Frau Beispiel,
+
+      Ihr Mieter aus der WE 22 hat uns am 31.08. angerufen, weil das Schloss seiner Wohnungstür klemmte.
+      Da er nicht mehr in die Wohnung kam, haben wir die Schlosserei Schlossmuster beauftragt. Schloss und
+      Schließzylinder wurden am selben Tag ausgetauscht.
+
+      Der Schließzylinder gehört nach der Teilungserklärung zum Sondereigentum. Die Kosten können wir
+      daher nicht aus dem Gemeinschaftskonto bezahlen und geben sie an Sie weiter:
+
+      Einsteckschloss und Zylinder 74,00 EUR
+      Arbeitszeit und Anfahrt 85,00 EUR
+      Mehrwertsteuer 19 % 30,21 EUR
+      Gesamt 189,21 EUR
+
+      Bitte überweisen Sie den Betrag bis zum 24.09.2026 direkt an die Schlosserei. Die Bankverbindung
+      finden Sie auf der angehängten Rechnung.
+
+      Die neuen Schlüssel (3 Stück) hat Ihr Mieter erhalten. Ein vierter liegt für Sie bei uns im Büro.
+
+      Viele Grüße
+      Yvonne Probe
+
+      --
+      Exempel Hausverwaltung GmbH
+      Telefon 01353 / 90 80-12, montags bis donnerstags 9 bis 15 Uhr
+      Geschäftsführer: Hartwig Exempel, HRB 2740 AG Altenmuster
+
+      Diese E-Mail kann vertrauliche Informationen enthalten. Wenn Sie nicht der richtige Empfänger sind,
+      informieren Sie uns bitte und löschen Sie diese Nachricht.
+  - nr: c08
+    kategorie: Vermietung Betriebskosten
+    adresse: "Birkenweg 3"
+    ort: "Oberbeispiel"
+    kennungen: ["28-004519", "R 120-88214", "B 080-41736", "P 240-90027"]
+    text: |
+      LANDKREIS OBERBEISPIEL
+      Amt für Abfallwirtschaft
+
+      Landratsamt Oberbeispiel, 87650 Oberbeispiel
+
+      Herrn/Frau/Firma Objektnummer: 28-004519
+      Erika Beispiel Datum: 30.01.2026
+      Heideweg 14 Gebührentelefon: 01264 / 310-470
+      23456 Musterdorf Fax: 01264 / 310-499
+
+
+      Abfallgebührenbescheid 2026
+
+      Für das Grundstück Birkenweg 3 in Oberbeispiel werden die Abfallgebühren nach der Abfallgebühren-
+      satzung des Landkreises für das Kalenderjahr 2026 wie folgt festgesetzt:
+
+
+      Art der Gebühr Behälter-Nr. Leerung von - bis Gebühr
+      EUR
+      Grundgebühr, 1 Haushalt 01 - 12 62,40
+      Restmüll 120 Liter R 120-88214 14-täglich 01 - 12 134,16
+      Biotonne 80 Liter B 080-41736 14-täglich 01 - 12 57,00
+      Papiertonne 240 Liter P 240-90027 monatlich 01 - 12 0,00
+
+      Jahresgebühr 253,56
+
+
+      Fälligkeiten: 01.03.2026 126,78 EUR
+      01.09.2026 126,78 EUR
+
+      Sie haben uns ein SEPA-Mandat erteilt. Die Beträge werden zu den Fälligkeiten abgebucht.
+
+      Gebührenschuldner ist der Grundstückseigentümer. Änderungen der Personenzahl oder einen Wechsel des
+      Eigentümers teilen Sie uns bitte innerhalb von zwei Wochen mit.
+
+      Ihre Rechte
+      Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch beim Landratsamt
+      Oberbeispiel, Kreuzplatz 1, 87654 Oberbeispiel erhoben werden. Die Pflicht zur fristgerechten
+      Zahlung bleibt davon unberührt.
+
+      Landratsamt Oberbeispiel
+
+
+      Den Abfuhrkalender, die Termine des Schadstoffmobils und das Formular für die Anmeldung von
+      Sperrmüll finden Sie unter www.abfall-oberbeispiel.example.
+  - nr: c09
+    kategorie: Vermietung Einnahmen
+    adresse: "Mozartring 37"
+    ort: "31999 Altenmuster"
+    kennungen: []
+    text: |
+      Florian Mustermieter
+      Mozartring 37
+      31999 Altenmuster
+      Mobil 01200 / 8 14 14 02
+
+
+      Frau
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+
+      EINSCHREIBEN
+
+
+      Altenmuster, den 28. September 2026
+
+
+      Kündigung meines Mietvertrages vom 01.10.2021
+
+
+      Sehr geehrte Frau Beispiel,
+
+      hiermit kündige ich den Mietvertrag über die von mir gemietete Wohnung unter der oben genannten
+      Adresse, 1. OG links, fristgerecht zum 31. Dezember 2026.
+
+      Ich habe eine neue Arbeitsstelle in einer anderen Stadt und ziehe deshalb schon Anfang Dezember um.
+      Falls Sie früher einen Nachmieter finden, wäre ich mit einem Ende zum 30. November einverstanden.
+      Ein Kollege von mir hätte Interesse, ich gebe Ihnen gern seine Telefonnummer.
+
+      Die Miete von 545,00 Euro und die Nebenkosten von 130,00 Euro zahle ich bis zum Ende wie gewohnt per
+      Dauerauftrag.
+
+      Bitte bestätigen Sie mir den Erhalt der Kündigung und das Ende des Mietverhältnisses schriftlich.
+      Wegen der Übergabe und der Besichtigungen melde ich mich noch einmal telefonisch. Meine Kaution von
+      1.635,00 Euro überweisen Sie bitte auf das Ihnen bekannte Konto.
+
+      Vielen Dank für die fünf unkomplizierten Jahre!
+
+      Mit freundlichen Grüßen
+
+
+      F. Mustermieter
+  - nr: c10
+    kategorie: Handwerker und Haushalt
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Glas- und Gebäudereinigung Musterglanz
+      Inhaberin: Dorota Putzmuster
+      Feldstraße 2, 23456 Musterdorf
+      Telefon 01239 / 70 15 3
+
+
+      An
+      Frau Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+
+      Musterdorf, 25.04.2026
+
+
+      Rechnung Nr. 73 / 2026
+
+
+      Am 23. April habe ich bei Ihnen zu Hause folgende Arbeiten ausgeführt:
+
+
+      Fenster innen und außen putzen, ganzes Haus 78,00 Euro
+      Rahmen und Fensterbänke mitreinigen 22,00 Euro
+      ----------
+      100,00 Euro
+      19 % Mehrwertsteuer 19,00 Euro
+      ----------
+      Bitte überweisen Sie 119,00 Euro
+
+
+      Es handelt sich um reine Arbeitskosten. Das Finanzamt erkennt sie als haushaltsnahe Dienstleistung
+      an, wenn Sie den Betrag überweisen und nicht bar bezahlen.
+
+      Der nächste Termin ist wie besprochen im Oktober.
+
+      Danke und bis zum Herbst!
+
+
+      D. Putzmuster
+
+
+      Konto: Probebank Musterdorf, IBAN DE00 2345 0300 0000 7015 30
+      Steuernummer: 23/144/60218
+  - nr: c11
+    kategorie: Vermietung Zinsen
+    adresse: "Hauptstraße 88"
+    ort: "87654 Oberbeispiel"
+    kennungen: ["3071-558-904"]
+    text: |
+      Kreisbank Oberbeispiel eG Baufinanzierung
+      Marktgasse 15
+      87654 Oberbeispiel
+
+      Frau Erika Beispiel 19. Februar 2026
+      Heideweg 14
+      23456 Musterdorf
+
+
+      Ihr Darlehen Nr. 3071-558-904
+      Bestätigung der neuen Zinsvereinbarung
+
+
+      Sehr geehrte Frau Beispiel,
+
+      die Zinsbindung Ihres Darlehens endet am 31.03.2026. Vielen Dank, dass Sie unser Angebot zur
+      Verlängerung angenommen haben. Ab dem 01.04.2026 gelten die folgenden Konditionen:
+
+
+      Restschuld am 31.03.2026 96.400,00 EUR
+      Sollzinssatz 3,64 % p. a., gebunden bis 31.03.2036
+      Effektiver Jahreszins 3,70 %
+      Anfängliche Tilgung 3,00 % p. a.
+      Monatliche Rate 533,41 EUR, erstmals am 30.04.2026
+      Sicherheit Grundschuld über 120.000,00 EUR auf dem Grundstück
+      Hauptstraße 88, 87654 Oberbeispiel
+      Nutzung Wohnhaus, vermietet
+
+
+      Alle übrigen Vereinbarungen aus dem Darlehensvertrag vom 14.03.2016 bleiben unverändert bestehen.
+
+      Die Rate ziehen wir wie bisher ein. Die im abgelaufenen Jahr 2025 gezahlten Zinsen betragen
+      1.842,65 EUR. Eine gesonderte Bescheinigung für Ihre Steuererklärung ist nicht erforderlich, dieses
+      Schreiben genügt als Nachweis.
+
+      Haben Sie Fragen? Ich bin gern für Sie da.
+
+      Herzliche Grüße aus Oberbeispiel
+
+      Kreisbank Oberbeispiel eG
+
+      Benedikt Muster Verena Probe
+      Baufinanzierung Marktfolge Kredit
+
+
+      Telefon 01264 / 55-210 baufinanzierung@kreisbank-oberbeispiel.example GnR 41 AG Oberbeispiel
+  - nr: c12
+    kategorie: Vermietung Betriebskosten
+    adresse: "Kastanienallee 64"
+    ort: "31999 Altenmuster"
+    kennungen: ["77 204 118", "50994410238", "3118 5540 27"]
+    text: |
+      probegas
+      einfach warm.
+
+      probegas Vertriebs GmbH . Postfach 70 07 . 31980 Altenmuster
+
+
+      Beispiel Vermietung Ihr Vertragskonto: 77 204 118
+      Frau Erika Beispiel Service: 01353 - 400 400
+      Heideweg 14 service@probegas.example
+      23456 Musterdorf 04.09.2026
+
+
+      Willkommen bei probegas! Ihr Vertrag ist bestätigt.
+
+
+      Hallo Frau Beispiel,
+
+      wir freuen uns, dass Sie sich für uns entschieden haben. Ab dem 01.10.2026 liefern wir Ihnen Erdgas.
+      Die Kündigung bei Ihrem bisherigen Versorger haben wir übernommen.
+
+
+      Das haben wir vereinbart
+
+      Tarif probegas Haus 12
+      Lieferadresse Kastanienallee 64, 31999 Altenmuster, Zentralheizung
+      Marktlokation 50994410238
+      Zähler 3118 5540 27
+      Lieferbeginn 01.10.2026
+      Laufzeit 12 Monate, danach monatlich kündbar
+      Preisgarantie bis 30.09.2027 (ohne Steuern, Abgaben und Umlagen)
+
+      Arbeitspreis 10,94 Cent pro Kilowattstunde
+      Grundpreis 14,90 Euro pro Monat
+      Erwarteter Verbrauch 31.000 kWh pro Jahr
+      Voraussichtliche Jahreskosten 3.570,20 Euro
+      Ihr monatlicher Abschlag 298,00 Euro, fällig am 1. eines Monats
+
+      Alle Preise enthalten die gesetzliche Umsatzsteuer.
+
+
+      Bitte prüfen Sie die Angaben. Stimmt etwas nicht, melden Sie sich innerhalb von 14 Tagen. So lange
+      können Sie den Vertrag auch widerrufen.
+
+      Am 1. Oktober lesen Sie bitte den Zähler ab und geben den Stand in unserer App ein.
+
+      Warme Grüße
+
+      Ihr Team von probegas
+
+
+      probegas Vertriebs GmbH . Brunnenstraße 101 . 31999 Altenmuster . HRB 3377 AG Altenmuster
+      Geschäftsführung: Solveig Muster, Holger Vorlage . USt-IdNr. DE 000 777 204
+  - nr: c13
+    kategorie: Vermietung Instandhaltung
+    adresse: "Rosenstr. 130"
+    ort: "Musterheim"
+    kennungen: []
+    text: |
+      Rechnung
+
+      von
+      Bodenverlegung Ilja Bodenmuster
+      Schützenstr. 24
+      76543 Musterheim
+      0 12 75 / 66 31 8
+
+      für
+      Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+      Nr. 19 - 2026 Musterheim, 30.06.2026
+
+
+      Arbeiten in der leeren Wohnung in Musterheim, Rosenstr. 130, Erdgeschoss, vom 22. bis 25. Juni 2026
+
+
+      Was wie viel Preis Summe
+
+      alten Teppich raus, entsorgt pauschal 90,00 €
+      Vinylboden Eiche hell, Material 46 qm 21,50 € 989,00 €
+      Vinylboden verlegen 46 qm 12,00 € 552,00 €
+      Fußleisten weiß, Material und Montage 38 m 4,50 € 171,00 €
+
+      zusammen 1.802,00 €
+
+
+      Keine Umsatzsteuer, da Kleinunternehmer nach § 19 UStG.
+
+
+      Zwei Pakete Boden sind übrig geblieben, die stehen im Keller.
+
+      Bitte in den nächsten zwei Wochen überweisen:
+      Bürgerbank Musterheim
+      DE00 7650 0100 0000 6631 80
+
+
+      Danke!
+      Ilja Bodenmuster
+
+      Steuernr. 76/233/09154
+  - nr: c14
+    kategorie: Vermietung Verwaltung
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      MUSTER + VORLAGE
+      Steuerberatungsgesellschaft PartG mbB
+      Parkallee 90 · 23461 Muster-Süd
+
+
+      Frau Erika Beispiel
+      Heideweg 14
+      23456 Musterdorf
+
+
+      Gebührenrechnung 2026/0582
+
+      Mandant: 14120 Muster-Süd, 24.07.2026
+
+
+      Für unsere Tätigkeit im Zusammenhang mit Ihren Einkünften aus Vermietung und Verpachtung
+      für das Jahr 2025 berechnen wir nach der Steuerberatervergütungsverordnung (StBVV):
+
+
+      § / Tabelle Leistung Gegenstandswert Zehntel EUR
+      ----------
+      § 27 Abs. 1 Ermittlung des Überschusses der Einnahmen
+      Tabelle A über die Werbungskosten, Anlage V:
+
+      a) Gartenstraße 16, Beispielbach 10.380 EUR 214,50
+      b) Bismarckstraße 19b, Probstadt 9.120 EUR 198,00
+
+      § 16 Post- und Telekommunikationsentgelte, pauschal 20,00
+      ----------
+      Zwischensumme 432,50
+      § 15 Umsatzsteuer 19 % 82,18
+      ----------
+      Rechnungsbetrag 514,68
+
+
+      Die Gebühren für den Mantelbogen und die übrigen Anlagen erhalten Sie mit getrennter Rechnung.
+
+      Der Rechnungsbetrag ist sofort fällig. Wir werden ihn im Lastschriftverfahren am 07.08.2026
+      einziehen.
+
+      Mit freundlichen Grüßen
+
+
+      Birgit Vorlage
+      Steuerberaterin
+
+
+      Telefon 01231 / 44 90 · kanzlei@muster-vorlage.example · PR 77 AG Muster-Süd
+  - nr: c15
+    kategorie: Vermietung Betriebskosten
+    adresse: "Berliner Str. 205"
+    ort: null
+    kennungen: ["HG 5520-331-08"]
+    text: |
+      PROBSTÄDTER MUSTERSCHUTZ Geschäftsstelle Innenstadt
+      Versicherungen seit 1888 Inh. Gernot Vorlage
+      Königstraße 60, 43210 Probstadt
+      Telefon 01361 / 2 55 25
+
+
+      Frau Erika Beispiel, Heideweg 14, 23456 Musterdorf
+
+
+      Probstadt, im Dezember 2025
+
+
+      BEITRAGSRECHNUNG
+      Haus- und Grundbesitzerhaftpflichtversicherung Nr. HG 5520-331-08
+
+
+      Sehr geehrte Frau Beispiel,
+
+      wir bitten um Zahlung des folgenden Jahresbeitrages:
+
+
+      Versichertes Risiko Zeitraum Beitrag Vers.-Steuer Gesamt
+      ----------
+      Mietwohnhaus mit 9 Wohnungen 15.01.2026 - 15.01.2027 118,00 22,42 140,42
+      Berliner Str. 205
+      Deckung 10 Mio. EUR pauschal
+      ----------
+      Zu zahlen in EUR bis zum 15.01.2026 140,42
+
+
+      Versichert ist Ihre gesetzliche Haftpflicht als Haus- und Grundbesitzerin, zum Beispiel wenn jemand
+      auf dem nicht gestreuten Gehweg stürzt oder sich ein Dachziegel löst.
+
+      Nennen Sie bei der Überweisung bitte nur die Versicherungsnummer.
+
+      Mit freundlichem Gruß
+
+      Gernot Vorlage
+
+
+      Probstädter Musterschutz AG, Hauptverwaltung: Am Ostentor 1, 43210 Probstadt, HRB 19
+      Beitragskonto: Bankverein Probstadt, IBAN DE00 4320 0007 0018 8800 00
+  - nr: c16
+    kategorie: Krankheitskosten
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      AUGENOPTIK BRILLENMUSTER
+      Augenoptikermeisterin Sunniva Brillenmuster
+      Am Kirchplatz 5 - 23456 Musterdorf - 01239 / 33 10
+
+
+      RECHNUNG 12. Mai 2026
+
+      Kundin: Erika Beispiel, Heideweg 14, 23456 Musterdorf
+      Auftrag: A 26-1187
+      Verordnung: Augenarztpraxis Dr. Wendelin Musterarzt vom 28.04.2026
+
+
+      Brillengläser Sph Cyl Achse Add
+      Rechts +1,75 -0,50 95 2,25
+      Links +2,00 -0,75 80 2,25
+
+
+      2 Gleitsichtgläser Kunststoff 1.6, superentspiegelt, je 184,00 EUR 368,00 EUR
+      1 Brillenfassung Metall, Modell 4471, Farbe bronze 129,00 EUR
+
+      Gesamtpreis 497,00 EUR
+
+      Enthaltene Mehrwertsteuer 19 %: 79,35 EUR (Netto 417,65 EUR)
+      Medizinprodukt, Sonderanfertigung nach ärztlicher Verordnung
+
+
+      Bezahlt mit Karte am 12.05.2026. Vielen Dank!
+
+
+      Bitte lassen Sie den Sitz der Brille nach etwa vier Wochen überprüfen. Dieser Service ist für Sie
+      kostenlos. Bei Unverträglichkeit der Gläser tauschen wir diese innerhalb von drei Monaten um.
+
+      Unsere Öffnungszeiten: Mo bis Fr 9 - 13 und 14.30 - 18 Uhr, Sa 9 - 13 Uhr
+
+      St.-Nr. 23/170/41187
+  - nr: c17
+    kategorie: Vermietung Verwaltung
+    adresse: "Lerchenfeld 8"
+    ort: "65432 Beispielbach"
+    kennungen: []
+    text: |
+      probewohnen24.example
+      Das Portal für Miete und Kauf
+
+      Rechnung Nr. WF-2026-5581203
+
+
+      Rechnungsempfänger: Rechnungsdatum: 13.10.2026
+      Erika Beispiel (privat) Kundenkonto: e.beispiel.vermietung
+      Heideweg 14 Zahlungsweise: Kreditkarte **** 2208
+      23456 Musterdorf Status: bezahlt
+
+
+      Deine Buchung
+
+      Beschreibung Betrag
+
+      Anzeige "Mietwohnung inserieren", Laufzeit 4 Wochen 99,90 EUR
+      Helle 3-Zimmer-Wohnung mit Balkon, 74 m², frei ab 01.12.2026
+      Lerchenfeld 8, 65432 Beispielbach
+      Anzeigen-ID 260488137
+      online vom 13.10.2026 bis 09.11.2026
+
+      Zusatzoption "Ganz oben", 7 Tage 40,00 EUR
+
+
+      Summe (brutto) 139,90 EUR
+      enthaltene USt. 19 % 22,34 EUR
+      Summe (netto) 117,56 EUR
+
+
+      Gut zu wissen
+      - Die Anzeige endet automatisch, es entstehen keine weiteren Kosten.
+      - Interessenten sehen die genaue Adresse erst, wenn du sie freigibst.
+      - Denk daran, bei der Besichtigung den Energieausweis bereitzuhalten.
+
+      Diese Rechnung wurde automatisch erstellt. Antworte bitte nicht auf diese Nachricht, sondern nutze
+      das Kontaktformular in deinem Kundenkonto.
+
+      Probewohnen Medien GmbH, Turmgasse 12, 43210 Probstadt
+      Geschäftsführer: Lennart Vorlage, HRB 7703 AG Probstadt, USt-IdNr. DE 000 244 455
+  - nr: c18
+    kategorie: Vermietung Betriebskosten
+    adresse: null
+    ort: null
+    kennungen: ["77 204 118"]
+    text: |
+      probegas
+      einfach warm.
+
+      probegas Vertriebs GmbH . Postfach 70 07 . 31980 Altenmuster
+
+
+      Beispiel Vermietung Ihr Vertragskonto: 77 204 118
+      Frau Erika Beispiel Service: 01353 - 400 400
+      Heideweg 14 service@probegas.example
+      23456 Musterdorf 16.11.2026
+
+
+      Kleine Erinnerung: Ihr Abschlag für November fehlt noch
+
+
+      Hallo Frau Beispiel,
+
+      sicher haben Sie es nur übersehen: Für Ihren Gasvertrag im Tarif probegas Haus 12 haben wir den
+      Abschlag vom 01.11.2026 noch nicht erhalten.
+
+
+      Abschlag November 2026 298,00 Euro
+      Kosten dieser Mahnung 2,50 Euro
+      Offener Betrag 300,50 Euro
+
+
+      Bitte überweisen Sie den Betrag bis zum 30.11.2026. Geben Sie dabei nur die Nummer Ihres
+      Vertragskontos an, dann können wir die Zahlung sofort zuordnen.
+
+      Unsere Bankverbindung: Probebank Altenmuster, IBAN DE00 3190 0400 0077 2041 18
+
+      Haben Sie inzwischen bezahlt? Dann betrachten Sie diesen Brief bitte als erledigt.
+
+      Tipp: Mit einem SEPA-Mandat verpassen Sie keinen Termin mehr. Sie richten es mit zwei Klicks in der
+      App ein.
+
+      Warme Grüße
+
+      Ihr Team von probegas
+
+
+      probegas Vertriebs GmbH . Brunnenstraße 101 . 31999 Altenmuster . HRB 3377 AG Altenmuster
+      Geschäftsführung: Solveig Muster, Holger Vorlage . USt-IdNr. DE 000 777 204
+  - nr: c19
+    kategorie: Vermietung Instandhaltung
+    adresse: "Gartenstraße 16"
+    ort: "Beispielbach"
+    kennungen: []
+    text: |
+      Tischlerei Werkstatt und Büro:
+      GEBR. HOLZMUSTER Am Sägewerk 4
+      Fenster, Türen, Innenausbau 65432 Beispielbach
+      Tel. 01242 / 81 80
+
+      Gebr. Holzmuster, Am Sägewerk 4, 65432 Beispielbach
+
+
+      Beispiel Vermietung Beispielbach,
+      Heideweg 14 den 15. Mai 2026
+      23456 Musterdorf
+
+
+      SCHLUSSRECHNUNG Nr. 2026 / 92
+
+      Bauvorhaben: Gartenstraße 16, Beispielbach - Fenstertausch Wohnung 2. OG
+      Auftrag: Ihr Schreiben vom 09.03.2026, unser Angebot Nr. 41 vom 02.03.2026
+
+
+      Sehr geehrte Frau Beispiel,
+
+      nach Fertigstellung am 12. Mai rechnen wir wie folgt ab:
+
+      5 St. Kunststofffenster weiß, 2-flügelig, 3-fach verglast,
+      ca. 1,20 x 1,35 m je 412,00 2.060,00
+      1 St. Balkontür weiß, 1-flügelig, 3-fach verglast 738,00
+      6 St. alte Elemente ausbauen, entsorgen, neue einbauen je 115,00 690,00
+      6 St. Innenlaibungen beiputzen je 38,00 228,00
+      ----------
+      Summe 3.716,00
+      19 % MwSt. 706,04
+      ----------
+      Gesamtsumme 4.422,04
+      abzüglich Ihrer Abschlagszahlung vom 20.04.2026 2.000,00
+      ----------
+      Restzahlung in Euro 2.422,04
+
+
+      Zahlungsziel 10 Tage. Die Gewährleistung beträgt fünf Jahre ab Abnahme.
+
+      Bitte sagen Sie Ihren Mietern, dass sie in den ersten Wochen öfter lüften sollen, da die neuen
+      Fenster deutlich dichter schließen als die alten.
+
+      Freundliche Grüße
+
+      Wendelin Holzmuster
+
+
+      Bürgerbank Beispielbach IBAN DE00 6540 0600 0000 8180 92 USt-IdNr. DE 000 818 092
+  - nr: c20
+    kategorie: Vermietung Betriebskosten
+    adresse: "Hauptstr. 88"
+    ort: "Oberbeispiel"
+    kennungen: ["02/10447/0001"]
+    text: |
+      Gemeinde Oberbeispiel
+      Kämmerei
+
+
+      Gemeindeverwaltung, Schloßstr. 1, 87654 Oberbeispiel
+
+      Frau Sachbearbeiter: Hr. Amtmuster
+      Erika Beispiel Tel.: 01264 / 310-22
+      Heideweg 14 Buchungszeichen: 02/10447/0001
+      23456 Musterdorf Datum: 09.02.2026
+
+
+      Änderungsbescheid über Grundsteuer B ab 2026
+      Grundstück in Oberbeispiel, Hauptstr. 88
+
+
+      Sehr geehrte Frau Beispiel,
+
+      der Gemeinderat hat am 11.12.2025 den Hebesatz der Grundsteuer B mit Wirkung vom 01.01.2026 von
+      450 v. H. auf 480 v. H. angehoben. Die Grundsteuer für das oben genannte Grundstück wird deshalb neu
+      festgesetzt:
+
+      Grundsteuermessbetrag lt. Finanzamt 61,38 EUR
+      x Hebesatz 480 v. H.
+      Grundsteuer jährlich 294,62 EUR
+
+      Sie ist in vierteljährlichen Raten zu entrichten:
+
+      16. Februar 73,65 EUR
+      15. Mai 73,66 EUR
+      17. August 73,65 EUR
+      16. November 73,66 EUR
+
+      Der bisherige Bescheid vom 13.01.2025 verliert damit seine Gültigkeit. Bitte ändern Sie einen
+      bestehenden Dauerauftrag entsprechend.
+
+      Es wird darauf hingewiesen, dass nach einem Verkauf der bisherige Eigentümer bis zum Ende des Jahres
+      Steuerschuldner bleibt.
+
+      Gegen diesen Bescheid ist innerhalb eines Monats der Widerspruch zulässig. Er ist bei der Gemeinde
+      Oberbeispiel, Schloßstr. 1, einzulegen. Er entbindet nicht von der Zahlung.
+
+      Mit freundlichen Grüßen
+
+      Amtmuster
+
+
+      Gemeindekasse Oberbeispiel: Kreisbank Oberbeispiel eG, IBAN DE00 8760 0500 0000 1044 70
+      Sprechzeiten im Rathaus: Mo - Fr 8.00 - 12.00 Uhr, Do auch 14.00 - 18.00 Uhr

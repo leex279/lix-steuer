@@ -10,7 +10,7 @@ Paperless-ngx owns every document and every value. Folder tree, Excel, start pag
 4. Values a person set are never overwritten. A document whose `Prüfstatus` is set is finished for the worker. Worker and start page read the document again right before they write. If a field they rely on has changed since then, nothing is written.
 5. Only `automatisch geprüft` and `von Hand geprüft` count in sums (`model.COUNTED`).
 6. The chat can only read.
-7. The start page has no data of its own, gives the browser no Paperless token and cannot delete.
+7. The start page has no data of its own, gives the browser no Paperless token and cannot delete documents. It can take a property off the list and disconnect a mailbox; documents and mailbox stay as they are.
 
 ## Data
 
@@ -22,6 +22,10 @@ Names live in `src/steuer/model.py`, never as string copies elsewhere. Categorie
 | Objekt, Steuerjahr, Prüfstatus | worker, by rules without AI |
 
 A document belongs to a property when its address or one of its references (loan number, property tax number, …) is in the text. Rental categories need exactly one property.
+
+**Identity of a property:** documents store the id of a choice of the field Objekt, not its name. When a property gets a new name, `objekte.yaml` remembers this id (`archiv`), so documents, sums, file paths and connected workbooks follow. A deleted property loses its place in the list, its choice stays as long as a document has it. The list changes first and the archive some seconds later, so everything that compares names asks `Properties.settled(options)` whether a name means the same house on both sides.
+
+**Suggestions:** `suggest` finds a house that is missing in the list, by rules without AI. The person sees the line of the document and decides. The reader knows only the houses in the list and may file a bill for another one as private, so `worker` does not count a bill or statement with such an address: it goes to "prüfen" until the house is in the list or refused. While the own address is missing, the page asks for it instead. There is no suggestion for addresses the person has refused (`nicht_meine`), or if the new property would not find this very document.
 
 | Document type | Prüfstatus |
 |---|---|
@@ -37,6 +41,8 @@ Mail rule, drop folder (`INBOX_DIR`), `steuer import` and the Paperless web page
 
 `paperless`, `db`, `broker`, `tika`, `gotenberg` start first. `steuer up` then creates fields, users and tokens and starts the profile `apps`: `leser` (Paperless-AI), `worker`, `chat` (Open WebUI), `sicherung`. Only one start works at a time on a PC, another one waits for it (`up.alone`).
 
+**How new documents move:** the reader looks every minute (`LESER_INTERVAL`). The worker looks every 20 seconds whether anything has changed (number of documents, newest change, documents the reader has given up, list of properties) and only then works. Excel follows when nothing has changed between two looks. Every `WORKER_SECONDS` everything runs once, whatever the looks say. `LESER_KEY` opens the status pages of the reader, only `reader.py` knows them. Without an answer the worker goes on with time limits.
+
 Accounts in Paperless: `ADMIN_USER` (the person), `ki` (view, change), `worker` (view, add, change), `chat` (view only). Nobody but the person can delete.
 
 ## Start page
@@ -46,6 +52,7 @@ A process on the PC, not a service: it also has to say that Docker is stopped, a
 - **Who may ask:** A container reaches 127.0.0.1 of the PC and can fake every header. So every route that returns data or does something needs `START_KEY` in the header `X-Schluessel`. The key comes to the browser once, in the part of the address after `#`, which is never sent. There are no cookies, so another web page cannot use the browser's access. Without the key there are only the empty page, its script, style and logo.
 - **Who gets the key:** This program sends or opens an address with the key only after the server has proven that it knows it (`/ping`). The address is always `http://127.0.0.1`: at `localhost` another program could answer on `[::1]`.
 - **What it may start:** `jobs.STEPS` is the fixed list of tasks, `post_open` the one of folders and files. Nothing from a request becomes a command, only an import folder as one argument.
+- **Where a document is:** `pipeline` stores nothing. Each look asks drop folder, tasks of the archive, documents and reader, and decides from that alone at which of the five stations every document stands and why it is stuck. A document that can be seen twice is one item. It changes one thing: after every change in the drop folder the archive can miss what comes in that moment, and then finds it only after five minutes. The date of change of such a file is moved by two seconds, once, 30 seconds after it came, so that the archive looks again.
 - **Errors:** The page gets a German sentence, the memory of the server type and time. Titles, file names and values stand in neither.
 - **Shortcuts:** `AUTOSTART` decides. They start `starter.py` with the `pythonw.exe` behind `.venv`, because the one in `.venv` opens a console window. With `STEUER_ENV` set they are never written.
 
@@ -68,7 +75,9 @@ Every module in `src/steuer` listed in `cli.MODULES` has `register(commands)`, w
 |---|---|---|
 | `up` | `up [--non-interactive]`, `up --apply` (only after a changed list, for the start page) | – |
 | `startpage` | `startseite [--open] [--stop]` | `start(settings)`, `stop(settings)`, `renew(settings)`, `open_page(settings)`, `running(settings) -> bool`, `shortcuts(settings)` |
-| `desk` | – | `open_documents(…)`, `decide(…)`: the open documents on the start page, what a person decides and takes back |
+| `desk` | – | `open_documents(…)`, `decide(…)`: the open documents on the start page with the houses that are missing in the list, what a person decides and takes back |
+| `pipeline` | – | `look(paperless, reader, settings)`: the station of every new document; `stations(…)` pure, no I/O |
+| `reader` | – | `of(settings) -> Reader` with `status()` and `problems()`, both None without an answer |
 | `jobs` | – | `Jobs`: the longer tasks of the start page, one at a time, each as a process of its own |
 | `program` | `programm WHAT` | what the desktop program asks for, see above |
 | `starter` | – | what the shortcuts start, standard library only |
@@ -76,8 +85,9 @@ Every module in `src/steuer` listed in `cli.MODULES` has `register(commands)`, w
 | `hardware` | `models [--check] [--simulate-vram N]` | `choose(settings) -> Profile`, `pull(settings)` |
 | `doctor` | `doctor` | `run(settings) -> int`, `compose(*args, capture)`: every Docker Compose call of this installation |
 | `provision` | `provision` | `run(settings) -> None`: idempotent; writes tokens to `.env` and `DATA_DIR/leser.env`, so load the settings again afterwards |
-| `properties` | `objekt add`, `objekt list` | `ask_all(settings)`, `problems(entry, data, existing)` and `save(entry)` for dialog and start page |
-| `mail` | `mail add`, `mail list` | `add(settings)` interactive, `attach(…)` and `accounts(paperless)` for dialog and start page |
+| `properties` | `objekt add`, `objekt list`, `objekt abgleichen` (the names into the archive, for the start page) | `ask_all(settings)`, `problems(entry, data, old)` and `save(entry)` for dialog and start page; `change`, `remove`, `set_own` and `reject` for the start page, with what the person saw, so that nothing newer is overwritten |
+| `suggest` | – | `suggest(text, properties, refused) -> Suggestion \| None` pure, no I/O |
+| `mail` | `mail add`, `mail list` | `add(settings)` interactive, `attach(…)` and `accounts(paperless)` for dialog and start page, `disconnect(paperless, address)` |
 | `checks` | – | `judge(document, values, properties, today) -> Verdict` pure, no I/O |
 | `records` | – | `read(paperless, settings) -> list[Record]`: the documents as Excel and start page add them up |
 | `worker` | `worker [--once]`, `pruefen --nochmal` | `cycle(paperless, settings)` |

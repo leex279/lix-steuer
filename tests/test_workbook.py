@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -21,7 +22,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Protection, Si
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.table import Table
-from test_report import FakePaperless, config, landlord  # noqa: F401  (config is a fixture)
+from test_report import OPTIONS, FakePaperless, config, landlord  # noqa: F401  (config is a fixture)
 
 from steuer import backup, model, records, workbook
 from steuer.settings import Settings
@@ -626,6 +627,59 @@ def test_names_are_shown_on_the_own_screen_only(connected, monkeypatch, capsys):
     monkeypatch.setattr(workbook, "_on_own_screen", lambda: True)
     workbook._list(None)
     assert "Linde.xlsx, Blatt Haus Linde" in capsys.readouterr().out
+
+
+def test_renamed_property_stays_connected_and_gets_no_second_row(connected, monkeypatch):
+    others = [connection(file="Markt.xlsx", properties=["Am Markt 3"]), connection(file="Alle.xlsx", properties=[])]
+    connect(connected, connection(), *others)
+    assert workbook.sync_rows(landlord(), connected) == 6
+    before = path(connected).read_bytes()
+
+    workbook.rename_property(connected, "Lindenstraße 12", "Haus am Park")
+    stored = json.loads(workbook.connections_file(connected).read_text("utf-8"))
+    assert stored == [connection(properties=["Haus am Park"]), *others]
+    monkeypatch.setitem(OPTIONS, model.OBJEKT, ["Haus am Park", *OPTIONS[model.OBJEKT][1:]])
+    archive = landlord()
+    assert workbook.sync_rows(archive, connected) == 0
+    assert path(connected).read_bytes() == before
+    archive.add("2025-12-31", "Firma", "Titel", Steuerkategorie="Vermietung Instandhaltung", Objekt="Haus am Park",
+                Brutto="10.00", Steuerjahr=2025, Prüfstatus=model.AUTO)  # fmt: skip
+    assert workbook.sync_rows(archive, connected) == 1
+
+
+def test_rows_wait_while_a_name_still_belongs_to_another_house_in_the_archive(connected, monkeypatch, capsys):
+    """Two names were swapped and the archive does not know it yet. A row of the other house would stay for ever."""
+    linde, markt, *others = model.properties().items
+    ids = landlord().options(model.OBJEKT)
+    swapped = (
+        replace(linde, name=markt.name, option=ids[linde.name]),
+        replace(markt, name=linde.name, option=ids[markt.name]),
+        *others,
+    )
+    monkeypatch.setattr(model, "properties", lambda path=None: model.Properties((), swapped))
+    for old, new in ((linde.name, "x"), (markt.name, linde.name), ("x", markt.name)):
+        workbook.rename_property(connected, old, new)
+    before = path(connected).read_bytes()
+    assert workbook.sync_rows(landlord(), connected) == 0
+    assert path(connected).read_bytes() == before
+    output = capsys.readouterr().out
+    assert "warten" in output and linde.name not in output and markt.name not in output
+
+    monkeypatch.setitem(OPTIONS, model.OBJEKT, [markt.name, linde.name, *OPTIONS[model.OBJEKT][2:]])
+    assert workbook.sync_rows(landlord(), connected) == 6, "all of the same house, under its new name"
+
+
+def test_a_new_property_or_name_does_not_hold_up_the_rows(connected, monkeypatch):
+    new = model.Property("Rosenweg 3", ("Rosenweg 3",), "", ())
+    *others, hafen = model.properties().items
+    renamed = replace(hafen, name="Haus am Hafen", option=landlord().options(model.OBJEKT)[hafen.name])
+    monkeypatch.setattr(model, "properties", lambda path=None: model.Properties((), (*others, renamed, new)))
+    assert workbook.sync_rows(landlord(), connected) == 6
+
+
+def test_new_name_without_connected_workbooks_writes_nothing(config):  # noqa: F811
+    workbook.rename_property(config, "Lindenstraße 12", "Haus am Park")
+    assert not workbook.connections_file(config).exists()
 
 
 def test_amounts_survive_to_the_cent(connected):

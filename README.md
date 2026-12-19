@@ -8,7 +8,7 @@
 
 Dieses Programm sammelt Ihre Rechnungen und Belege, ordnet sie nach Jahr, Kategorie und Immobilie, schreibt eine Excel-Übersicht und beantwortet Fragen dazu.
 
-![Die Startseite mit ausgedachten Belegen: links das Menü, in der Mitte ein offener Beleg mit seinen Angaben, darunter die Summen je Immobilie](docs/startseite.png)
+![Die Startseite mit ausgedachten Belegen: links das Menü, oben neue Belege auf ihrem Weg durch fünf Stationen, darunter die Summen je Immobilie](docs/startseite.png)
 
 Es läuft auf Ihrem eigenen PC. Auch die künstliche Intelligenz, die Ihre Belege liest, läuft dort. Ihre Belege werden an keinen Dienst im Internet geschickt.
 
@@ -89,7 +89,7 @@ Legen Sie neue Belege in den Ordner, den Sie bei der Einrichtung als „Eingang�
 
 **Die Dateien verschwinden aus dem Eingang, sobald sie im Archiv sind.** Das ist so gewollt. Legen Sie deshalb nur Kopien oder neue Dateien hinein, nie Ihre vorhandene Ablage.
 
-Bei großen Dateien oder vielen auf einmal dauert es manchmal etwa fünf Minuten. Legen Sie dieselbe Datei gleich zweimal hinein, kann die zweite liegen bleiben. Sie ist dann schon im Archiv, und Sie können sie löschen.
+Bei großen Dateien oder vielen auf einmal kann es eine Minute dauern, ohne geöffnete Startseite etwa fünf. Legen Sie dieselbe Datei gleich zweimal hinein, kann die zweite liegen bleiben. Sie ist dann schon im Archiv, und Sie können sie löschen.
 
 Es gehen PDF-Dateien, Fotos, Scans, Word-Dateien und Excel-Listen. Zip-Dateien bitte vorher auspacken. Hängt die Rechnung an einer E-Mail, speichern Sie bitte den Anhang, nicht die E-Mail.
 
@@ -116,7 +116,7 @@ uv run steuer import "D:\Belege 2024" --year 2025 --go
 ## Was passiert mit einem Beleg?
 
 1. Der Beleg kommt ins Archiv. Der Text wird erkannt, auch auf Fotos und Scans.
-2. Alle fünf Minuten liest die KI neue Belege: Absender, Datum, Betrag, Rechnungsnummer und Steuerkategorie.
+2. Jede Minute sieht die KI nach und liest neue Belege, einen nach dem anderen: Absender, Datum, Betrag, Rechnungsnummer und Steuerkategorie.
 3. Danach prüft das Programm mit festen Regeln. Steht der Betrag wirklich im Text? Passen Netto und Mehrwertsteuer zusammen? Zu welcher Immobilie gehört der Beleg?
 4. Passt alles, bekommt der Beleg den Vermerk „automatisch geprüft“ und zählt in den Summen mit.
 5. Ist etwas unsicher, bekommt er den Vermerk „prüfen“. Er zählt dann **nicht** mit, bis Sie ihn angesehen haben.
@@ -127,11 +127,31 @@ Das gilt auch für Teil- und Schlussrechnungen, die frühere Zahlungen abziehen,
 
 Andere Bescheinigungen und Schreiben ohne Rechnung werden nur abgelegt und zählen nicht mit.
 
-Bis ein neuer Beleg in der Excel-Übersicht steht, vergeht ungefähr eine halbe Stunde. Viele Belege auf einmal brauchen länger.
+Bis ein einzelner Beleg gelesen ist und zählt, vergehen meist zwei bis drei Minuten. Viele Belege auf einmal brauchen länger. Die Excel-Übersicht folgt kurz danach.
 
-Eine Immobilie erkennt das Programm an der Adresse auf dem Beleg. Auf Schreiben der Bank oder der Stadt steht oft nur eine Nummer. Tragen Sie deshalb auch Darlehensnummer, Kassenzeichen der Grundsteuer und Kundennummern ein: auf der Startseite unter „Verwaltung“ mit „Nummer ergänzen“. Dort kommt mit „Immobilie hinzufügen“ auch eine weitere Immobilie dazu.
+### Wo ist mein Beleg gerade?
 
-Das Programm übernimmt neue Angaben von selbst und prüft die offenen Belege noch einmal. Das dauert etwa zwei Minuten.
+Die Startseite zeigt jeden neuen Beleg als Blatt auf seinem Weg, auch die aus dem Postfach:
+
+**Eingang → Archiv → KI liest → Prüfung → Fertig**
+
+- Darunter steht, was gerade passiert und was eben fertig wurde.
+- Ein fertiger Beleg wandert zu der Zahl, bei der er zählt. Braucht er Ihren Blick, wandert er in die Liste der offenen Belege.
+- Ein Klick auf eine Station erklärt sie und nennt die Belege, die dort sind.
+- Kommt ein Beleg nicht weiter, wird er gelb. Darunter steht der Grund und, wenn Sie etwas tun können, der passende Knopf.
+
+### Immobilien
+
+Eine Immobilie erkennt das Programm an der Adresse auf dem Beleg. Auf Schreiben der Bank oder der Stadt steht oft nur eine Nummer. Tragen Sie deshalb auch Darlehensnummer und Kassenzeichen der Grundsteuer ein.
+
+Auf der Startseite unter „Verwaltung“ können Sie mit „Bearbeiten“ alles ändern: Name, Adressen, Ort und Nummern.
+
+- **Neuer Name:** Alle Belege, Summen und Ordner im Archiv bekommen ihn mit.
+- **Löschen:** Neue Belege werden dieser Immobilie nicht mehr zugeordnet. Ihre alten Belege behalten sie und zählen weiter.
+- **Vorschlag:** Nennt ein Beleg eine Adresse, die in Ihrer Liste fehlt, wartet er unter „Zu prüfen“, und die Startseite fragt, ob es Ihre Immobilie ist. Mit „Als Immobilie anlegen“ ist sie eingetragen, und der Beleg wird ihr zugeordnet. Bitte vergleichen Sie die Adresse mit dem Beleg, der Vorschlag kann falsch sein. Mit „Nicht meine“ kommt er nicht wieder.
+- **Eigene Adresse:** Tragen Sie ein, wo Sie selbst wohnen. Ohne diese Angabe gibt es keine Vorschläge, weil Ihr Zuhause auf fast jedem Beleg steht.
+
+Das Programm übernimmt neue Angaben von selbst. Ihre Belege sind nach ungefähr einer halben Minute neu zugeordnet.
 
 ### Das Archiv
 
@@ -146,7 +166,7 @@ Alle Belege liegen als normale Dateien in Ihrem Archivordner unter `documents\or
 3. Berichtigen Sie, was nicht stimmt.
 4. Klicken Sie auf „Stimmt, zählt mit“. Gehört der Beleg nicht in die Steuer, klicken Sie auf „Nur ablegen“.
 
-Der nächste Beleg kommt von selbst. Verklickt? „Rückgängig“ nimmt den letzten Schritt zurück. Die Summen auf der Startseite stimmen sofort, die Excel-Übersicht folgt bis zu 15 Minuten später.
+Der nächste Beleg kommt von selbst. Verklickt? „Rückgängig“ nimmt den letzten Schritt zurück. Die Summen auf der Startseite stimmen sofort, die Excel-Übersicht folgt nach ein bis zwei Minuten.
 
 Was Sie von Hand eintragen, überschreibt das Programm nicht mehr.
 
@@ -156,7 +176,7 @@ Soll die KI einen Beleg noch einmal lesen? Leeren Sie im Archiv das Feld „Prü
 
 ## Die Excel-Übersicht
 
-Für jedes Steuerjahr entsteht eine Datei, zum Beispiel `Steuer-2025.xlsx`, in Ihrem Ordner für die Excel-Übersichten. Sie wird alle 15 Minuten erneuert, wenn sich etwas geändert hat. Ist die Datei gerade in Excel offen, wartet das Programm.
+Für jedes Steuerjahr entsteht eine Datei, zum Beispiel `Steuer-2025.xlsx`, in Ihrem Ordner für die Excel-Übersichten. Sie wird von selbst erneuert, ein bis zwei Minuten nachdem sich etwas geändert hat. Gibt es sie noch nicht, schreibt ein Klick auf „Excel 2025“ auf der Startseite sie sofort. Ist die Datei gerade in Excel offen, wartet das Programm.
 
 | Blatt | Inhalt |
 |---|---|
@@ -264,7 +284,7 @@ Danach `start.cmd` ausführen. Am besten passt ein quadratisches Bild als PNG od
 
 Öffnen Sie zuerst das Programm noch einmal oder führen Sie `start.cmd` aus. Das behebt das meiste. Es löscht keine Belege.
 
-Links unten auf der Startseite steht, was gerade nicht läuft. Mehr steht dort unter „Verwaltung“ bei „Läuft alles?“. Dasselbe zeigt `uv run steuer doctor`. Zeilen mit `OK` sind in Ordnung. Bei Zeilen mit `!!` steht dabei, was zu tun ist.
+Links unten auf der Startseite steht, was gerade nicht läuft, und darunter die Version. Mehr steht dort unter „Verwaltung“ bei „Läuft alles?“. Dasselbe zeigt `uv run steuer doctor`. Zeilen mit `OK` sind in Ordnung. Bei Zeilen mit `!!` steht dabei, was zu tun ist.
 
 | Problem | Lösung |
 |---|---|
@@ -273,9 +293,9 @@ Links unten auf der Startseite steht, was gerade nicht läuft. Mehr steht dort u
 | „Port 8020 wird schon benutzt“ | Den Befehl aus der Meldung ausführen, danach `start.cmd`. |
 | Der Chat oder das Archiv öffnet sich nicht | Läuft Docker Desktop? Es muss nach jedem Neustart des PCs laufen. Danach `start.cmd`. |
 | Eine Datei bleibt im Eingang liegen | Zip-Dateien auspacken. Unbekannte Dateiarten und kaputte Dateien herausnehmen. |
-| Ein Beleg steht nicht in der Excel-Übersicht | Eine halbe Stunde warten. Dann auf der Startseite bei den offenen Belegen nachsehen. |
+| Ein Beleg steht nicht in der Excel-Übersicht | Auf der Startseite nachsehen, wo er gerade ist, oder bei den offenen Belegen. |
 | Die Excel-Übersicht ist alt | Die Datei in Excel schließen. |
-| Viele Belege haben kein Objekt | Adressen und Nummern ergänzen, siehe „Was passiert mit einem Beleg?“. |
+| Viele Belege haben kein Objekt | Adressen und Nummern ergänzen, siehe „Immobilien“. |
 | Aus dem Postfach kommt nichts | Steht eines der Wörter im Betreff? Sonst auf der Startseite unter „Verwaltung“ das Passwort erneuern. |
 | Der Chat antwortet auf Steuerfragen nicht | Ein paar Minuten warten und noch einmal fragen. Andere Programme schließen, die die Grafikkarte brauchen. |
 | Die Summe im Chat ist kleiner als erwartet | Offene Belege zählen nicht mit. Der Chat nennt, wie viele es sind. |

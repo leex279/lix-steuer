@@ -65,6 +65,7 @@ Every line starts with `OK` or `!!`. Exit code 0 means no `!!`. The line says wh
 | noch nicht bereit | Wait some minutes and check again. |
 | aus dem Netzwerk erreichbar, Fremde Adresse | Stop and tell the user. Someone changed `compose.yaml` or a setting. |
 | Die Dienste erreichen Ollama nicht | Quit Ollama, start it again, check `OLLAMA_URL` is `http://host.docker.internal:11434`. |
+| Beim letzten Durchgang hat nicht alles geklappt | Run `up`. If the line comes back, pass it on: it names the failed step, for example the Excel overview. |
 | Belege zum Nachsehen: N | Not an error. The user checks them under "Zu prüfen". |
 
 ## Common errors
@@ -95,6 +96,7 @@ Every line starts with `OK` or `!!`. Exit code 0 means no `!!`. The line says wh
 |---|---|
 | Unit tests | `uv run pytest -m "not integration"` |
 | Style | `uv run ruff check` and `uv run ruff format` |
+| Start page in a browser | `node tests/page.mjs [--only=WORD] [FOLDER FOR PICTURES]`: the real page in Edge without a window, with a made-up archive |
 | Test installation | `uv run python scripts/testprojekt.py up --apps`, later `down`. `up` prints the path of its settings file. |
 | Integration tests | `$env:STEUER_ENV = "that path"`, then `uv run pytest tests/integration` |
 | Everything with a model | `uv run steuer smoke --chat`, with `STEUER_ENV` set. It refuses to run on a real installation. |

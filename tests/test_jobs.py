@@ -67,10 +67,27 @@ def test_failures_and_a_second_task():
 
 
 def test_second_step_runs_only_after_the_first_worked():
+    running = made_up(sichern=[("raise SystemExit(1)",), ("print('zweiter')",)])
+    running.start("sichern")
+    done = finished(running, "sichern")
+    assert not done["ok"] and done["lines"] == []
+
+
+def test_a_changed_list_reaches_the_reader_although_a_document_could_not_be_checked():
     running = made_up(**{APPLY: [("raise SystemExit(1)",), ("print('zweiter')",)]})
     running.start(APPLY)
     done = finished(running, APPLY)
-    assert not done["ok"] and done["lines"] == []
+    assert not done["ok"] and done["lines"] == ["zweiter"]
+    assert done["failed"] and done["step"] == 2, "the page must not say that everything before has worked"
+
+
+def test_state_says_which_step_runs():
+    """After the second one the documents are ready, and the page can say so."""
+    running = made_up(**{APPLY: [("pass",), (WAIT.replace("60", "1"),), ("pass",)]})
+    running.start(APPLY)
+    wait_for(lambda: running.state()["jobs"][APPLY]["step"] == 2)
+    assert running.state()["jobs"][APPLY]["running"]
+    assert finished(running, APPLY)["step"] == 3
 
 
 def test_folder_is_one_argument_and_no_shell():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -213,6 +214,125 @@ def test_list_has_everything_that_waits(archive, settings):
     assert result["properties"] == OPTIONS[model.OBJEKT] and result["types"] == list(model.DOCUMENT_TYPES)
     assert {"name": "Spenden", "rental": False, "counts": True} in result["categories"]
     assert "geheimer Text" not in json.dumps(result), "the text of a document never leaves the archive"
+
+
+def test_deleted_property_is_not_offered_and_keeps_its_documents(archive, settings, monkeypatch):
+    before = {year: desk.numbers(archive, settings, year) for year in (2024, 2025)}
+    left = tuple(p for p in model.properties().items if p.name != HAFEN)
+    monkeypatch.setattr(model, "properties", lambda path=None: model.Properties((), left))
+    assert desk.open_documents(archive, settings)["properties"] == [LINDE, MARKT, GARTEN]
+    for year in (2024, 2025):
+        after = desk.numbers(archive, settings, year)
+        assert sorted(after["properties"], key=str) == sorted(before[year]["properties"], key=str)
+        assert after["total"] == before[year]["total"]
+    # The open one still shows it, counts there after a click, and the step back works as well.
+    assert shown(archive, settings, "voriges Jahr")["values"]["property"] == HAFEN
+    result = decide(archive, settings, "voriges Jahr")
+    assert result["message"].endswith(f"bei {HAFEN}.")
+    undo = result["undo"]
+    id = next(d["id"] for d in archive.documents if d["title"] == "voriges Jahr")
+    desk.decide(archive, settings, id, undo["seen"], undo["status"], undo["values"])
+    assert shown(archive, settings, "voriges Jahr")["values"]["property"] == HAFEN
+
+
+def test_swapped_names_are_offered_only_when_the_archive_has_them(archive, settings, monkeypatch):
+    """Until then each of them leads to the other house."""
+    ids = archive.options(model.OBJEKT)
+    linde, markt, *others = model.properties().items
+    swapped = (replace(linde, name=MARKT, option=ids[LINDE]), replace(markt, name=LINDE, option=ids[MARKT]), *others)
+    monkeypatch.setattr(model, "properties", lambda path=None: model.Properties((), swapped))
+    assert desk.open_documents(archive, settings)["properties"] == [GARTEN, HAFEN]
+    monkeypatch.setitem(OPTIONS, model.OBJEKT, [MARKT, LINDE, GARTEN, HAFEN])
+    archive.refresh()
+    assert desk.open_documents(archive, settings)["properties"] == [MARKT, LINDE, GARTEN, HAFEN]
+
+
+LETTER = """Dachdeckerei Beispiel GmbH, Am Werkhof 3, 54321 Beispielhausen
+Max Mustermann
+Musterweg 1
+12345 Musterstadt
+Rechnung 2025-118
+Bauvorhaben: {}
+Gesamtbetrag 1.190,00 EUR"""
+
+
+@pytest.fixture
+def letters(archive, monkeypatch):
+    """Open documents without a house. Returns the numbers of those that were asked for their text."""
+    asked: list[str] = []
+    answer = archive.http._transport.handler
+
+    def listen(request):
+        if "content" in request.url.params.get("fields", "") and request.url.path == "/api/documents/":
+            asked.append(request.url.params["id__in"])
+            wanted = [int(number) for number in asked[-1].split(",")]
+            rows = [{"id": d["id"], "content": d["content"]} for d in archive.documents if d["id"] in wanted]
+            return httpx.Response(200, json={"results": rows, "next": None})
+        return answer(request)
+
+    archive.http = httpx.Client(base_url="http://paperless.test/api/", transport=httpx.MockTransport(listen))
+    known = model.properties()
+    live = replace(known, own_addresses=("Musterweg 1",))
+    monkeypatch.setattr(model, "properties", lambda path=None: live)
+
+    def add(place: str, category="Vermietung Instandhaltung", **values) -> int:
+        given = {"Steuerkategorie": category, "Brutto": "1190.00", "Steuerjahr": 2025, "Prüfstatus": model.PRUEFEN}
+        number = archive.add("2025-05-02", "Dachdeckerei Beispiel GmbH", f"Dach {place}", **given | values)
+        archive.documents[-1] |= {"content": LETTER.format(place), "notes": []}
+        return number
+
+    return add, asked
+
+
+def test_each_unknown_house_is_suggested_once_with_all_its_documents(archive, settings, letters):
+    add, asked = letters
+    first = add("Bergstraße 7, 12345 Musterstadt")
+    add(f"{LINDE}, 12345 Musterstadt")  # known, so it needs no suggestion
+    letter = add("Talstraße 9, 12345 Musterstadt", category="Spenden")
+    archive.documents[-1]["document_type"] = model.DOCUMENT_TYPES.index("Sonstiges") + 1
+    chosen = add("Talstraße 9, 12345 Musterstadt", Objekt=GARTEN)
+    second = add("Bergstr. 7, 12345 Musterstadt", category="Handwerker und Haushalt")
+    reason = {"id": 1, "note": "Bitte prüfen: Im Text steht Bergstr. 7. Diese Immobilie fehlt in Ihrer Liste."}
+    archive.documents[-1]["notes"] = [reason]
+    result = desk.open_documents(archive, settings)
+    assert result["homeless"] == []
+    (hit,) = result["suggestions"]
+    assert (hit["address"], hit["place"]) == ("Bergstraße 7", "12345 Musterstadt")
+    assert hit["documents"] == [first, second] and hit["line"] == "Bauvorhaben: Bergstraße 7, 12345 Musterstadt"
+    (numbers,) = asked
+    assert result["told"] == [second], "the card says all there is to say about this one"
+    assert not {str(letter), str(chosen)} & set(numbers.split(",")), "nobody needs a house for these"
+    assert "Gesamtbetrag" not in json.dumps(result), "only the line with the address leaves the archive"
+
+
+def test_a_scan_without_line_breaks_shows_only_what_stands_around_the_address(archive, settings, letters):
+    add, _ = letters
+    add("Bergstraße 7, 12345 Musterstadt")
+    text = LETTER.format("Bergstraße 7, 12345 Musterstadt")
+    archive.documents[-1]["content"] = text.replace("\n", " ") + " und noch ein Satz" * 30
+    (hit,) = desk.open_documents(archive, settings)["suggestions"]
+    assert "Bauvorhaben: Bergstraße 7, 12345 Musterstadt" in hit["line"] and len(hit["line"]) < 170
+    assert hit["line"].startswith("… ") and hit["line"].endswith(" …")
+
+
+def test_nothing_is_suggested_without_the_own_address_or_after_a_no(archive, settings, letters, monkeypatch):
+    add, _ = letters
+    number = add("Bergstraße 7, 12345 Musterstadt")
+    known = model.properties()
+    monkeypatch.setattr(model, "properties", lambda path=None: replace(known, own_addresses=()))
+    result = desk.open_documents(archive, settings)
+    assert (result["suggestions"], result["homeless"]) == ([], [number]), "the page asks for the own address"
+    monkeypatch.setattr(model, "properties", lambda path=None: replace(known, rejected=("Bergstraße 7",)))
+    result = desk.open_documents(archive, settings)
+    assert (result["suggestions"], result["homeless"]) == ([], [])
+
+
+def test_no_text_is_loaded_if_nothing_needs_a_house(archive, settings, letters):
+    _, asked = letters
+    for document in archive.documents:
+        archive.set(document["id"], model.STATUS, model.HAND)
+    result = desk.open_documents(archive, settings)
+    assert (result["documents"], result["suggestions"], asked) == ([], [], [])
 
 
 def test_reason_is_the_latest_note_of_the_worker(archive, settings):

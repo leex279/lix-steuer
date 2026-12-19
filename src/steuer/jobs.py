@@ -23,13 +23,16 @@ STEPS: dict[str, tuple[tuple[str, ...], ...]] = {
     "vorschau": (("import", FOLDER),),
     "import": (("import", FOLDER, "--go"),),
     "nochmal": (("pruefen", "--nochmal"),),
-    APPLY: (("up", "--apply"), ("pruefen", "--nochmal")),
+    "excel": (("excel", "bericht"),),
+    # First what takes seconds, so that the documents have the new names before archive, reader and chat are set up.
+    APPLY: (("objekt", "abgleichen"), ("pruefen", "--nochmal"), ("up", "--apply")),
 }
 NAMES = {
     "sichern": "die Sicherung",
     "vorschau": "die Vorschau",
     "import": "das Einlesen",
     "nochmal": "die Prüfung",
+    "excel": "die Excel-Übersicht",
     APPLY: "das Übernehmen der neuen Angaben",
 }
 STOPPABLE = ("import",)  # it goes on later where it was stopped
@@ -50,6 +53,8 @@ class Job:
     def __init__(self, name: str, folder: str):
         self.name, self.folder, self.started = name, folder, time.time()
         self.running, self.ok, self.stopped = True, False, False
+        self.step = 0  # the running or the last one, counted from 1
+        self.failed = False  # whether a step before it did not work
         self.lines: deque[str] = deque(maxlen=MAX_LINES)
         self.line, self.back = "", False
 
@@ -67,7 +72,7 @@ class Job:
 
     def state(self) -> dict[str, Any]:
         lines = [*self.lines, *([self.line] if self.line else [])]
-        names = ("started", "running", "ok", "stopped", "folder")
+        names = ("started", "running", "ok", "stopped", "folder", "step", "failed")
         return {name: getattr(self, name) for name in names} | {"lines": lines}
 
 
@@ -127,7 +132,9 @@ class Jobs:
     def _run(self, job: Job) -> None:
         ok = False
         try:
-            ok = all(self._call(job, step) for step in self.steps[job.name])
+            done = (self._call(job, step) for step in self.steps[job.name])
+            # One document that cannot be checked must not keep the reader from getting the new list.
+            ok = all(list(done) if job.name == APPLY else done)
         except OSError as e:
             self._write(job, f"\nDas Programm ließ sich nicht starten ({type(e).__name__}).\n")
         finally:
@@ -142,6 +149,7 @@ class Jobs:
         command = [*self.program, *(job.folder if part == FOLDER else part for part in step)]
         with self.lock:
             self._step = step
+            job.step += 1
             # No window appears: the server has a console that nobody sees, and its children use that one.
             self._process = process = subprocess.Popen(
                 [part for part in command if part],  # without a folder the import takes those from the settings
@@ -156,7 +164,9 @@ class Jobs:
         with process.stdout as output:
             while data := output.read(4096):
                 self._write(job, decoder.decode(data))
-        return process.wait() == 0
+        done = process.wait() == 0
+        job.failed = job.failed or not done
+        return done
 
     def _write(self, job: Job, text: str) -> None:
         with self.lock:

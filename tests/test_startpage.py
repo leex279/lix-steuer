@@ -12,9 +12,11 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 from pathlib import Path
 from urllib.parse import quote
 
+import httpx
 import pytest
 from PIL import Image
 
@@ -139,7 +141,11 @@ def test_static_files_contain_nothing_of_this_installation(server):
     for path in ("/", "/app.js", "/style.css", "/logo"):
         answer = ask(server, "GET", path, X_Schluessel=None)
         assert answer.status == 200 and KEY.encode() not in answer.body and NAME.encode() not in answer.body
-    assert json.loads(ask(server, "GET", "/api/stand").body)["name"] == NAME
+    state = json.loads(ask(server, "GET", "/api/stand").body)
+    assert (state["name"], state["version"]) == (
+        NAME,
+        tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"],
+    )
 
 
 def test_text_of_strangers_cannot_become_markup():
@@ -261,9 +267,6 @@ class Archive:
             raise PaperlessError(502, "POST", "documents/post_document/")
         return "aufgabe-1"
 
-    def finished_task(self, task):
-        return self.tasks.get(task)
-
     def get(self, path, **params):
         return {"root_id": 5}
 
@@ -295,7 +298,7 @@ def drop(server, name, content=b"inhalt", **headers):
     ],
 )
 def test_dropped_file_stays_in_its_folder_and_leaves_nothing(server, archive, install, name, stored):
-    assert drop(server, name) == (200, {"task": "aufgabe-1"})
+    assert drop(server, name) == (200, {"name": stored})
     ((path, content, form),) = archive.files
     assert (path.name, content) == (stored, b"inhalt")
     assert path.parent.parent == install.data_dir / "hochladen"
@@ -319,20 +322,33 @@ def test_copy_is_gone_after_an_error_too(server, archive, install):
     assert len(archive.files) == 2 and list((install.data_dir / "hochladen").iterdir()) == []
 
 
-def test_result_of_a_dropped_file(server, archive):
-    def look():
-        return json.loads(ask(server, "GET", "/api/belege/aufnahme/aufgabe-1").body)
+def test_several_windows_share_one_look_at_the_way_of_the_documents(server, archive, monkeypatch):
+    looks = []
+    monkeypatch.setattr(startpage.pipeline, "look", lambda *given: looks.append(given) or {"items": [len(looks)]})
+    answers = [json.loads(ask(server, "GET", "/api/unterwegs").body) for _ in range(3)]
+    assert answers == [{"items": [1]}] * 3
+    server.page.looked -= startpage.LOOK + 1
+    assert json.loads(ask(server, "GET", "/api/unterwegs").body) == {"items": [2]}
 
-    assert look() == {"done": False}
-    for status, data, ok, text in (
-        ("success", {"document_id": 3}, True, "übernommen"),
-        ("failure", {"duplicate_of": 3}, True, "war schon im Archiv"),
-        ("failure", {"duplicate_of": 3, "duplicate_in_trash": True}, True, "Papierkorb"),
-        ("failure", {"error_message": SECRET}, False, "nicht lesen"),
-    ):
-        archive.tasks["aufgabe-1"] = {"status": status, "result_data": data}
-        result = look()
-        assert (result["done"], result["ok"]) == (True, ok) and text in result["text"] and "geheim" not in str(result)
+
+def test_the_archive_is_asked_in_full_only_if_something_has_happened(server, archive, monkeypatch):
+    looks, state = [], {"items": [], "mark": 1}
+    monkeypatch.setattr(startpage.pipeline, "look", lambda *_: looks.append(1) or {"items": state["items"]})
+    monkeypatch.setattr(startpage.pipeline, "mark", lambda *_: state["mark"])
+
+    def after(**change):
+        state.update(change)
+        before = len(looks)
+        for _ in range(3):
+            server.page.looked = float("-inf")
+            ask(server, "GET", "/api/unterwegs")
+        return len(looks) - before
+
+    assert after() == 2, "the first one, and one with a mark from before it"
+    assert after() == 0
+    assert after(mark=2) == 1
+    assert after(mark=None) == 3, "the archive does not answer"
+    assert after(mark=3, items=["a"]) == 3, "something is on its way"
 
 
 # decisions ---------------------------------------------------------------------
@@ -451,31 +467,183 @@ def houses(tmp_path):
     return lambda: properties.read(properties.file())["objekte"]
 
 
-def test_property_is_saved_by_the_rules_of_the_dialog_and_applied(server, houses, tasks):
-    new = {"name": "Bergstraße 7", "place": "12345 Musterstadt", "numbers": "DL-000111, 0012345"}
+class HouseArchive:
+    """Knows the choices of "Objekt" and how many documents have each. With `down` it fails in this way."""
+
+    def __init__(self):
+        self.choices, self.documents, self.down = {LINDE: "id-linde"}, {"id-linde": 9}, None
+
+    def options(self, field):
+        if self.down:
+            raise self.down
+        return dict(self.choices)
+
+    def get(self, path, custom_field_query, **params):
+        field, _, option = json.loads(custom_field_query)
+        assert (path, field) == ("documents/", "Objekt")
+        return {"count": self.documents.get(option, 0)}
+
+
+@pytest.fixture
+def house_archive(monkeypatch):
+    archive = HouseArchive()
+    monkeypatch.setattr(startpage, "Paperless", lambda *args: archive)
+    settings.save({"WORKER_TOKEN": "t"})
+    return archive
+
+
+LINDE = "Lindenstraße 12"
+SEEN = {"name": LINDE, "addresses": [LINDE], "place": "", "numbers": []}
+
+
+def listed(server) -> dict:
+    return json.loads(ask(server, "GET", "/api/immobilien").body)
+
+
+def test_new_property_is_saved_by_the_rules_of_the_dialog_and_applied(server, houses, house_archive, tasks):
+    new = {"name": "Bergstraße 7", "addresses": [], "place": "12345 Musterstadt", "numbers": ["DL-000111", "0012345"]}
     for wrong, field in (
         ({"name": " "}, "name"),
         ({"name": "lindenstraße 12"}, "name"),
-        ({"numbers": "123"}, "numbers"),
-        ({"addresses": "Am Markt"}, "addresses"),
+        ({"numbers": ["DL-000111", "123"]}, "numbers"),
+        ({"addresses": ["Am Markt"]}, "addresses"),
+        ({"addresses": ["Bergstraße 7", "Musterweg 1"]}, "addresses"),  # the own home
     ):
-        status, body = send(server, "/api/immobilien", **(new | wrong))
+        status, body = send(server, "/api/immobilien", entry=new | wrong)
         assert status == 422 and body["fields"].keys() == {field}, wrong
+        assert body.get("confirm", False) == (wrong == {"addresses": ["Am Markt"]})
     assert len(houses()) == 1 and tasks == []
 
-    status, body = send(server, "/api/immobilien", **new)
-    assert status == 200 and body["properties"][1] == {
-        "name": "Bergstraße 7", "addresses": ["Bergstraße 7"], "place": "12345 Musterstadt", "numbers": 2
-    }  # fmt: skip
+    status, body = send(server, "/api/immobilien", seen=None, entry=new)
+    assert status == 200 and body == {
+        "own": ["Musterweg 1"],
+        "properties": [SEEN | {"documents": 9}, new | {"addresses": ["Bergstraße 7"], "documents": 0}],
+    }
     assert tasks == [("uebernehmen", "")]
     # Once more while the first one is being applied. An address without a number only after a second click.
-    send(server, "/api/immobilien", name="Altbau", addresses="Am Markt", confirmed=True)
-    status, _ = send(server, "/api/immobilien", name="Lindenstraße 12", existing=True, numbers="KD-7788; KD-7788")
-    assert status == 200 and server.page.jobs.waiting and len(tasks) == 1
-    assert houses()[0] == {"name": "Lindenstraße 12", "notiz": "bleibt", "kennungen": ["KD-7788"]}
-    assert send(server, "/api/immobilien", name="Lindenstraße 12", existing=True)[0] == 422
-    assert send(server, "/api/immobilien", name="Gibt es nicht", existing=True, numbers="KD-7788")[0] == 422
-    assert json.loads(ask(server, "GET", "/api/immobilien").body)["properties"][0]["numbers"] == 1
+    altbau = {"name": "Altbau", "addresses": [" Am Markt; Am Markt 3 ", "Am Markt 3"], "place": "", "numbers": [" "]}
+    assert send(server, "/api/immobilien", entry=altbau, confirmed=True)[0] == 200
+    assert houses()[2] == {"name": "Altbau", "adressen": ["Am Markt", "Am Markt 3"]}
+    assert server.page.jobs.waiting and len(tasks) == 1
+
+
+def test_everything_about_a_property_can_be_changed(server, houses, house_archive, tasks, install):
+    connections = install.data_dir / "worker" / "excel-verbindungen.json"
+    connections.parent.mkdir()
+    connections.write_text(json.dumps([{"file": "Linde.xlsx", "properties": [LINDE]}]), "utf-8")
+    full = {"name": LINDE, "addresses": [LINDE, "Lindenstraße 12a"], "place": "12345 Musterstadt",
+            "numbers": ["DL-000111", "KD-7788"]}  # fmt: skip
+    # `seen` is exactly what the page got, with the number of documents.
+    status, body = send(server, "/api/immobilien", seen=listed(server)["properties"][0], entry=full)
+    assert status == 200 and body["properties"] == [full | {"documents": 9}]
+    assert houses()[0].items() >= {"notiz": "bleibt", "kennungen": ["DL-000111", "KD-7788"]}.items()
+    assert "archiv" not in houses()[0] and json.loads(connections.read_text("utf-8"))[0]["properties"] == [LINDE]
+
+    less = {"name": "Haus am Park", "addresses": [LINDE], "place": "", "numbers": ["KD-7788"]}
+    status, body = send(server, "/api/immobilien", seen=full, entry=less)
+    assert status == 200 and body["properties"] == [less | {"documents": 9}], "found by its id, not by its name"
+    assert houses() == [
+        {"name": "Haus am Park", "notiz": "bleibt", "adressen": [LINDE], "kennungen": ["KD-7788"], "archiv": "id-linde"}
+    ]
+    assert json.loads(connections.read_text("utf-8")) == [{"file": "Linde.xlsx", "properties": ["Haus am Park"]}]
+    # Again before the archive knows the new name, and without asking once more for what was there before.
+    again = less | {"name": "Altbau", "addresses": ["Am Markt"]}
+    assert send(server, "/api/immobilien", seen=less, entry=again)[1]["confirm"]
+    assert send(server, "/api/immobilien", seen=less, entry=again, confirmed=True)[0] == 200
+    assert send(server, "/api/immobilien", seen=again, entry=again | {"numbers": []})[0] == 200
+    assert houses() == [{"name": "Altbau", "notiz": "bleibt", "adressen": ["Am Markt"], "archiv": "id-linde"}]
+    assert len(tasks) == 1 and server.page.jobs.waiting
+
+
+@pytest.mark.parametrize("path", ["/api/immobilien", "/api/immobilien/loeschen"])
+def test_a_property_changed_meanwhile_is_shown_and_stays(server, houses, house_archive, tasks, path):
+    old = SEEN | {"numbers": ["KD-7788"]}
+    before = houses()
+    status, body = send(server, path, seen=old, entry=old | {"name": "Haus am Park"})
+    assert status == 409 and "inzwischen" in body["error"]
+    assert (body["own"], body["properties"]) == (["Musterweg 1"], [SEEN | {"documents": 9}])
+    assert houses() == before and tasks == []
+
+
+def test_part_of_a_property_changes_nothing(server, houses, house_archive, tasks):
+    before = properties.file().read_bytes()
+    for wrong in (
+        *({key: value for key, value in SEEN.items() if key != missing} for missing in SEEN),
+        SEEN | {"numbers": "KD-7788"},
+        SEEN | {"numbers": [7788123]},
+        SEEN | {"name": None},
+        {},
+        [],
+        None,
+    ):
+        assert send(server, "/api/immobilien", seen=SEEN, entry=wrong)[0] == 400, wrong
+        assert send(server, "/api/immobilien/loeschen", seen=wrong)[0] == 400, wrong
+        if wrong is not None:  # then it is a new one
+            assert send(server, "/api/immobilien", seen=wrong, entry=SEEN)[0] == 400, wrong
+    for wrong in ({}, {"own": []}, {"seen": ["Musterweg 1"]}, {"seen": ["Musterweg 1"], "own": "Musterweg 2"}):
+        assert send(server, "/api/eigene-adresse", **wrong)[0] == 400, wrong
+    assert properties.file().read_bytes() == before and tasks == []
+
+
+@pytest.mark.parametrize("error", [None, httpx.ConnectError("x"), PaperlessError(502, "GET", "custom_fields/")])
+def test_without_the_archive_only_a_new_name_has_to_wait(server, houses, house_archive, tasks, error):
+    house_archive.down = error
+    if not error:
+        settings.save({"WORKER_TOKEN": ""})  # not set up yet
+    assert listed(server)["properties"] == [SEEN | {"documents": None}]
+    more = SEEN | {"numbers": ["KD-7788"]}
+    status, body = send(server, "/api/immobilien", seen=SEEN, entry=more | {"name": "Haus am Park"})
+    assert status == 422 and "antwortet gerade nicht" in body["fields"]["name"] and tasks == []
+    assert send(server, "/api/immobilien", seen=SEEN, entry=more)[0] == 200
+    assert send(server, "/api/immobilien/loeschen", seen=more)[0] == 200
+    assert houses() == [] and server.page.error_count == 0
+
+
+def test_name_of_a_deleted_property_with_documents_is_taken(server, houses, house_archive, tasks):
+    """Otherwise its documents and those of the renamed one would stand under the same name."""
+    house_archive.choices |= {"Am Markt 3": "id-markt", "Rosenweg 3": "id-rose"}
+    house_archive.documents |= {"id-markt": 2}
+    status, body = send(server, "/api/immobilien", seen=SEEN, entry=SEEN | {"name": "Am Markt 3"})
+    assert status == 422 and "gelöschten Immobilie" in body["fields"]["name"]
+    # As a new property it gets them back.
+    assert send(server, "/api/immobilien", entry=SEEN | {"name": "Am Markt 3"})[1]["properties"][1]["documents"] == 2
+    assert send(server, "/api/immobilien", seen=SEEN, entry=SEEN | {"name": "Rosenweg 3"})[0] == 200
+    # This name is free in the list, and the archive will give it up as soon as the change is applied.
+    markt = SEEN | {"name": "Am Markt 3"}
+    assert send(server, "/api/immobilien", seen=markt, entry=markt | {"name": LINDE})[0] == 200
+    assert [(o["name"], o["archiv"]) for o in houses()] == [("Rosenweg 3", "id-linde"), (LINDE, "id-markt")]
+
+
+def test_property_is_deleted_from_the_list_only(server, houses, house_archive, tasks):
+    status, body = send(server, "/api/immobilien/loeschen", seen=SEEN | {"documents": 9})
+    assert (status, body) == (200, {"own": ["Musterweg 1"], "properties": []})
+    assert houses() == [] and tasks == [("uebernehmen", "")]
+    assert send(server, "/api/immobilien/loeschen", seen=SEEN)[0] == 409
+
+
+def test_own_address_is_saved_and_applied(server, houses, house_archive, tasks):
+    def own(*addresses, seen=("Musterweg 1",)):
+        return send(server, "/api/eigene-adresse", seen=seen, own=addresses)
+
+    status, body = own("Musterweg 1", "lindenstr. 12")
+    assert status == 422 and body["fields"].keys() == {"own"}
+    status, body = own("Musterweg 2", seen=())
+    assert status == 409 and body["own"] == ["Musterweg 1"] and tasks == []
+    status, body = own(" Musterweg 2 ", "Musterweg 2", "")
+    assert status == 200 and body["own"] == ["Musterweg 2"] and body["properties"] == [SEEN | {"documents": 9}]
+    assert properties.read(properties.file())["eigene_adressen"] == ["Musterweg 2"]
+    assert tasks == [("uebernehmen", "")]
+    assert own(seen=["Musterweg 2"])[1]["own"] == []
+
+
+def test_refused_suggestion_is_remembered_and_frees_its_documents(server, houses, house_archive, tasks):
+    before = houses()
+    for wrong in ("", "   ", None, 7, ["Talstraße 9"]):
+        assert send(server, "/api/vorschlaege/ablehnen", address=wrong)[0] == 400, wrong
+    for _ in range(2):
+        assert send(server, "/api/vorschlaege/ablehnen", address=" Talstraße 9 ")[0] == 200
+    assert properties.read(properties.file())["nicht_meine"] == ["Talstraße 9"]
+    assert houses() == before and tasks == [("uebernehmen", "")], "the second one waits for the first"
 
 
 def test_mailbox_password_goes_to_the_archive_only(server, monkeypatch, capfd):
@@ -528,6 +696,33 @@ def test_mailbox_password_goes_to_the_archive_only(server, monkeypatch, capfd):
     assert "geheim" not in str(answers) + noted + "".join(capfd.readouterr())
 
 
+def test_mailbox_is_disconnected_with_one_login(server, monkeypatch):
+    boxes = {name: {"id": id, "name": name, "imap_server": "imap.gmail.com", "imap_port": 993, "username": name}
+             for id, name in enumerate(("belege@beispiel.example", "privat@beispiel.example"), 3)}  # fmt: skip
+    logins = []
+
+    class Archive:
+        def all(self, path):
+            return list(boxes.values())
+
+        def by_name(self, path):
+            return dict(boxes)
+
+        def delete(self, path):
+            assert path == "mail_accounts/3/"
+            del boxes["belege@beispiel.example"]
+
+    monkeypatch.setattr(startpage.provision, "admin", lambda *_, **__: logins.append(1) or Archive())
+    for bad in ({}, {"address": ""}, {"address": ["belege@beispiel.example"]}):
+        assert send(server, "/api/postfaecher/trennen", **bad)[0] == 400
+    status, body = send(server, "/api/postfaecher/trennen", address="belege@beispiel.example")
+    assert status == 200 and "getrennt" in body["message"] and len(logins) == 1
+    assert [a["address"] for a in body["accounts"]] == ["privat@beispiel.example"]
+    status, body = send(server, "/api/postfaecher/trennen", address="belege@beispiel.example")
+    assert status == 409 and [a["address"] for a in body["accounts"]] == ["privat@beispiel.example"]
+    assert server.page.error_count == 0
+
+
 def test_only_listed_places_are_opened(server, install, monkeypatch, tmp_path):
     opened = []
     monkeypatch.setattr(startpage.os, "startfile", opened.append)
@@ -538,7 +733,7 @@ def test_only_listed_places_are_opened(server, install, monkeypatch, tmp_path):
 
     for bad in ("C:\\Windows", "../x", "", None, ["eingang"], "EINGANG"):
         assert call(what=bad)[0] == 400
-    assert call(what="bericht", year=2025) == (404, "Für 2025 gibt es noch keine Excel-Übersicht.")
+    assert call(what="bericht", year=2025) == (404, "Für 2025 gibt es noch keinen geprüften Beleg.")
     assert call(what="bericht", year="../../x")[0] == 404
     (tmp_path / "berichte" / "Steuer-2025.xlsx").touch()
     assert opened == []

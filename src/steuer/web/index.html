@@ -19,6 +19,9 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="i-rule" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/></symbol>
 </svg>
 
 <main class="key" id="key" hidden>
@@ -41,7 +44,7 @@
       <a id="archive" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-archive"/></svg>Archiv</a>
       <button id="excel" type="button"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg><span></span><small></small></button>
     </nav>
-    <div class="state"><ul id="state" aria-label="Zustand"></ul></div>
+    <div class="state"><ul id="state" aria-label="Zustand"></ul><p id="version"></p></div>
   </aside>
 
   <main id="start">
@@ -56,16 +59,23 @@
       <svg class="i" aria-hidden="true"><use/></svg><span></span><button type="button" id="undo">Rückgängig</button>
     </div>
 
-    <section class="files" id="files" role="status" hidden>
-      <ul></ul><button class="sec" type="button">Schließen</button>
-    </section>
-
     <section class="off" id="off" hidden>
       <p></p>
       <div class="row2">
         <button class="pri" type="button" data-open="start">Alles starten</button>
         <button class="sec" type="button" id="again">Noch einmal nachsehen</button>
       </div>
+    </section>
+
+    <section class="way" id="way" aria-label="Belege unterwegs" hidden>
+      <header><h2 role="status"></h2><p></p></header>
+      <div class="track" id="track"><div class="line"></div></div>
+      <ul class="halted" id="halted" hidden></ul>
+      <div class="now" id="now">
+        <div><h3>Jetzt</h3><p id="doing"></p></div>
+        <div><h3>Gerade fertig</h3><ul class="ended" id="ended"></ul></div>
+      </div>
+      <div class="about" id="about" hidden></div>
     </section>
 
     <section class="drop" id="drop" hidden>
@@ -82,6 +92,7 @@
         <button class="sec zoom" id="zoom" type="button" aria-pressed="false">Groß ansehen</button>
       </div>
       <form id="form" novalidate autocomplete="off">
+        <div class="hit" id="hit" role="group" aria-label="Neue Immobilie" hidden></div>
         <p class="why" id="reason"></p>
         <label>Betrag brutto<input class="big" name="gross" inputmode="decimal"><span class="err" hidden></span></label>
         <label>Kategorie<select name="category"></select><span class="err" hidden></span></label>
@@ -122,20 +133,13 @@
       <div class="box">
         <ul id="places"></ul>
         <button class="sec" type="button" id="new-place">Immobilie hinzufügen</button>
-        <form class="add" id="place" novalidate autocomplete="off" hidden>
-          <h3></h3>
-          <div class="pair">
-            <label data-new>Name<input name="name" placeholder="Lindenstraße 12"><span class="err" hidden></span></label>
-            <label><span></span><input name="addresses"><span class="err" hidden></span></label>
-            <label data-new>Ort<input name="place" placeholder="12345 Musterstadt"><span class="err" hidden></span></label>
-            <label>Nummern auf Rechnungen<input name="numbers" placeholder="Darlehen, Zähler, Kundennummer"><span class="err" hidden></span></label>
-          </div>
-          <div class="row2">
-            <button class="pri" type="submit">Speichern</button><button class="sec" type="button">Abbrechen</button>
-          </div>
-        </form>
         <div class="job" data-job="uebernehmen" role="status" hidden></div>
       </div>
+    </section>
+
+    <section class="set" id="eigene">
+      <div><h2>Eigene Adresse</h2><p>Sie steht auf fast jedem Beleg und zählt deshalb nicht als Immobilie.</p></div>
+      <div class="box"><ul id="own"></ul></div>
     </section>
 
     <section class="set" id="postfaecher">

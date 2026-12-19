@@ -55,6 +55,9 @@ class Mailbox:
             server.send_message(message)
 
     def connect(self, action: int = mail.TAG, **kwargs) -> None:
+        # The test project also looks by itself at every full minute. Together both would take the same mail.
+        while not 5 < time.time() % 60 < 30:
+            time.sleep(0.5)
         self.account = mail.connect(self.admin, self.login, action, **kwargs)
         self.settle()
 
@@ -70,6 +73,14 @@ class Mailbox:
             assert time.monotonic() < end, "Paperless is still busy"
             time.sleep(0.5)
         time.sleep(2)
+
+    def wait_for_label(self, subject: str) -> None:
+        """It comes a moment after the document. Until then the mail is taken again, and a mailbox that is disconnected
+        never gets it."""
+        end = time.monotonic() + 30
+        while not self.flags()[subject]:
+            assert time.monotonic() < end, "the mail got no label"
+            time.sleep(0.5)
 
     def flags(self) -> dict[str, set[str]]:
         """Flags of each mail by subject, read without marking anything as read."""
@@ -122,6 +133,7 @@ def test_one_mail_with_two_words_becomes_one_document(admin, mailbox):
     mailbox.send(subject, (name, pdf(), "attachment"))
     mailbox.send("Einladung zum Sommerfest", ("einladung.pdf", pdf(), "attachment"))
     mailbox.connect()
+    mailbox.wait_for_label(subject)
     assert arrived(admin, name) == 1
     # Now the label keeps the second rule away, also in later runs.
     mailbox.fetch()
@@ -141,6 +153,7 @@ def test_lost_label_does_not_create_a_second_document(admin, mailbox):
     name = f"{uuid.uuid4().hex}.pdf"
     mailbox.send("Rechnung und Quittung", (name, pdf(), "attachment"))
     mailbox.connect()
+    mailbox.wait_for_label("Rechnung und Quittung")
     mailbox.drop_labels()
     mailbox.fetch()
     # The second rule took the mail again. The check that runs every minute may have done so too ...
@@ -163,6 +176,7 @@ def test_server_without_labels_gets_a_flag(admin, mailbox):
     name = f"{uuid.uuid4().hex}.pdf"
     mailbox.send("Rechnung und Beleg", (name, pdf(), "attachment"))
     mailbox.connect(mail.FLAG)
+    mailbox.wait_for_label("Rechnung und Beleg")
     mailbox.fetch()
     assert arrived(admin, name) == 1
     assert mailbox.flags() == {"Rechnung und Beleg": {"\\Flagged"}}
@@ -206,6 +220,28 @@ def test_changed_rules_reach_only_connected_mailboxes(admin, mailbox, tmp_path, 
         assert not [r for r in admin.all("mail_rules/") if r["account"] == foreign]
     finally:
         admin.delete(f"mail_accounts/{foreign}/")
+
+
+def test_disconnected_mailbox_is_left_alone_and_can_come_back(admin, mailbox):
+    first, second = (f"{uuid.uuid4().hex}.pdf" for _ in range(2))
+    mailbox.send("Rechnung 1", (first, pdf(), "attachment"))
+    mailbox.connect()
+    mailbox.wait_for_label("Rechnung 1")
+    account, mailbox.account = mailbox.account, 0
+    assert mail.disconnect(admin, mailbox.address)
+    assert mailbox.address not in admin.by_name("mail_accounts/")
+    assert not [r for r in admin.all("mail_rules/") if r["account"] == account]
+
+    mailbox.send("Rechnung 2", (second, pdf(), "attachment"))
+    time.sleep(65)  # Paperless looks every minute here
+    mailbox.settle()
+    assert arrived(admin, second) == 0
+    assert first in documents(admin)
+    assert mailbox.flags() == {"Rechnung 1": {mail.LABEL}, "Rechnung 2": set()}
+
+    mailbox.connect()
+    found = [d["original_file_name"] for d in admin.all("documents/")]
+    assert (found.count(first), found.count(second)) == (1, 1)
 
 
 def test_login_is_checked_before_it_is_stored(admin, mailbox):

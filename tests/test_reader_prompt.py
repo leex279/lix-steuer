@@ -51,10 +51,14 @@ def test_rental_categories_are_separate():
         assert f"- {c.name}: " in (rental if c.rental else other)
 
 
-def test_without_properties_nothing_is_said_about_them():
+def test_an_empty_list_says_that_every_house_is_missing_in_it():
+    """On the first day the repair of a rented house would be filed as one at home otherwise."""
     prompt = reader_prompt.system_prompt(model.categories(), model.Properties((), ()))
-    assert "Vermietete Immobilien:" not in prompt
-    assert "eigenem Zuhause" not in prompt
+    assert "Vermietete Immobilien:\nDie Liste ist noch leer." in prompt
+    assert "Eigenes Zuhause, nicht vermietet: nicht bekannt" in prompt
+    assert "fehlt es nur noch in der Liste" in prompt
+    private = {name: c for name, c in model.categories().items() if not c.rental}
+    assert "Immobilien:" not in reader_prompt.system_prompt(private, model.Properties((), ()))
 
 
 def test_the_rule_for_amounts_is_there():
@@ -79,15 +83,22 @@ def test_backslash_cannot_break_the_settings_file():
 
 
 @pytest.mark.parametrize(
-    ("labels", "used", "expected"),
+    ("wanted", "used", "expected"),
     [
-        (["A", "B"], [], [("A", 1), ("B", 2)]),
-        (["B", "A", "A"], [], [("B", 2), ("A", 1)]),  # order of the file, no double entries
-        (["A", "Neu"], [], [("A", 1), ("Neu", None)]),  # B is unused and goes
-        (["A", "Neu"], [2], [("A", 1), ("Neu", None), ("B", 2)]),  # B is used and stays
+        ({"A": "", "B": ""}, [], [("A", 1), ("B", 2)]),
+        ({"B": "", "A": ""}, [], [("B", 2), ("A", 1)]),  # order of the file
+        ({"A": "", "Neu": ""}, [], [("A", 1), ("Neu", None)]),  # B is unused and goes
+        ({"A": "", "Neu": ""}, [2], [("A", 1), ("Neu", None), ("B", 2)]),  # B is used and stays
+        ({"Neu": 1, "B": ""}, [1, 2], [("Neu", 1), ("B", 2)]),  # a new name for A, and A is not there twice
+        ({"B": 1, "A": 2}, [1, 2], [("B", 1), ("A", 2)]),  # swapped
+        ({"C": 1, "A": ""}, [1], [("C", 1), ("A", None)]),  # the new A does not get the documents of the old one
+        ({"A": 2}, [1, 2], [("A", 2), ("A (früher)", 1)]),  # two with one label could not be told apart
+        ({"A": 9, "B": 1}, [], [("A", None), ("B", 1)]),  # an id the archive has forgotten; 1 belongs to B
+        ({"A": 9, "B": 9}, [], [("A", 1), ("B", 2)]),
+        ({"X": 1, "Y": 1}, [], [("X", 1), ("Y", None)]),  # copied by hand in the file
     ],
 )
-def test_options_keep_their_ids(labels, used, expected):
+def test_options_keep_their_ids(wanted, used, expected):
     current = [{"label": "A", "id": 1}, {"label": "B", "id": 2}]
-    merged = provision.merge_options(current, labels, lambda option: option in used)
+    merged = provision.merge_options(current, wanted, lambda option: option in used)
     assert [(o["label"], o.get("id")) for o in merged] == expected

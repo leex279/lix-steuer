@@ -65,8 +65,8 @@ def read(paperless: Paperless, settings: Settings) -> list[Record]:
     return result
 
 
-def names(paperless: Paperless, path: str) -> dict[int, str]:
-    return {x["id"]: x["name"] for x in paperless.all(path)}
+def names(paperless: Paperless, path: str, **params: str) -> dict[int, str]:
+    return {x["id"]: x["name"] for x in paperless.all(path, **params)}
 
 
 def of(

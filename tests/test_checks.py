@@ -372,6 +372,10 @@ def test_missing_document_type_is_looked_at():
         ("Lindenstraße 120", []),
         ("Lindenstraße 12-14", []),
         ("Lindenstraße 12/14", []),
+        ("Lindenstraße 12 1/2", []),
+        ("Lindenstraße 12½", []),
+        ("Lindenstraße 12 1/2 Zoll Kugelhahn", ["Lindenstraße 12"]),
+        ("Lindenstraße 12 1/2025", ["Lindenstraße 12"]),
         ("Rosenweg 3", []),
         ("Rosenweg 3ab", []),
         ("Unterlindenstraße 12", []),
@@ -390,6 +394,74 @@ def test_missing_document_type_is_looked_at():
 )
 def test_property_in_text(text, names):
     assert checks.find_properties(text, HOUSES) == names
+
+
+@pytest.mark.parametrize(
+    "address, text, found",
+    [
+        ("Ringstraße 102/104", "Ringstr. 102/104", True),
+        ("Ringstraße 102/104", "Ringstraße 102 - 104, 12345 Musterstadt", True),
+        ("Ringstraße 102-104", "RINGSTRASSE 102/104", True),
+        ("Ringstraße 102/104a", "Ringstraße 102/104 a", True),
+        ("Ringstraße 102/104", "Ringstraße 102/104a", False),
+        ("Ringstraße 102/104", "Ringstraße 102/1040", False),
+        ("Ringstraße 102/104", "Ringstraße 102", False),
+        ("Ringstraße 102", "Ringstraße 102/104", False),
+        ("Ringstraße 104", "Ringstraße 102/104", False),
+        ("Obere Gasse 4 1/2", "OBERE GASSE 4 1/2", True),
+        ("Obere Gasse 4 1/2", "Obere Gasse 4½, 34567 Bad Beispiel", True),
+        ("Obere Gasse 4½", "Obere Gasse Nr. 4 1/2", True),
+        ("Obere Gasse 4 1/2", "Obere Gasse 4", False),
+        ("Obere Gasse 4 1/2", "Obere Gasse 41/2", False),
+        ("Obere Gasse 4 1/2", "Obere Gasse 4 1/20", False),
+        ("Obere Gasse 4", "Obere Gasse 4½", False),
+        ("Obere Gasse 41", "Obere Gasse 4½", False),
+    ],
+)
+def test_double_and_half_house_numbers(address, text, found):
+    house = model.Property(address, (address,), "", ())
+    assert checks.find_properties(text, model.Properties((), (house,))) == [address] * found
+
+
+@pytest.mark.parametrize(
+    "text, names",
+    [
+        # two columns: the place below belongs to the address above it
+        ("Musterweg 1 Lindenstraße 12\n80331 Andersstadt 12345 Musterstadt", ["Lindenstraße 12"]),
+        ("Musterweg 1a      Lindenstraße 12\nD-80331 Andersstadt      D-12345 Musterstadt", ["Lindenstraße 12"]),
+        ("Musterweg 1 Lindenstraße 12\n12345 Musterstadt 80331 Andersstadt", []),
+        ("Lindenstraße 12 Musterweg 1\n12345 Musterstadt 80331 Andersstadt", ["Lindenstraße 12"]),
+        # one column, and another number in the same line
+        ("Lindenstraße 12\n12345 Musterstadt 80331 Andersstadt", ["Lindenstraße 12"]),
+        ("Lindenstraße 12\n80331 Andersstadt 12345 Musterstadt", []),
+        ("Objekt: Lindenstraße 12\n12345 Musterstadt 80331 Andersstadt", ["Lindenstraße 12"]),
+        ("Musterweg 1 Lindenstraße 12\n12345 Musterstadt Kunde 80331", ["Lindenstraße 12"]),
+        ("Musterweg 1 Lindenstraße 12\n80331 Andersstadt", []),
+    ],
+)
+def test_place_in_a_letter_with_two_columns(text, names):
+    assert checks.find_properties(text, HOUSES) == names
+
+
+def test_two_columns_with_a_property_that_has_only_a_town():
+    house = model.Property("Im Wiesengrund 27", ("Im Wiesengrund 27",), "Beispielhausen", ())
+    text = "Musterweg 1 Im Wiesengrund 27\n12345 Musterstadt 54321 Beispielhausen"
+    assert checks.find_properties(text, model.Properties((), (house,))) == [house.name]
+    assert checks.find_properties(text.replace("Beispielhausen", "Andersstadt"), model.Properties((), (house,))) == []
+
+
+@pytest.mark.parametrize(
+    "one, other, same",
+    [
+        ("Lindenstraße 12", "LINDENSTR. 12, 12345 Musterstadt", True),
+        ("Ringstraße 102/104", "Ringstr. 102 – 104", True),
+        ("Obere Gasse 4½", "Obere Gasse 4 1/2", True),
+        ("Lindenstraße 12", "Lindenstraße 12a", False),
+        ("Lindenstraße 12", "Lindenweg 12", False),
+    ],
+)
+def test_two_spellings_of_one_address(one, other, same):
+    assert checks.same_address(one, other) == same
 
 
 def test_same_street_and_number_in_two_places():

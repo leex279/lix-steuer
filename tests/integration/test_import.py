@@ -160,12 +160,13 @@ def test_worker_judges_what_the_reader_has_read(own, client, admin, tags, tmp_pa
     text = "Rechnung vom 14.03.2025\nGesamtbetrag 1.190,00 €"
     gross = {model.BRUTTO: Decimal("1190.00"), model.NUMMER: key}
 
-    waiting = reader.upload(text)
     correct = reader.read(reader.upload(text), **gross)
     twin = reader.read(reader.upload(text), **gross)
     wrong = reader.read(reader.upload(text), **{model.BRUTTO: Decimal("190.00")})
     emptied = reader.read(reader.upload(text), **{model.BRUTTO: Decimal("1190.00"), model.STATUS: None})
     by_hand = reader.read(reader.upload(text), **{model.BRUTTO: Decimal("5.00"), model.STATUS: HAND})
+    # Last, because the real reader of the test project needs only half a minute until it has read this one.
+    waiting = reader.upload(text)
 
     worker.judge_documents(client, own, worker._load(own))
 

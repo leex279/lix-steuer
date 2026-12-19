@@ -1,0 +1,338 @@
+# Briefe an Max Mustermann
+# Alles ist erfunden. So liest das Archiv die Texte aus PDF-Dateien, nur lange Linien sind gekürzt. `adresse` ist die
+# vermietete Immobilie, wie sie im Text steht, oder null, wenn der Text keine oder mehrere nennt. `kennungen` gehören zu
+# dieser Immobilie.
+
+eigene_adresse: Musterweg 1
+belege:
+  - nr: a01
+    kategorie: Vermietung Instandhaltung
+    adresse: "Bahnhofstr. 9"
+    ort: null
+    kennungen: []
+    text: |
+      Heizungsbau Vorlage Schmiedgasse 11
+      Inh. Norbert Vorlage 12345 Musterstadt
+      Telefon 01234 / 99 88 77
+
+      Max Mustermann
+      Musterweg 1
+      12345 Musterstadt
+
+      Rechnung 8841 Musterstadt, 04.11.2025
+
+      Betrifft: Ihr Mietshaus in der Bahnhofstr. 9, Gastherme im 1. Stock
+
+      Sehr geehrter Herr Mustermann,
+
+      wie besprochen haben wir am 28.10. die Therme gewartet und das Ausdehnungsgefäß erneuert.
+
+      Wartung Gastherme 98,00
+      Ausdehnungsgefäß 18 l 64,00
+      Arbeitszeit 1,5 Std 93,00
+      Summe 255,00
+      19 % MwSt 48,45
+      Rechnungsbetrag 303,45
+
+      Bitte überweisen Sie auf DE00 1234 5678 0000 0000 51.
+  - nr: a02
+    kategorie: Vermietung Betriebskosten
+    adresse: "HINTER DER KIRCHE 4 B"
+    ort: null
+    kennungen: ["7001.22.4417.8", "22-4417/09"]
+    text: |
+      STADT NEUSTADT AN DER PROBE
+      Amt für Abgaben und Steuern
+
+      Stadt Neustadt, Postfach 10 01, 98765 Neustadt a. d. Probe
+      Aktenzeichen 22-4417/09
+      Herrn Kassenzeichen 7001.22.4417.8
+      Max Mustermann Datum 15.01.2025
+      Musterweg 1
+      12345 Musterstadt
+
+      Bescheid über Grundbesitzabgaben 2025
+
+      Lage des Grundstücks: HINTER DER KIRCHE 4 B
+      Gemarkung Neustadt, Flur 7, Flurstück 112/3
+
+      Abgabenart Bemessung Satz Betrag
+      Grundsteuer B 88,20 EUR 520 v.H. 458,64
+      Straßenreinigung 12 m 3,10 37,20
+      Niederschlagswasser 140 m² 0,71 99,40
+      Gesamt 595,24
+
+      Fällig am 15.02., 15.05., 15.08. und 15.11. mit je 148,81 EUR.
+      Zahlungen bitte an die Stadtkasse Neustadt, Marktplatz 1, 98765 Neustadt a. d. Probe.
+  - nr: a03
+    kategorie: Vermietung Betriebskosten
+    adresse: "Kaiser-Friedrich-Ring 102"
+    ort: "54321 Beispielhausen"
+    kennungen: ["2000 551 874", "50 000 111 222"]
+    text: |
+      Energie Beispiel Netz AG
+      Energieallee 12 . 54321 Beispielhausen
+
+      Max Mustermann
+      Musterweg 1
+      12345 Musterstadt
+
+      Ihre Rechnung für Erdgas Kundennummer 4477 1290
+      Vertragskonto 2000 551 874
+      Rechnungsdatum 12.03.2025
+
+      Guten Tag Max Mustermann,
+
+      hier kommt Ihre Abrechnung vom 01.03.2024 bis 28.02.2025.
+
+      Lieferstelle
+      Kaiser-Friedrich-Ring 102
+      Hinterhaus
+      54321 Beispielhausen
+      Marktlokation 50 000 111 222
+
+      Verbrauch 18.442 kWh
+      Energiekosten netto 1.512,24 Euro
+      Umsatzsteuer 19 % 287,33 Euro
+      Rechnungsbetrag 1.799,57 Euro
+      abzüglich Abschläge -1.740,00 Euro
+      Nachzahlung 59,57 Euro
+  - nr: a04
+    kategorie: Vermietung Einnahmen
+    adresse: "Feldstr. 33"
+    ort: "12345 Musterstadt"
+    kennungen: []
+    text: |
+      Max Mustermann
+      Musterweg 1
+      12345 Musterstadt
+
+      Musterstadt, 2. Juni 2025
+
+      Eheleute
+      Karla und Kurt Probe
+      Feldstr. 33
+      12345 Musterstadt
+
+      Mieterhöhung
+
+      Liebe Frau Probe, lieber Herr Probe,
+
+      die Nettokaltmiete für Ihre Wohnung beträgt seit dem 1. Mai 2022 unverändert 610,00 Euro. Nach dem
+      Mietspiegel der Stadt erhöhe ich sie zum 1. September 2025 auf 655,00 Euro monatlich. Die
+      Vorauszahlung für die Nebenkosten bleibt bei 140,00 Euro.
+
+      Bitte stimmen Sie bis zum 31. August zu.
+
+      Mit freundlichen Grüßen
+      Max Mustermann
+  - nr: a05
+    kategorie: Vermietung Instandhaltung
+    adresse: "Im Wiesengrund 27"
+    ort: "54321 Beispielhausen"
+    kennungen: []
+    text: |
+      BAUSTOFFE VORLAGE KG Niederlassung Beispielhausen
+      Am Güterbahnhof 20, 54321 Beispielhausen
+      Lieferschein und Rechnung 771204 Datum 19.05.2025 Kunde 33019
+
+      Rechnung an: Lieferung an:
+      Max Mustermann Baustelle Mustermann
+      Musterweg 1 Im Wiesengrund 27
+      12345 Musterstadt 54321 Beispielhausen
+
+      Pos Artikel Menge Preis Summe
+      1 Gipskartonplatte 12,5 mm 24 Stk 5,90 141,60
+      2 Schnellbauschrauben 3,5x35 2 Pck 9,80 19,60
+      3 Anfuhr mit Kran 1 60,00 60,00
+      Netto 221,20
+      MwSt 19 % 42,03
+      Gesamt 263,23
+  - nr: a06
+    kategorie: Vermietung Verwaltung
+    adresse: "Gerberstraße 18"
+    ort: "Musterstadt"
+    kennungen: []
+    text: |
+      RECHTSANWÄLTIN DR. JANA PROBE
+      Kanzlei am Markt | Marktstraße 3 | 12345 Musterstadt | Telefon 01234 55 66
+
+      Herrn Max Mustermann, Musterweg 1, 12345 Musterstadt
+
+      Musterstadt, den 22.09.2025
+      Mein Zeichen: 118/25 MU
+
+      Mustermann ./. Schuldner
+      wegen Räumung und rückständiger Miete
+
+      Sehr geehrter Herr Mustermann,
+
+      für die Vertretung gegenüber Ihrem früheren Mieter Sven Schuldner, jetzt wohnhaft Ringstraße 70,
+      54321 Beispielhausen, erlaube ich mir wie folgt abzurechnen. Der Streit betrifft die Wohnung im
+      Dachgeschoss des Hauses Gerberstraße 18 in Musterstadt.
+
+      Geschäftsgebühr Nr. 2300 VV RVG, 1,3 434,20 EUR
+      Pauschale Nr. 7002 VV RVG 20,00 EUR
+      Zwischensumme 454,20 EUR
+      19 % Umsatzsteuer 86,30 EUR
+      Rechnungsbetrag 540,50 EUR
+  - nr: a07
+    kategorie: Vermietung Betriebskosten
+    adresse: "Steinacker 17"
+    ort: "98765 Neustadt an der Probe"
+    kennungen: ["40-118-2207"]
+    text: |
+      Wärmedienst Muster GmbH & Co. KG, Messplatz 5, 12345 Musterstadt
+
+      Frau Abrechnung Heizung und Warmwasser
+      Erika Musterfrau Liegenschaft Nr. 40-118-2207
+      Steinacker 17, 2. OG re. Nutzer Nr. 0006
+      98765 Neustadt an der Probe Zeitraum 01.01.2024 - 31.12.2024
+      im Auftrag von Max Mustermann
+      Kosten der Liegenschaft Steinacker 17
+      Brennstoff Gas 61.200 kWh 6.732,00
+      Betriebsstrom 214,30
+      Wartung 180,00
+      Messdienst 412,55
+      Summe 7.538,85
+
+      Ihr Anteil 1.024,18
+      Ihre Vorauszahlung 960,00
+      Nachzahlung 64,18
+  - nr: a08
+    kategorie: Vermietung Zinsen
+    adresse: "ALTE LANDSTR. 5-7"
+    ort: null
+    kennungen: ["6001 4478 02"]
+    text: |
+      Finanzierungsbank Beispiel AG
+      54321 Beispielhausen, Bankenring 1-3
+
+      Herr Darlehenskonto 6001 4478 02
+      Max Mustermann Auszug zum 31.12.2024
+      Musterweg 1
+      12345 Musterstadt
+
+      Jahreskontoauszug und Zinsbescheinigung 2024
+
+      Immobilienfinanzierung Objekt ALTE LANDSTR. 5-7
+
+      Anfangssaldo -98.400,00
+      Sollzinsen 2024 2.755,20
+      Tilgung 2024 4.100,00
+      Endsaldo -94.300,00
+
+      Diese Bescheinigung dient zur Vorlage beim Finanzamt.
+  - nr: a09
+    kategorie: Vermietung Zinsen
+    adresse: null
+    ort: null
+    kennungen: ["6001 4478 99"]
+    text: |
+      Finanzierungsbank Beispiel AG
+      54321 Beispielhausen, Bankenring 1-3
+
+      Herr Darlehenskonto 6001 4478 99
+      Max Mustermann Datum 08.01.2025
+      Musterweg 1
+      12345 Musterstadt
+
+      Zinsbescheinigung 2024
+
+      Für das oben genannte Darlehen haben Sie im Jahr 2024 Zinsen von 1.904,66 Euro gezahlt.
+      Ansprechpartner: Filiale Musterstadt, Hauptstraße 40, 12345 Musterstadt.
+  - nr: a10
+    kategorie: Handwerker und Haushalt
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Gartenbau Platzhalter Blumenstr. 8, 12345 Musterstadt
+
+      Max Mustermann
+      Musterweg 1
+      12345 Musterstadt
+
+      Rechnung 2025-77 vom 30.06.2025
+
+      Heckenschnitt an Ihrem Wohnhaus, Musterweg 1, und Entsorgung des Schnittguts.
+
+      Arbeitszeit 4 Std zu 42,00 168,00
+      Entsorgung 35,00
+      Summe netto 203,00
+      MwSt 19 % 38,57
+      Gesamt 241,57
+  - nr: a11
+    kategorie: Nicht steuerrelevant
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Fahrradhaus Muster
+      Kettenstraße 2 - 12345 Musterstadt
+
+      Rechnung für: Max Mustermann, Musterweg 1, 12345 Musterstadt
+      Datum 11.04.2025 Nr. 5512
+
+      1 Trekkingrad "Tourer 28", Rahmen-Nr. WXY 12345 749,00
+      1 Fahrradschloss 39,90
+      Gesamt inkl. 19 % MwSt 788,90
+
+      Abholung in unserer Filiale Uferpromenade 6. Wartung kostenlos im ersten Jahr.
+  - nr: a12
+    kategorie: Vermietung Betriebskosten
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Gebäudereinigung Sauber & Muster, Poststr. 44, 54321 Beispielhausen
+
+      An Rechnung 25/0931
+      Max Mustermann Datum 31.07.2025
+      Musterweg 1 Leistungsmonat Juli 2025
+      12345 Musterstadt
+
+      Leistung Anzahl EUR
+      Treppenhausreinigung Schulstraße 2, 54321 Beispielhausen 4 96,00
+      Treppenhausreinigung Kurze Gasse 13, 54321 Beispielhausen 4 84,00
+      Netto 180,00
+      MwSt 19 % 34,20
+      Zahlbetrag 214,20
+  - nr: a13
+    kategorie: Vermietung Anschaffung
+    adresse: "An der alten Mühle 11a"
+    ort: "Musterstadt"
+    kennungen: []
+    text: |
+      Grundbuchamt Musterstadt
+      Amtsgericht Musterstadt, Gerichtsstraße 1, 12345 Musterstadt
+
+      Kostenrechnung Kassenzeichen 881 204 773 1
+
+      Kostenschuldner: Max Mustermann, Musterweg 1, 12345 Musterstadt
+
+      Grundbuch von Musterstadt Blatt 4471
+      Wohnungseigentum, Haus An der alten Mühle 11a
+
+      KV 14110 Eintragung des Eigentümers Wert 182.000 EUR 462,00 EUR
+      KV 14150 Eintragung einer Vormerkung 231,00 EUR
+      Gesamtbetrag 693,00 EUR
+  - nr: a14
+    kategorie: Krankheitskosten
+    adresse: null
+    ort: null
+    kennungen: []
+    text: |
+      Dr. med. Musterarzt
+      Facharzt für Orthopädie
+      Ärztehaus Wohnpark Süd, Südring 45, 12345 Musterstadt
+
+      Max Mustermann
+      Musterweg 1
+      12345 Musterstadt
+
+      Liquidation Datum: 14.02.2025
+
+      05.02.2025 GOÄ 1 Beratung 10,72
+      05.02.2025 GOÄ 7 Untersuchung 21,45
+      Gesamtbetrag 32,17 EUR

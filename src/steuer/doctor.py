@@ -103,6 +103,7 @@ def lines(settings: Settings) -> Iterator[Line]:
     yield from _safely("adressen", "Die KI-Adressen", lambda: check_addresses(settings, compose_config()))
     yield from _safely("ollama", "Der Weg zu Ollama", lambda: check_ollama_from_container(settings, containers()))
     yield from _safely("pruefen", "Der Stand der Belege", lambda: check_documents(settings))
+    yield from _safely("durchgang", "Der letzte Durchgang", lambda: check_last_round(settings))
 
 
 def _named(name: str, found: Iterable[Line]) -> list[Line]:
@@ -138,7 +139,7 @@ def check_inbox(settings: Settings, now: float) -> Iterator[Line]:
     left = sum(
         1
         for path in settings.dir("INBOX_DIR").rglob("*")
-        if path.is_file() and path.name.lower() not in wizard.WINDOWS_FILES and now - _age(path) > INBOX_PATIENCE
+        if path.is_file() and path.name.lower() not in wizard.WINDOWS_FILES and now - arrived(path) > INBOX_PATIENCE
     )
     if left:
         yield Line(
@@ -150,7 +151,7 @@ def check_inbox(settings: Settings, now: float) -> Iterator[Line]:
         yield Line(True, "Im Eingang ist nichts liegen geblieben.")
 
 
-def _age(path: Path) -> float:
+def arrived(path: Path) -> float:
     """A copied file keeps its old change date, but is created anew."""
     stat = path.stat()
     return max(stat.st_mtime, getattr(stat, "st_birthtime", 0))
@@ -289,6 +290,19 @@ def check_documents(settings: Settings) -> Iterator[Line]:
     if not paperless.get("documents/", page_size=1)["count"] and _backup_has_documents(settings):
         command = f'uv run steuer restore "{settings.dir("BACKUP_DIR")}"'
         yield Line(False, f"Das Archiv ist leer, die Sicherung nicht. Zurückholen mit: {command}")
+
+
+def check_last_round(settings: Settings) -> Iterator[Line]:
+    from . import worker
+
+    if failed := worker.failed_steps(settings):
+        yield Line(
+            False,
+            f"Beim letzten Durchgang hat nicht alles geklappt: {', '.join(failed)}. Bitte start.cmd ausführen. "
+            "Steht diese Zeile danach wieder hier, bitte weitergeben.",
+        )
+    else:
+        yield Line(True, "Der letzte Durchgang hat geklappt.")
 
 
 def _backup_has_documents(settings: Settings) -> bool:

@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import io
+import threading
+import time
 import uuid
 import zipfile
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
 from reportlab.pdfgen.canvas import Canvas
 
-from steuer import desk, model, worker
+from steuer import desk, model, pipeline, startpage, worker
 from steuer.paperless import Paperless
 
 CATEGORY = "Werbungskosten"
@@ -111,3 +115,24 @@ def test_picture_of_every_kind_of_file(client, document, name, kinds):
         assert content.startswith(b"%PDF")
     kind, content = desk.picture(client, id, small=True)
     assert kind.startswith("image/") and len(content) > 100
+
+
+def test_an_upload_is_seen_at_once_although_nothing_was_on_its_way(settings, admin, client):
+    """While nothing happens the page asks only for a mark. No file in the folder gives an upload away."""
+    page = SimpleNamespace(looking=threading.Lock(), looked=float("-inf"), pipeline={"items": []}, woken=set())
+    page.mark = pipeline.mark(client, settings)
+    name, file = f"{uuid.uuid4().hex}.pdf", io.BytesIO()
+    canvas = Canvas(file)
+    canvas.drawString(50, 700, f"Musterstadt {name}")
+    canvas.save()
+    body = startpage.Body(io.BytesIO(file.getvalue()), len(file.getvalue()))
+    startpage.post_document(startpage.Call(page, settings, {}, {"name": name}, body))
+
+    asked, end = startpage.Call(page, settings, {}, {}, body), time.monotonic() + 6
+    while name not in [item["name"] for item in startpage.get_pipeline(asked)["items"]]:
+        assert time.monotonic() < end, "not seen within six seconds"
+        time.sleep(0.5)
+    task = next(t for t in admin.all("tasks/", task_type="consume_file") if t["input_data"]["filename"] == name)
+    id = admin.wait_task(task["task_id"])["result_data"]["document_id"]
+    admin.delete(f"documents/{id}/")
+    admin.post("trash/", {"action": "empty", "documents": [id]})

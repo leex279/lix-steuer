@@ -98,5 +98,20 @@ def test_flag_replaces_the_label_where_labels_are_missing(dialog, capsys):
     assert "Stern" in capsys.readouterr().out
 
 
+def test_disconnect_deletes_only_this_mailbox():
+    deleted = []
+
+    class Archive:
+        def by_name(self, path):
+            assert path == "mail_accounts/"
+            return {"a@example.org": {"id": 3}, "b@example.org": {"id": 4}}
+
+        def delete(self, path):
+            deleted.append(path)
+
+    assert mail.disconnect(Archive(), "b@example.org") and deleted == ["mail_accounts/4/"]
+    assert not mail.disconnect(Archive(), "c@example.org") and len(deleted) == 1
+
+
 def test_login_hides_the_password_in_error_messages():
     assert "geheim" not in repr(mail.Login("a", "b", 993, mail.SSL, "a", "geheim"))

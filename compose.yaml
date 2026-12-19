@@ -89,6 +89,7 @@ services:
       PAPERLESS_AI_ADMIN_USERNAME: ${ADMIN_USER:-steuer}
       PAPERLESS_AI_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       JWT_SECRET: ${AI_JWT_SECRET:-}
+      API_KEY: ${LESER_KEY:-}  # start page and worker ask what it is doing
       PAPERLESS_AI_ARCHIVE: paperless
       PAPERLESS_API_URL: http://paperless:8000
       PAPERLESS_PUBLIC_URL: http://localhost:${PORT_ARCHIV:-8010}
@@ -100,7 +101,7 @@ services:
       OLLAMA_THINK: "off"
       AI_TEMPERATURE: "0"
       AI_TIMEOUT_SECONDS: "600"
-      SCAN_INTERVAL: "${LESER_INTERVAL:-*/5 * * * *}"
+      SCAN_INTERVAL: "${LESER_INTERVAL:-* * * * *}"
       PROCESS_PREDEFINED_DOCUMENTS: "yes"
       TAGS: ki-lesen
       EXCLUDE_TAGS: Excel
@@ -131,6 +132,8 @@ services:
       TZ: Europe/Berlin
       PAPERLESS_URL: http://paperless:8000
       WORKER_TOKEN: ${WORKER_TOKEN:-}
+      LESER_URL: http://leser:3000
+      LESER_KEY: ${LESER_KEY:-}
       PORT_ARCHIV: ${PORT_ARCHIV:-8010}
       APP_NAME: ${APP_NAME:-Steuer-Assistent}
       DATA_DIR: /daten

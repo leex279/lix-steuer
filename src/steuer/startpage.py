@@ -26,19 +26,36 @@ from contextlib import suppress
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs
 
 import httpx
 
-from . import backup, desk, doctor, importer, jobs, mail, model, properties, provision, report, wizard
+from . import (
+    backup,
+    desk,
+    doctor,
+    importer,
+    jobs,
+    mail,
+    model,
+    pipeline,
+    properties,
+    provision,
+    reader,
+    report,
+    wizard,
+    workbook,
+)
 from . import settings as config
 from .paperless import Paperless, PaperlessError
 from .settings import ROOT, Settings
 
 HOST = "127.0.0.1"
 WEB = Path(__file__).parent / "web"
+VERSION = version("steuer")  # of the program that runs, also when an update lies on the disk already
 PICTURES = {".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml"}
 KEY_HEADER = "X-Schluessel"
 HEADERS = {
@@ -51,6 +68,7 @@ HEADERS = {
 MAX_JSON = 64 * 1024
 MAX_UPLOAD = 200 * 1000 * 1000
 UPLOADS = "hochladen"  # below DATA_DIR
+LOOK = 1.5  # seconds that an answer of /api/unterwegs is good for
 POWERSHELL = str(Path(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32/WindowsPowerShell/v1.0/powershell.exe"))
 TAKEN, BLOCKED = 10, 11  # exit codes of the server when it does not get the port
 WINDOWS_ERRORS = {10048: TAKEN, 10013: BLOCKED}  # used by another program, reserved by Windows
@@ -127,6 +145,7 @@ def get_state(call: Call) -> dict[str, Any]:
         last = None  # the drive is not there, and the checks say so
     return {
         "name": settings["APP_NAME"],
+        "version": VERSION,
         "chat": f"http://localhost:{settings['PORT_CHAT']}",
         "archive": f"http://localhost:{settings['PORT_ARCHIV']}",
         "backup": last.astimezone().isoformat() if last else None,
@@ -143,28 +162,36 @@ def post_state(call: Call) -> dict[str, Any]:
 
 
 def get_numbers(call: Call) -> dict[str, Any]:
-    paperless, year = _archive(call), call.query.get("jahr", "")
-    result = desk.numbers(paperless, call.settings, int(year) if year.isdecimal() else None)
-    return result | {"reading": desk.reading(paperless)}
+    year = call.query.get("jahr", "")
+    return desk.numbers(_archive(call), call.settings, int(year) if year.isdecimal() else None)
 
 
-def _archive(call: Call) -> Paperless:
+def get_pipeline(call: Call) -> dict[str, Any]:
+    """Where every new document is. The page asks every few seconds, so several windows share one look."""
+    page = call.page
+    with page.looking:
+        if time.monotonic() - page.looked > LOOK:
+            archive = _archive(call, 10)
+            # Asked before the look, so that nothing that happens meanwhile is missed.
+            mark = None if page.pipeline.get("items", True) else pipeline.mark(archive, call.settings)
+            if mark is None or mark != page.mark:
+                page.pipeline = pipeline.look(archive, reader.of(call.settings), call.settings, page.woken)
+            page.mark, page.looked = mark, time.monotonic()
+        return page.pipeline
+
+
+def _archive(call: Call, timeout: float = 60) -> Paperless:
     """A new client each time: it remembers the fields, so a kept one would not know a new property."""
     if not call.settings.values.get("WORKER_TOKEN"):
         raise Refused(503, "Die Einrichtung ist noch nicht fertig. Bitte start.cmd ausführen.", archive=False)
-    return Paperless(call.settings.paperless_url, call.settings["WORKER_TOKEN"])
+    return Paperless(call.settings.paperless_url, call.settings["WORKER_TOKEN"], timeout)
 
 
 def post_document(call: Call) -> dict[str, Any]:
-    """One dropped file. The archive may need minutes for it, so the answer is only the number of its task."""
+    """One dropped file. The archive may need minutes for it, so the answer is only the name it has there."""
     name = file_name(call.query.get("name", ""))
-    suffix = Path(name).suffix.lower()
-    if suffix == ".zip":
-        raise Refused(415, "Bitte erst entpacken und die Dateien einzeln ablegen.")
-    if suffix in importer.MAILS:
-        raise Refused(415, "Bitte die E-Mail öffnen und den Anhang hier ablegen.")
-    if suffix not in importer.KINDS:
-        raise Refused(415, "Diese Art von Datei nimmt das Archiv nicht an.")
+    if why := pipeline.refused(name):
+        raise Refused(415, why)
     if not call.body.left:
         raise Refused(400, "Die Datei ist leer.")
     if call.body.left > MAX_UPLOAD:
@@ -177,11 +204,12 @@ def post_document(call: Call) -> dict[str, Any]:
         if call.body.left:
             raise Refused(400, "Die Datei ist nicht vollständig angekommen. Bitte noch einmal ablegen.")
         excel = paperless.by_name("tags/")[model.TAG_EXCEL]["id"]
-        return {"task": importer.send(paperless, folder / name, excel)}
+        importer.send(paperless, folder / name, excel)
+        return {"name": name}
     except PaperlessError as e:
         if e.status != 400:
             raise  # the archive has a problem, not this file
-        raise Refused(415, OUTCOMES["fehler"]) from None
+        raise Refused(415, pipeline.BROKEN) from None
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
@@ -194,22 +222,6 @@ def file_name(name: str) -> str:
     return stem[:120] + path.suffix
 
 
-def get_upload(call: Call) -> dict[str, Any]:
-    """One look at the task of a dropped file. The page asks again until it is done."""
-    paperless = _archive(call)
-    task = paperless.finished_task(call.parts["task"])
-    if not task:
-        return {"done": False}
-    result, _ = importer.outcome(paperless, task)
-    return {"done": True, "ok": result != "fehler", "text": OUTCOMES[result]}
-
-
-OUTCOMES = {
-    "neu": "übernommen, wird jetzt gelesen",
-    "vorhanden": "war schon im Archiv",
-    "papierkorb": "liegt im Papierkorb des Archivs und bleibt dort",
-    "fehler": "Das Archiv kann diese Datei nicht lesen. Ist sie beschädigt oder mit einem Passwort geschützt?",
-}
 RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{name}{n}" for name in ("COM", "LPT") for n in range(1, 10))}
 
 
@@ -305,7 +317,7 @@ def post_open(call: Call) -> dict[str, Any]:
         return {}
     path = places[what]()
     if not path.exists():
-        missing = f"Für {year} gibt es noch keine Excel-Übersicht." if what == "bericht" else "Das fehlt gerade."
+        missing = f"Für {year} gibt es noch keinen geprüften Beleg." if what == "bericht" else "Das fehlt gerade."
         raise Refused(404, missing)
     allow_in_front()
     os.startfile(path)
@@ -348,46 +360,160 @@ def post_stop(call: Call) -> dict[str, Any]:
 
 
 def get_properties(call: Call) -> dict[str, Any]:
-    items = model.properties().items
+    """The list, and how many documents each property has. Only this number is missing (None) without the archive."""
+    own = model.properties()
+    documents: dict[str, int] = {}
+    with suppress(Refused, PaperlessError, httpx.TransportError):
+        paperless = _archive(call)
+        found = model.own_choices(own.remembered, paperless.options(model.OBJEKT))
+        documents = {
+            p.name: provision.documents_with(paperless, model.OBJEKT, found[p.name]) if p.name in found else 0
+            for p in own.items
+        }
     return {
+        "own": own.own_addresses,
         "properties": [
-            {"name": p.name, "addresses": p.addresses, "place": p.place, "numbers": len(p.references)} for p in items
-        ]
+            {
+                "name": p.name,
+                "addresses": p.addresses,
+                "place": p.place,
+                "numbers": p.references,
+                "documents": documents.get(p.name),
+            }
+            for p in own.items
+        ],
     }
 
 
+# Names of the page for the parts of objekte.yaml.
+LIST_FIELDS = {
+    "name": "name",
+    "adressen": "addresses",
+    "ort": "place",
+    "kennungen": "numbers",
+    "eigene_adressen": "own",
+}
+
+
 def post_property(call: Call) -> dict[str, Any]:
-    """A new property, or more numbers and addresses for one that is there. Saved at once, applied afterwards."""
+    """A new property, or with `seen` everything about one that is there."""
     data = call.json()
-    existing = data.get("existing") is True
-    given = {key: str(data.get(key) or "") for key in ("name", "addresses", "place", "numbers")}
-    entry: dict[str, Any] = {"name": given["name"].strip()}
-    entry["adressen"] = _parts(given["addresses"], ";") or ([] if existing else [entry["name"]])
-    if place := given["place"].strip():
-        entry["ort"] = place
-    if numbers := _parts(given["numbers"], ";,"):
-        entry["kennungen"] = numbers
+    seen = None if data.get("seen") is None else _entry(data["seen"])
+    entry = _entry(data.get("entry"))
+    entry = {"name": entry["name"].strip(), "adressen": _parts(entry["adressen"]), "ort": entry["ort"].strip(),
+             "kennungen": _parts(entry["kennungen"])}  # fmt: skip
+    entry["adressen"] = entry["adressen"] or [entry["name"]]
+
+    def save(known: dict[str, Any]) -> None:
+        if seen:
+            properties.find(seen, known)
+        # What was there before may stay, so that it does not stop another change.
+        added = [address for address in entry["adressen"] if not seen or address not in seen["adressen"]]
+        _check(properties.problems(entry | {"adressen": added}, known, seen and seen["name"]))
+        if properties.without_number(added) and not data.get("confirmed"):
+            text = f"{properties.WITHOUT_NUMBER} Zum Übernehmen noch einmal auf Speichern klicken."
+            _check({"adressen": text}, confirm=True)
+        if not seen:
+            properties.save(entry)
+        elif entry["name"] == seen["name"]:
+            properties.change(seen, entry)
+        else:
+            option = _choice(call, seen["name"], entry["name"])
+            # First, because a second try changes nothing here. The other way round it would find no property to change.
+            workbook.rename_property(call.settings, seen["name"], entry["name"])
+            properties.change(seen, entry, option)
+
+    return _save(call, save)
+
+
+def _choice(call: Call, old: str, new: str) -> str | None:
+    """The id in the archive that a property takes along to its new name. None if the archive never had it."""
+    try:
+        paperless = _archive(call)
+        options = paperless.options(model.OBJEKT)
+        own = model.own_choices(model.properties().remembered, options)
+        other = options.get(new)
+        # A deleted property with documents. Under one name nobody could tell the two apart.
+        taken = other and other not in own.values() and provision.documents_with(paperless, model.OBJEKT, other)
+    except (Refused, PaperlessError, httpx.TransportError):
+        text = "Das Archiv antwortet gerade nicht. Der Name lässt sich erst danach ändern, alles andere sofort."
+        _check({"name": text})
+    if taken:
+        text = (
+            "Im Archiv gehören noch Belege zu einer gelöschten Immobilie mit diesem Namen. Bitte einen anderen nehmen."
+        )
+        _check({"name": text})
+    return own.get(old)
+
+
+def post_property_removed(call: Call) -> dict[str, Any]:
+    seen = _entry(call.json().get("seen"))
+    return _save(call, lambda known: properties.remove(seen))
+
+
+def post_own_address(call: Call) -> dict[str, Any]:
+    data = call.json()
+    seen, own = _texts(data.get("seen")), _parts(_texts(data.get("own")))
+
+    def save(known: dict[str, Any]) -> None:
+        _check(properties.problems({"eigene_adressen": [address for address in own if address not in seen]}, known))
+        properties.set_own(seen, own)
+
+    return _save(call, save)
+
+
+def post_refused(call: Call) -> dict[str, Any]:
+    """An address on documents that is none of the person's houses. Documents that waited only for this are free now."""
+    (address,) = _texts([call.json().get("address")])
+    if not address.strip():
+        raise Refused(400, "Die Anfrage ist unvollständig.")
     with call.page.saving:
-        found = properties.problems(entry, properties.read(properties.file()), existing)
-        if existing and not (entry["adressen"] or numbers or place):
-            found["kennungen"] = "Bitte mindestens eine Nummer eingeben."
-        if found:
-            fields = {"name": "name", "kennungen": "numbers"}
-            raise Refused(422, "Bitte die markierten Felder ansehen.", fields={fields[k]: v for k, v in found.items()})
-        if properties.without_number(entry["adressen"]) and not data.get("confirmed"):
-            raise Refused(
-                422,
-                "Bitte die markierten Felder ansehen.",
-                fields={"addresses": f"{properties.WITHOUT_NUMBER} Zum Übernehmen noch einmal auf Speichern klicken."},
-                confirm=True,
-            )
-        properties.save(entry)
+        properties.reject(address.strip())
+    call.page.jobs.apply()
+    return {}
+
+
+def _save(call: Call, save: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+    """Change the list, which `save` gets as it is now, and let everything else follow in the background."""
+    try:
+        with call.page.saving:
+            save(properties.read(properties.file()))
+    except properties.Conflict:
+        text = "Diese Angaben wurden inzwischen woanders geändert. Hier stehen jetzt die neuen."
+        raise Refused(409, text, **get_properties(call)) from None
     call.page.jobs.apply()
     return get_properties(call)
 
 
-def _parts(text: str, separators: str) -> list[str]:
-    return list(dict.fromkeys(part.strip() for part in re.split(f"[{separators}\\n]", text) if part.strip()))
+def _check(found: dict[str, str], **more: Any) -> None:
+    if found:
+        fields = {LIST_FIELDS[key]: text for key, text in found.items()}
+        raise Refused(422, "Bitte die markierten Felder ansehen.", fields=fields, **more)
+
+
+def _entry(given: Any) -> dict[str, Any]:
+    """A property from the page, with the names of the file. Only a whole one, because what is missing would be lost."""
+    if not isinstance(given, dict):
+        raise Refused(400, "Die Anfrage ist unvollständig.")
+    name, place = _texts([given.get("name"), given.get("place")])
+    return {
+        "name": name,
+        "adressen": _texts(given.get("addresses")),
+        "ort": place,
+        "kennungen": _texts(given.get("numbers")),
+    }
+
+
+def _texts(given: Any) -> list[str]:
+    if not isinstance(given, list) or not all(isinstance(text, str) for text in given):
+        raise Refused(400, "Die Anfrage ist unvollständig.")
+    return given
+
+
+def _parts(texts: list[str]) -> list[str]:
+    """Without empty and double ones. Several in one text are separated as in the dialog."""
+    parts = (part.strip() for text in texts for part in re.split(r"[;\n]", text))
+    return list(dict.fromkeys(part for part in parts if part))
 
 
 def get_mailboxes(call: Call) -> dict[str, Any]:
@@ -429,6 +555,19 @@ def post_mailbox(call: Call) -> dict[str, Any]:
     return {"message": text}
 
 
+def post_mailbox_removed(call: Call) -> dict[str, Any]:
+    """The list comes along, because each look at it needs a login, and the archive allows five in a minute."""
+    address = call.json().get("address")
+    if not isinstance(address, str) or not address:
+        raise Refused(400, "Die Anfrage ist unvollständig.")
+    paperless = provision.admin(call.settings, wait=20)
+    gone = mail.disconnect(paperless, address)
+    accounts = mail.accounts(paperless)
+    if not gone:
+        raise Refused(409, "Dieses Postfach ist nicht mehr verbunden.", accounts=accounts)
+    return {"message": "Das Postfach ist getrennt. Ihre Belege bleiben.", "accounts": accounts}
+
+
 def post_end(call: Call) -> dict[str, Any]:
     if call.page.jobs.current:
         raise Refused(409, "Es läuft noch eine Aufgabe.")
@@ -440,6 +579,7 @@ ROUTES = [
     Route("GET", "/api/stand", get_state),
     Route("POST", "/api/stand", post_state),
     Route("GET", "/api/zahlen", get_numbers),
+    Route("GET", "/api/unterwegs", get_pipeline),
     Route("POST", "/api/belege", post_document),
     Route("GET", "/api/belege/offen", get_open),
     Route("POST", "/api/belege/{id}", post_decision),
@@ -449,9 +589,12 @@ ROUTES = [
     Route("POST", "/api/auftrag/anhalten", post_stop),
     Route("GET", "/api/immobilien", get_properties),
     Route("POST", "/api/immobilien", post_property),
+    Route("POST", "/api/immobilien/loeschen", post_property_removed),
+    Route("POST", "/api/eigene-adresse", post_own_address),
+    Route("POST", "/api/vorschlaege/ablehnen", post_refused),
     Route("GET", "/api/postfaecher", get_mailboxes),
     Route("POST", "/api/postfaecher", post_mailbox),
-    Route("GET", "/api/belege/aufnahme/{task}", get_upload),
+    Route("POST", "/api/postfaecher/trennen", post_mailbox_removed),
     Route("POST", "/api/oeffnen", post_open),
     Route("GET", "/api/fehler", get_errors),
     Route("POST", "/api/beenden", post_end),
@@ -510,6 +653,8 @@ class Page:
         self.checks = Checks(self)
         self.jobs = jobs.Jobs()
         self.saving = threading.Lock()
+        self.looking, self.looked, self.pipeline, self.mark = threading.Lock(), float("-inf"), {}, None
+        self.woken: set[Path] = set()
         self.errors: deque[dict[str, str]] = deque(maxlen=50)
         self.error_count = 0
         self.ending = False

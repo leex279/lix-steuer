@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from dataclasses import replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -12,7 +13,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from steuer import model, worker
+from steuer import model, reader, worker
 from steuer.model import ABGELEGT, AUTO, GUTSCHRIFT, HAND, PRUEFEN, RECHNUNG
 from steuer.paperless import Paperless, PaperlessError
 from steuer.settings import Settings
@@ -53,6 +54,9 @@ class Archive(Paperless):
     def refresh(self):
         pass
 
+    def now(self) -> str:
+        return datetime.now().astimezone().isoformat()
+
     def add(self, text=TEXT, kind=RECHNUNG, sender=1, tags=(), name="a.pdf", created="2025-03-14", hours=0, **values):
         number = len(self.documents) + 1
         self.documents[number] = {
@@ -64,6 +68,7 @@ class Archive(Paperless):
             "original_file_name": name,
             "created": created,
             "added": (NOW - timedelta(hours=hours)).isoformat(),
+            "modified": (NOW - timedelta(hours=hours)).isoformat(),
             "notes": [],
             "custom_fields": [],
         }
@@ -78,6 +83,10 @@ class Archive(Paperless):
         return self.add(**{"hours": 5, **values, **changes})
 
     def get(self, path, **params):
+        if path == "documents/":  # the short question whether anything has changed
+            newest = sorted(self.documents.values(), key=lambda d: datetime.fromisoformat(d["modified"]), reverse=True)
+            rows = [{"id": d["id"], "modified": d["modified"]} for d in newest[: params["page_size"]]]
+            return {"count": len(self.documents), "results": rows}
         return json.loads(json.dumps(self.documents[int(path.split("/")[1])]))
 
     def all(self, path, **params):
@@ -117,7 +126,7 @@ class Archive(Paperless):
         if number in self.broken:
             raise PaperlessError(500, "PATCH", path, "geheimer Text")
         self.patches.append((number, data))
-        self.documents[number] |= data
+        self.documents[number] |= data | {"modified": self.now()}
         return self.documents[number]
 
     def post(self, path, data):
@@ -253,11 +262,38 @@ def test_document_finished_by_a_person_is_taken_from_the_reader(archive, setting
     assert archive.state(number) == HAND and archive.value(number, model.BRUTTO) == Decimal("5.00")
 
 
-def test_document_that_was_never_read_is_shown_after_an_hour(archive, settings):
-    new, old = archive.add(kind=None), archive.add(kind=None, hours=2)
+def test_document_that_was_never_read_is_shown_at_once(archive, settings):
+    number = archive.add(kind=None)
     rounds(archive, settings)
-    assert archive.state(new) is None
-    assert archive.state(old) == PRUEFEN and "nicht automatisch gelesen" in archive.notes(old)[0]
+    assert archive.state(number) == PRUEFEN and "nicht automatisch gelesen" in archive.notes(number)[0]
+
+
+@pytest.fixture
+def given_up(monkeypatch):
+    """What the reader has given up: number of the document and time."""
+    found: dict[int, datetime] = {}
+    monkeypatch.setattr(reader.Reader, "problems", lambda self: dict(found))
+    return found
+
+
+def test_documents_the_reader_has_given_up_are_shown_at_once_with_the_reason(archive, settings, given_up):
+    waiting = archive.add(kind=None, tags=[READ])
+    failed, skipped = archive.add(kind=None, tags=[READ]), archive.add(kind=None, tags=[READ], text="  ")
+    given_up |= {failed: NOW, skipped: NOW}
+    state = rounds(archive, settings)
+    assert [archive.state(n) for n in (waiting, failed, skipped)] == [None, PRUEFEN, PRUEFEN]
+    assert "nicht automatisch gelesen" in archive.notes(failed)[0] and "Passwort" in archive.notes(skipped)[0]
+    assert archive.documents[failed]["tags"] == [] and state["wartend"] == 1
+
+
+def test_a_document_that_gets_a_second_try_is_not_given_up_for_the_first_one(archive, settings, given_up):
+    number = archive.add(kind=None, hours=3, tags=[READ])
+    given_up[number] = NOW - timedelta(hours=2)
+    rounds(archive, settings)
+    assert archive.state(number) == PRUEFEN
+    worker.judge_again(archive)
+    rounds(archive, settings)
+    assert archive.state(number) is None and archive.documents[number]["tags"] == [READ]
 
 
 # twins -----------------------------------------------------------------------
@@ -385,12 +421,66 @@ def test_other_document_types_are_filed(archive, settings):
     assert (archive.state(number), archive.value(number, model.OBJEKT)) == (ABGELEGT, HOUSE.name)
 
 
+def test_bill_for_a_house_missing_in_the_list_is_never_counted_as_a_private_one(archive, settings, monkeypatch):
+    """The reader knows only the houses in the list and takes the repair of another one for one at home."""
+    known = model.Properties(("Musterweg 1",), (HOUSE,))
+    monkeypatch.setattr(model, "properties", lambda: known)
+    text = TEXT.replace("Objekt Lindenstraße 12", "Bauvorhaben: {}, 12345 Musterstadt")
+    bill = archive.read(kategorie="Handwerker und Haushalt", text=text.format("Bergstraße 7"))
+    home = archive.read(kategorie="Handwerker und Haushalt", text=text.format("Musterweg 1"), nummer="2025-2")
+    offer = archive.read(kind="Sonstiges", kategorie="Nicht steuerrelevant", text=text.format("Bergstraße 7"))
+    rounds(archive, settings)
+    assert [archive.state(n) for n in (bill, home, offer)] == [PRUEFEN, AUTO, ABGELEGT]
+    assert archive.notes(bill) == ["Bitte prüfen: Im Text steht Bergstraße 7. Diese Immobilie fehlt in Ihrer Liste."]
+
+    def again(**changes):
+        archive.set_values(bill, {model.STATUS: None, model.OBJEKT: None})
+        monkeypatch.setattr(model, "properties", lambda: replace(known, **changes))
+        rounds(archive, settings)
+        return archive.state(bill), archive.value(bill, model.OBJEKT), archive.notes(bill)[-1]
+
+    state, _, reason = again(own_addresses=())
+    assert state == PRUEFEN and "Tragen Sie Ihre eigene Adresse ein" in reason
+    assert again(rejected=("Bergstraße 7",))[0] == AUTO, "the person has said that it is none of theirs"
+    created = model.Property("Bergstraße 7", ("Bergstraße 7",), "12345 Musterstadt", ())
+    archive.fields[model.OBJEKT]["extra_data"]["select_options"].append({"id": "id neu", "label": created.name})
+    archive.__dict__.pop("_labels", None)
+    state, house, reason = again(items=(HOUSE, created))
+    assert (state, house) == (PRUEFEN, created.name) and "die Kategorie gehört nicht" in reason
+
+
+def test_documents_of_a_deleted_house_keep_it_and_say_what_they_still_wait_for(archive, settings, monkeypatch):
+    rented = archive.read(objekt=HOUSE.name)
+    private = archive.read(objekt=HOUSE.name, kategorie="Handwerker und Haushalt", nummer="2025-2")
+    monkeypatch.setattr(model, "properties", lambda: model.Properties(("Musterweg 1",), ()))
+    rounds(archive, settings)
+    assert [archive.state(n) for n in (rented, private)] == [AUTO, PRUEFEN]
+    assert {archive.value(n, model.OBJEKT) for n in (rented, private)} == {HOUSE.name}
+    (reason,) = archive.notes(private)
+    assert "die Kategorie gehört nicht" in reason and "start.cmd" not in reason
+
+
 def test_property_unknown_to_the_archive_is_shown(archive, settings, monkeypatch):
     new = model.Property("Rosenweg 3", ("Rosenweg 3",), "", ())
     monkeypatch.setattr(model, "properties", lambda: model.Properties((), (new,)))
     number = archive.read(text=TEXT.replace("Lindenstraße 12", "Rosenweg 3"))
     rounds(archive, settings)
     assert archive.state(number) == PRUEFEN and "start.cmd" in archive.notes(number)[0]
+
+
+def test_no_document_gets_the_other_house_while_names_are_swapped(archive, settings, monkeypatch):
+    """The archive follows some time after the list, during a long import hours later."""
+    options = archive.fields[model.OBJEKT]["extra_data"]["select_options"]
+    options[:] = [{"id": "a", "label": HOUSE.name}, {"id": "b", "label": "Rosenweg 3"}]
+    archive.__dict__.pop("_labels", None)
+    swapped = (
+        model.Property("Rosenweg 3", HOUSE.addresses, HOUSE.place, (), "a"),
+        model.Property(HOUSE.name, ("Rosenweg 3",), "", (), "b"),
+    )
+    monkeypatch.setattr(model, "properties", lambda: model.Properties((), swapped))
+    number = archive.read()
+    rounds(archive, settings)
+    assert (archive.state(number), archive.value(number, model.OBJEKT)) == (PRUEFEN, None)
 
 
 def test_status_a_person_sets_during_the_check_stays(archive, settings, others, monkeypatch):
@@ -402,6 +492,107 @@ def test_status_a_person_sets_during_the_check_stays(archive, settings, others, 
     monkeypatch.setattr(worker, "find_twin", person)
     worker.cycle(archive, settings)
     assert archive.state(number) == model.HAND
+
+
+class Clock:
+    """Rounds of the worker in fast motion: every look is LOOK seconds after the one before."""
+
+    def __init__(self, archive, settings, others, monkeypatch):
+        self.now, self.excel, self.archive, self.settings = 1000.0, [], archive, settings
+        monkeypatch.setattr(worker, "time", SimpleNamespace(monotonic=lambda: self.now, sleep=lambda _: None))
+        monkeypatch.setattr(worker, "alone", lambda _: worker.suppress())
+        others.write_reports = lambda *_: self.excel.append([p.name for p in model.properties().items])
+        self.rounds = worker.Rounds(archive, settings)
+        self.look()  # the first one is a full round
+        self.excel.clear()
+
+    def look(self, times=1):
+        for _ in range(times):
+            self.rounds.look()
+            self.now += worker.LOOK
+
+
+@pytest.fixture
+def clock(archive, settings, others, monkeypatch, tmp_path):
+    monkeypatch.setattr(worker.config, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(reader.Reader, "problems", lambda self: {})
+    return Clock(archive, settings, others, monkeypatch)
+
+
+def test_new_document_is_judged_at_the_next_look_and_excel_follows_when_it_is_quiet(archive, clock):
+    number = archive.read()
+    clock.look()
+    assert archive.state(number) == AUTO and clock.excel == []
+    clock.look()  # the own writes of the worker cause this look
+    clock.look()
+    assert len(clock.excel) == 1
+    clock.look(5)
+    assert len(clock.excel) == 1
+
+
+def test_a_long_import_writes_excel_only_with_the_full_round(archive, clock):
+    for number in range(100):
+        archive.read(nummer=f"N-{number}", brutto=Decimal("119.00"))
+        clock.look()
+    assert archive.state(100) == AUTO
+    assert len(clock.excel) == 100 * worker.LOOK // 900
+
+
+def test_a_decision_of_a_person_leads_to_excel(archive, clock):
+    number = archive.read(brutto=Decimal("19.00"))
+    clock.look(4)
+    clock.excel.clear()
+    archive.set_values(number, {model.STATUS: HAND})
+    clock.look(2)
+    assert len(clock.excel) == 1
+
+
+def test_a_renamed_property_reaches_excel_although_no_document_changes(archive, clock, monkeypatch, tmp_path):
+    """First the file changes, then the archive some seconds later, with a look in between."""
+    renamed = model.Property("Lindenhaus", HOUSE.addresses, HOUSE.place, ())
+    monkeypatch.setattr(model, "properties", lambda: model.Properties((), (renamed,)))
+    (tmp_path / "objekte.yaml").write_text("objekte: [{name: Lindenhaus}]", "utf-8")
+    clock.look()
+    archive.fields[model.OBJEKT]["extra_data"]["select_options"][0]["label"] = "Lindenhaus"
+    archive.__dict__.pop("_labels", None)
+    clock.look(2)
+    assert clock.excel[-1] == ["Lindenhaus"]
+
+
+def test_nothing_new_means_one_short_question_and_no_work(archive, clock, monkeypatch):
+    archive.read()
+    clock.look(4)
+    worked, asked = [], []
+    monkeypatch.setattr(worker, "cycle", lambda *a: worked.append(a))
+    ask = archive.get
+    monkeypatch.setattr(archive, "get", lambda path, **params: asked.append(params) or ask(path, **params))
+    clock.look(5)
+    assert worked == [] and len(asked) == 5 and all(p["page_size"] == 1 for p in asked)
+
+
+def test_a_look_at_an_archive_that_is_gone_changes_nothing(archive, clock, monkeypatch, capsys):
+    number = archive.read()
+
+    def gone(*_, **__):
+        raise httpx.ConnectError("C:/Steuer/geheim")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(archive, "get", gone)
+        clock.look()
+    assert archive.state(number) is None and "geheim" not in capsys.readouterr().out
+    clock.look()
+    assert archive.state(number) == AUTO
+
+
+def test_a_round_for_documents_keeps_what_failed_in_excel(archive, settings, others):
+    def fails(*_):
+        raise OSError
+
+    others.write_reports = fails
+    assert worker.cycle(archive, settings)["fehler"] == ["Übersicht"]
+    assert worker.cycle(archive, settings, worker.JUDGE)["fehler"] == ["Übersicht"]
+    others.write_reports = lambda *_: None
+    assert worker.cycle(archive, settings, worker.EXCEL)["fehler"] == []
 
 
 def test_second_process_waits_for_the_first(settings, monkeypatch, capsys):

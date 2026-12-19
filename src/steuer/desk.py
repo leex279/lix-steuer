@@ -7,11 +7,12 @@ Amounts leave as text like "11757.83", because a float would lose cents.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from . import checks, model, records, report, worker
+from . import checks, model, records, report, suggest, worker
 from .paperless import Paperless, PaperlessError
 from .settings import Settings
 
@@ -33,6 +34,7 @@ STEPS = {
     model.HAND: (model.PRUEFEN,),
     model.ABGELEGT: (model.PRUEFEN,),
 }
+MOST_TEXTS = 200  # documents that are searched for a house that is missing in the list
 FROM_LIST = "Bitte etwas aus der Liste wählen."
 AMOUNT = re.compile(r"(-?)(\d{1,3}(?:\.\d{3}){1,2}|\d{1,9})(?:,(\d{1,2}))?")
 
@@ -112,11 +114,6 @@ def numbers(paperless: Paperless, settings: Settings, year: int | None = None) -
     }
 
 
-def reading(paperless: Paperless) -> int:
-    """How many documents the reader still has to do."""
-    return paperless.get("documents/", tags__name__iexact=model.TAG_READ, page_size=1)["count"]
-
-
 def text(amount: Decimal | None) -> str | None:
     return None if amount is None else f"{amount:.2f}"
 
@@ -127,17 +124,74 @@ def text(amount: Decimal | None) -> str | None:
 def open_documents(paperless: Paperless, settings: Settings) -> dict[str, Any]:
     """Everything that waits for a person, and what can be chosen for it."""
     senders, types = records.names(paperless, "correspondents/"), records.names(paperless, "document_types/")
-    rows = records.open_rows(paperless)
+    documents = [_shown(paperless, row, senders, types, settings) for row in records.open_rows(paperless)]
     return {
-        "documents": [_shown(paperless, row, senders, types, settings) for row in rows],
+        "documents": documents,
+        **_unknown_houses(paperless, documents),
         "categories": [
             {"name": c.name, "rental": c.rental, "counts": c.direction != "neutral"}
             for c in model.categories().values()
             if c.name in paperless.options(model.KATEGORIE)
         ],
-        "properties": list(paperless.options(model.OBJEKT)),
+        # Without those that were deleted. A document that has one keeps it, and the page shows it there.
+        "properties": model.properties().settled(paperless.options(model.OBJEKT)),
         "types": [name for name in model.DOCUMENT_TYPES if name in types.values()],
     }
+
+
+def _unknown_houses(paperless: Paperless, documents: list[dict]) -> dict[str, Any]:
+    """Houses on these documents that are missing in the list, each one once, and the documents that may name one but
+    for which nobody can tell while the own address is unknown. `told`: documents that wait for nothing else."""
+    # With any category: the reader knows only the houses in the list and may take the bill for a private one.
+    rental = {c.name for c in model.categories().values() if c.rental}
+    asked = [
+        d["id"]
+        for d in documents
+        if not d["values"]["property"]
+        and (d["values"]["category"] in rental or d["values"]["type"] in worker.ABOUT_A_HOUSE)
+    ]
+    known = model.properties()
+    reasons = {d["id"]: d["reason"] for d in documents}
+    told: list[int] = []
+    found: list[dict[str, Any]] = []
+    for row in _texts(paperless, asked[:MOST_TEXTS]):
+        hit = suggest.missing_house(row["content"] or "", known)
+        if not hit:
+            continue
+        if reasons[row["id"]] in (checks.NO_HOUSE, worker.missing(hit.address, known)):
+            told.append(row["id"])
+        same = (f for f in found if checks.same_address(f["address"], hit.address) and f["place"] == hit.place)
+        if house := next(same, None):
+            house["documents"].append(row["id"])
+            continue
+        numbers = [{"label": label, "number": number} for label, number in hit.references]
+        found.append(
+            {
+                "address": hit.address,
+                "place": hit.place,
+                "line": _excerpt(hit),
+                "numbers": numbers,
+                "documents": [row["id"]],
+            }
+        )
+    if known.own_addresses:
+        return {"suggestions": found, "homeless": [], "told": told}
+    return {"suggestions": [], "homeless": [number for house in found for number in house["documents"]], "told": told}
+
+
+def _excerpt(hit: suggest.Suggestion) -> str:
+    """The line with the address. Some scans are one single line, then only what stands around it."""
+    if len(hit.line) <= 160:
+        return hit.line
+    at = max(hit.line.find(hit.address.split(" ")[0]), 0)
+    start, end = max(at - 60, 0), at + 100
+    return "… " * (start > 0) + hit.line[start:end].strip() + " …" * (end < len(hit.line))
+
+
+def _texts(paperless: Paperless, numbers: list[int]) -> Iterable[dict]:
+    if not numbers:
+        return ()
+    return paperless.all("documents/", id__in=",".join(map(str, numbers)), fields="id,content", ordering="id")
 
 
 def _shown(paperless: Paperless, row: dict, senders: dict[int, str], types: dict[int, str], settings: Settings) -> dict:

@@ -11,3 +11,6 @@ objekte:
     adressen: ["Lindenstraße 12"]
     ort: 12345 Musterstadt
     kennungen: ["DL-000111"]
+# Zwei weitere Angaben schreibt das Programm selbst hinein. Bitte nicht ändern:
+#   archiv (bei einem Objekt): Nummer seiner Auswahl im Archiv. Damit behalten Belege ihr Objekt, wenn es umbenannt wird.
+#   nicht_meine (wie eigene_adressen): Adressen aus Belegen, die keinem Ihrer Objekte gehören.

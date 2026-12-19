@@ -450,11 +450,14 @@ def write_reports(paperless: Paperless, settings: Settings, force: bool = False)
 
 
 def _run(args: argparse.Namespace) -> int:
+    from . import worker
+
     current = settings.load()
     if not current.get("WORKER_TOKEN"):
         raise SystemExit("Das Archiv ist noch nicht eingerichtet. Bitte zuerst start.cmd ausführen.")
     try:
-        years = write_reports(Paperless(current.paperless_url, current["WORKER_TOKEN"]), current, force=True)
+        with worker.alone(current):  # it writes the same files by itself
+            years = write_reports(Paperless(current.paperless_url, current["WORKER_TOKEN"]), current, force=True)
     except httpx.TransportError:
         raise SystemExit("Das Archiv antwortet nicht. Bitte start.cmd ausführen und dann erneut versuchen.") from None
     if not years:

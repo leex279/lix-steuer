@@ -210,6 +210,15 @@ def connect(paperless: Paperless, login: Login, action: int, rules_file: Path | 
     return account["id"]
 
 
+def disconnect(paperless: Paperless, address: str) -> bool:
+    """Forget a mailbox with its password. The archive deletes its rules too and keeps the documents. Nothing changes in
+    the mailbox itself. False if there is none with this address."""
+    account = paperless.by_name("mail_accounts/").get(address)
+    if account:
+        paperless.delete(f"mail_accounts/{account['id']}/")
+    return bool(account)
+
+
 def _account(login: Login) -> dict:
     return {
         "name": login.address,
