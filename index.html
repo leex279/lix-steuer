@@ -56,7 +56,7 @@
       <p class="big">LIX liest Ihre Belege, ordnet sie nach Jahr, Kategorie und Immobilie und schreibt die Summen in eine Excel-Datei.</p>
       <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Gedacht ist es für Vermieter mit vielen Handwerkerrechnungen. Die KI, die liest, läuft auf Ihrem eigenen PC.</p>
       <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX für Windows laden</a></p>
-      <p class="small">Version 0.2.2, 13,2 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
+      <p class="small">Version 0.3.0, 13,3 MB. Sie brauchen Windows&nbsp;11, etwa 50&nbsp;GB Platz und am besten eine NVIDIA-Grafikkarte mit 16&nbsp;GB. <a href="#laden">Alles zur Einrichtung</a></p>
     </div>
   </div>
 </header>
@@ -68,16 +68,17 @@
       <i class="m m1" data-on="2"></i><i class="m m2" data-on="2"></i><i class="m m3" data-on="2"></i><i class="m m4" data-on="3"></i><i class="m m5" data-on="2 3"></i><i class="m m6" data-on="2 3"></i><i class="m m7" data-on="2 3 4"></i>
     </div>
     <div class="steps">
-      <h2>Eine Rechnung vom Elektriker, eine halbe Stunde später</h2>
+      <h2>Eine Rechnung vom Elektriker, vier Minuten später</h2>
       <ol>
         <li data-step="1">
           <p class="when">Sofort</p>
           <h3>Sie legen die Rechnung in den Ordner „Eingang“</h3>
           <p>Nach wenigen Sekunden ist sie im Archiv und der Ordner wieder leer. LIX erkennt den Text, auch auf Fotos und Scans.</p>
+          <p>Im Programm sehen Sie jeden Beleg auf seinem Weg und wo einer hängen bleibt.</p>
           <p>Genauso gehen Anhänge aus Ihrem Postfach, Ihre alten Ordner und das Hochladen im Browser. In Ihren alten Ordnern wird nie etwas verändert.</p>
         </li>
         <li data-step="2">
-          <p class="when">Alle fünf Minuten</p>
+          <p class="when">Innerhalb einer Minute</p>
           <h3>Ein Sprachmodell füllt neun Angaben aus</h3>
           <dl class="fields">
             <div><dt>Absender</dt><dd>Elektro Platzhalter e.K.</dd></div>
@@ -103,7 +104,7 @@
           </ul>
         </li>
         <li data-step="4">
-          <p class="when">Nach ungefähr einer halben Stunde</p>
+          <p class="when">Nach ungefähr vier Minuten</p>
           <h3>In Ihrer Excel-Datei zählt sie beim richtigen Haus mit</h3>
           <div class="sheet" tabindex="0" role="region" aria-label="Auszug aus der Excel-Datei">
             <table>
@@ -163,7 +164,7 @@
           <img src="assets/zimmer-haus.webp" width="2200" height="1238" loading="lazy" alt="Ein PC-Gehäuse, aufgeschnitten wie ein Puppenhaus: oben Leser, Prüfer, Chat und Sicherung, in der Mitte Archiv, Umwandler und Daten, im Keller die Grafikkarte">
         </div>
         <div class="rooms" id="rooms">
-          <details name="zimmer" data-room="leser"><summary>Leser <span>Paperless-AI</span></summary><p>Sucht alle fünf Minuten nach neuen Belegen, reicht den Text in den Keller und trägt die neun Angaben ein.</p></details>
+          <details name="zimmer" data-room="leser"><summary>Leser <span>Paperless-AI</span></summary><p>Sucht jede Minute nach neuen Belegen, reicht den Text in den Keller und trägt die neun Angaben ein.</p></details>
           <details name="zimmer" data-room="pruefer"><summary>Prüfer <span>eigener Code</span></summary><p>Keine KI, nur feste Regeln. Er prüft Betrag, Steuer, Adresse und ob die Rechnung schon einmal da war. Er schreibt auch die Excel-Datei.</p></details>
           <details name="zimmer" data-room="chat"><summary>Chat <span>Open WebUI</span></summary><p>Beantwortet Fragen zu Ihren Belegen. Sein Schlüssel zum Archiv kann nur lesen.</p></details>
           <details name="zimmer" data-room="sicherung"><summary>Sicherung <span>täglich</span></summary><p>Sichert einmal am Tag alle Belege und Angaben, abwechselnd in zwei Stände. Am besten auf eine externe Festplatte.</p></details>
@@ -191,14 +192,14 @@
       <div class="box">
         <h2>LIX laden und einrichten</h2>
         <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX-Setup.exe herunterladen</a></p>
-        <p class="small">Proof of Concept, Version 0.2.2 vom 19. Dezember 2026, 13,2 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
+        <p class="small">Proof of Concept, Version 0.3.0 vom 19. Dezember 2026, 13,3 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
         <dl class="need">
           <div><dt>System</dt><dd>Windows&nbsp;11 auf dem PC, auf dem die Belege liegen sollen</dd></div>
           <div><dt>Grafikkarte</dt><dd>am besten NVIDIA mit 16&nbsp;GB. Unter 14&nbsp;GB läuft ein kleineres Sprachmodell. Es hat im Test einen Beleg falsch einsortiert, ohne nachzufragen.</dd></div>
           <div><dt>Platz</dt><dd>etwa 50&nbsp;GB</dd></div>
           <div><dt>Internet</dt><dd>für die Einrichtung und Ihr Postfach</dd></div>
         </dl>
-        <details class="sum"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>1c382e3a2d5f2afbf1c55f7285937c878061c05c2f08cc472662ca8ef954e946</code></p><p><code>LIX.zip</code>, SHA-256 <code>b6c127189edbdb456956cc029d8dd3c8f4069ced3e6e62dd449664417f8a0be6</code></p></details>
+        <details class="sum"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>a21d9be615ee8f296ed2da50502ab76846fef2f68fb4a22ecdc88258571e09cf</code></p><p><code>LIX.zip</code>, SHA-256 <code>89a3049f654ee2969726d1ba210c5a49b076777bc4cae0aa5c0a0f43a38f4367</code></p></details>
       </div>
       <div class="how">
         <ol>
@@ -217,7 +218,7 @@
         <details class="other">
           <summary>Windows lässt die Setup-Datei nicht zu?</summary>
           <p>Auf manchen PCs sperrt „Smart App Control“ alle Programme ohne Signatur. Dann geht es mit dem Ordner, so wie es auch der Film zeigt.</p>
-          <p>Laden Sie <a href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX.zip</a> (6,0 MB), klicken Sie mit der rechten Maustaste darauf und wählen Sie „Alle extrahieren“. Im Ordner <code>LIX</code> doppelklicken Sie auf <code>start.cmd</code> und beantworten die Fragen. Mit der Eingabetaste nehmen Sie den Vorschlag.</p>
+          <p>Laden Sie <a href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX.zip">LIX.zip</a> (6,2 MB), klicken Sie mit der rechten Maustaste darauf und wählen Sie „Alle extrahieren“. Im Ordner <code>LIX</code> doppelklicken Sie auf <code>start.cmd</code> und beantworten die Fragen. Mit der Eingabetaste nehmen Sie den Vorschlag.</p>
           <p>Auf diesem Weg heißt das Programm zuerst „Steuer-Assistent“. Name und Logo können Sie ändern.</p>
         </details>
         <div class="claude">
@@ -244,7 +245,7 @@
       </div>
       <div class="state">
         <h3>LIX ist ein Proof of Concept</h3>
-        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.2.2 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
+        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.3.0 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
         <p>Etwas geht nicht? <a href="https://github.com/leex279/lix-steuer/issues">Melden Sie es auf GitHub</a>, bitte ohne echte Belege oder Namen.</p>
         <h3>SteuerLLM ist freiwillig</h3>
         <p>Für schwierigere Steuerfragen können Sie ein zweites Sprachmodell dazuschalten. Seine <a href="https://huggingface.co/windprak/open_steuerllm">eigene Lizenz</a> (CC&nbsp;BY-NC&nbsp;4.0, „Research and academic use only“) erlaubt nur Forschung und Lehre. LIX fragt Sie deshalb vorher und läuft auch ohne.</p>
