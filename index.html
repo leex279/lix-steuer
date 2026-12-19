@@ -15,8 +15,9 @@
 <meta property="og:url" content="https://leex279.github.io/lix-steuer/">
 <meta property="og:image" content="https://leex279.github.io/lix-steuer/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/icon.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="assets/touch.png">
 <link rel="stylesheet" href="style.css">
 <script src="page.js" defer></script>
 </head>
@@ -36,7 +37,7 @@
 
 <header class="hero" id="oben">
   <nav class="bar wrap" aria-label="Seite">
-    <a class="brand" href="#oben"><img src="assets/icon.png" alt="" width="36" height="36">LIX</a>
+    <a class="brand" href="#oben"><img src="assets/lix.svg" alt="LIX" width="72" height="35"></a>
     <span class="poc">Proof of Concept</span>
     <div class="links">
       <a href="#ablauf">Ablauf</a><a href="#haus">Auf Ihrem PC</a><a href="#grenzen">Grenzen</a><a href="https://github.com/leex279/lix-steuer">GitHub</a>
@@ -62,7 +63,7 @@
     </div>
     <div class="under">
       <p id="note">Aufnahme aus dem Programm mit erfundenen Belegen, Wartezeiten gekürzt. <button class="link" id="halt" type="button" hidden>Anhalten</button></p>
-      <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Version 0.3.0, 13,3 MB, für Windows&nbsp;11. <a href="#laden">Was Ihr PC braucht</a></p>
+      <p><strong>LIX ist ein Proof of Concept, kein fertiges Produkt.</strong> Version 0.3.1, 13,4 MB, für Windows&nbsp;11. <a href="#laden">Was Ihr PC braucht</a></p>
     </div>
   </div>
 </header>
@@ -254,14 +255,14 @@
       <div class="box">
         <h2>LIX laden und einrichten</h2>
         <p class="act"><a class="button" href="https://github.com/leex279/lix-steuer/releases/latest/download/LIX-Setup.exe">LIX-Setup.exe herunterladen</a></p>
-        <p class="small">Proof of Concept, Version 0.3.0 vom 19. Dezember 2026, 13,3 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
+        <p class="small">Proof of Concept, Version 0.3.1 vom 19. Dezember 2026, 13,4 MB. <a href="https://github.com/leex279/lix-steuer/releases">Alle Versionen</a>, <a href="https://github.com/leex279/lix-steuer">Quelltext</a>, <a href="https://github.com/leex279/lix-steuer#readme">Handbuch</a></p>
         <dl class="need">
           <div><dt>System</dt><dd>Windows&nbsp;11 auf dem PC, auf dem die Belege liegen sollen</dd></div>
           <div><dt>Grafikkarte</dt><dd>am besten NVIDIA mit 16&nbsp;GB. Unter 14&nbsp;GB läuft ein kleineres Sprachmodell. Es hat im Test einen Beleg falsch einsortiert, ohne nachzufragen.</dd></div>
           <div><dt>Platz</dt><dd>etwa 50&nbsp;GB</dd></div>
           <div><dt>Internet</dt><dd>für die Einrichtung und Ihr Postfach</dd></div>
         </dl>
-        <details class="sums"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>a21d9be615ee8f296ed2da50502ab76846fef2f68fb4a22ecdc88258571e09cf</code></p><p><code>LIX.zip</code>, SHA-256 <code>89a3049f654ee2969726d1ba210c5a49b076777bc4cae0aa5c0a0f43a38f4367</code></p></details>
+        <details class="sums"><summary>Prüfsummen der Dateien</summary><p><code>LIX-Setup.exe</code>, SHA-256 <code>091ff818d2db47fc9d4f759e0c7c188146102ab4e3d5461a3557ea531007ac1e</code></p><p><code>LIX.zip</code>, SHA-256 <code>ad193af2792db68fa75be5db98a69c926676d79c118a8bac9c59d559f56054ce</code></p></details>
       </div>
       <div class="how">
         <ol>
@@ -309,7 +310,7 @@
       </div>
       <div class="state">
         <h3>LIX ist ein Proof of Concept</h3>
-        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.3.0 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
+        <p>Es zeigt, dass die Idee funktioniert. Ein fertiges Produkt ist es nicht, und es kommt ohne Gewähr. Geprüft ist Version 0.3.1 mit erfundenen Belegen in Testinstallationen. Die Setup-Datei lief bisher nur auf einem PC, auf dem Docker Desktop und Ollama schon da waren. Der Alltag mit echten Postfächern und auf anderen PCs fehlt noch, ebenso ein Durchlauf der Einrichtung mit Claude Code. Schauen Sie wichtige Beträge am Beleg nach, und heben Sie Ihre Originale auf.</p>
         <p>Etwas geht nicht? <a href="https://github.com/leex279/lix-steuer/issues">Melden Sie es auf GitHub</a>, bitte ohne echte Belege oder Namen.</p>
         <h3>SteuerLLM ist freiwillig</h3>
         <p>Für schwierigere Steuerfragen können Sie ein zweites Sprachmodell dazuschalten. Seine <a href="https://huggingface.co/windprak/open_steuerllm">eigene Lizenz</a> (CC&nbsp;BY-NC&nbsp;4.0, „Research and academic use only“) erlaubt nur Forschung und Lehre. LIX fragt Sie deshalb vorher und läuft auch ohne.</p>

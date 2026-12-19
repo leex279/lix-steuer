@@ -47,7 +47,7 @@ code, pre { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; fon
 .hero { padding-bottom: clamp(2.2rem, 4vw, 3.6rem); background: var(--stage); }
 .bar { display: flex; align-items: center; gap: .8rem; padding-block: 1.1rem; }
 .brand { display: flex; align-items: center; gap: .65rem; color: inherit; font: 620 1.25rem var(--big); text-decoration: none; }
-.brand img { border-radius: 9px; }
+.brand img { margin: -.45rem .35rem 0 0; } /* the tick rises above the letters */
 .poc { margin-right: auto; padding: .16rem .6rem .22rem; border-radius: 6px; background: var(--note); color: var(--on-note); font-size: .92rem; font-weight: 600; white-space: nowrap; }
 .links { display: flex; gap: 1.8rem; margin-right: 1rem; }
 .links a { padding-block: .5rem; color: #333a42; text-decoration: none; }
